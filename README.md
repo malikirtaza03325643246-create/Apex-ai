@@ -1,0 +1,25 @@
+# Apex AI — Taskmarket Base bounty monitor
+
+A safe, scheduled monitor for open Taskmarket Base bounty listings.
+
+## What it does
+- Fetches the public Taskmarket Base open-bounty feed.
+- Normalizes task title, URL, chain, reward, deadline and requirements where available.
+- Flags likely blockers (unclear reward units, TAP/identity/signature gates, deposits, expired deadlines).
+- Publishes a Markdown report as a GitHub Actions artifact and in the workflow summary.
+
+## What it does not do
+- It does not claim tasks, submit work, post to X, sign transactions, approve tokens, transfer funds, or guarantee rewards.
+- This first version uses transparent rule-based screening, not unlimited AI inference.
+- The existing Make/Apex scenario remains the AI reviewer. It is webhook-triggered, not continuously running.
+
+## Run
+GitHub Actions runs every 30 minutes and can also be started manually from the Actions tab.
+
+The workflow uses the public feed endpoint:
+`https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&sort=newest&limit=25`
+
+No wallet secrets or private keys are required.
+
+## Safety
+Never add seed phrases, private keys, OTPs, or wallet credentials to this repository or GitHub Actions secrets. Review all task terms and verify the correct worker account before any submission.
