@@ -15,6 +15,10 @@ on:
         description: One-line scene description
         required: true
         type: string
+  push:
+    paths:
+      - ".github/workflows/myceli-christmas.yml"
+      - "executors/myceli-christmas/execute.py"
 
 permissions:
   contents: read
@@ -29,9 +33,9 @@ jobs:
           python-version: "3.12"
       - name: Verify Myceli evidence links
         env:
-          X_POST_URL: ${{ inputs.x_post_url }}
-          IMAGE_URL: ${{ inputs.image_url }}
-          SCENE_DESCRIPTION: ${{ inputs.scene_description }}
+          X_POST_URL: ${{ inputs.x_post_url || 'https://x.com/apexaisoluh4/status/2135655482857590839?a=LWlEri6Wc9p2oiifURI&s=19' }}
+          IMAGE_URL: ${{ inputs.image_url || 'https://look.jmgbb.com/images/Iyrvg_Bd4p.png' }}
+          SCENE_DESCRIPTION: ${{ inputs.scene_description || 'Christmas lights beside Minar-e-Pakistan in Lahore, Pakistan.' }}
         run: python executors/myceli-christmas/execute.py
       - name: Upload preflight report
         if: always()
