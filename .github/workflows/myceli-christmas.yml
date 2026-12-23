@@ -1,0 +1,43 @@
+name: Myceli Christmas — bounty-specific executor
+
+on:
+  workflow_dispatch:
+    inputs:
+      x_post_url:
+        description: Public X post URL
+        required: true
+        type: string
+      image_url:
+        description: Public full-size image URL (minimum 1600px wide per task)
+        required: true
+        type: string
+      scene_description:
+        description: One-line scene description
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  myceli-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Myceli evidence links
+        env:
+          X_POST_URL: ${{ inputs.x_post_url }}
+          IMAGE_URL: ${{ inputs.image_url }}
+          SCENE_DESCRIPTION: ${{ inputs.scene_description }}
+        run: python executors/myceli-christmas/execute.py
+      - name: Upload preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myceli-christmas-preflight
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
