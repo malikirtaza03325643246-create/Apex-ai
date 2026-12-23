@@ -2,6 +2,10 @@ name: Apex Taskmarket Monitor
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/taskmarket-monitor.yml"
+      - "monitor.py"
   schedule:
     - cron: "*/30 * * * *"
 
