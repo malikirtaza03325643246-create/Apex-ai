@@ -82,3 +82,5 @@ def main():
         print(f"{r['platform']}: {r['status']}")
 if __name__ == "__main__":
     main()
+
+# Monitor revision: enable a fresh push-triggered validation run.
