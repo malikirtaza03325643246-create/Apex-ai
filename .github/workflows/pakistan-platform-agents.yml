@@ -1,0 +1,31 @@
+name: Pakistan Work Platform Agents
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'platform_agents/**'
+      - '.github/workflows/pakistan-platform-agents.yml'
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [adwa, kaarkun, darepk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan public task page (read-only)
+        run: python platform_agents/scan.py "${{ matrix.platform }}"
+      - name: Upload scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-public-page-scan
+          path: reports/platforms/
+          retention-days: 14
