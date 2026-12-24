@@ -1,0 +1,25 @@
+{
+  "name": "Apex AI Cloud Browser Agent",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {}
+  },
+  "postCreateCommand": "python -m pip install --upgrade pip && python -m pip install browser-use && python -m playwright install chromium",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ]
+    }
+  },
+  "forwardPorts": [
+    9222
+  ],
+  "portsAttributes": {
+    "9222": {
+      "label": "Browser debugging (local only)",
+      "onAutoForward": "ignore"
+    }
+  }
+}
