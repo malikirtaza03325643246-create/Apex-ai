@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/free_opportunity_scout.py"
+      - ".github/workflows/free-opportunity-scout.yml"
 permissions:
   contents: read
 jobs:
