@@ -36,6 +36,34 @@ def iso_expired(value):
     except Exception:
         return None
 
+def gemini_assess(rows):
+    """Optional AI screening only; never performs or fabricates task work."""
+    import os
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key or not rows:
+        return None
+    prompt = {
+        "contents": [{
+            "parts": [{
+                "text": "Assess these public bounty listings for a beginner in Pakistan. Return JSON only: an object with an assessments array, one item per input in the same order, each with ref, feasibility (low/medium/high), required_human_actions, eligibility_unknowns, and safest_next_step. Do not claim tasks are accepted, do not invent facts, and flag any real-world test/evidence requirements. Listings:\\n" + json.dumps(rows, ensure_ascii=False)
+            }]
+        }],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}
+    }
+    req = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        data=json.dumps(prompt).encode("utf-8"),
+        headers={"Content-Type":"application/json", "x-goog-api-key":api_key},
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=35) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        raw = result["candidates"][0]["content"]["parts"][0]["text"]
+        return json.loads(raw)
+    except Exception as exc:
+        return {"error": f"Gemini assessment unavailable: {type(exc).__name__}: {exc}"}
+
 def main():
     lines = ["# Apex AI — Free opportunity scan", "", f"Checked: {now.isoformat()}", "",
              "Read-only scan. A listing is not an accepted task or earned payment.", ""]
@@ -86,8 +114,13 @@ def main():
             f"- Task description: {row['description'][:1400].replace(chr(10), ' ')}",
             ""
         ]
+    ai_result = gemini_assess(rows)
+    if ai_result:
+        lines += ["## Gemini AI screening", "", json.dumps(ai_result, ensure_ascii=False, indent=2), ""]
+    else:
+        lines += ["## Gemini AI screening", "", "Not run: GEMINI_API_KEY secret is missing.", ""]
     lines += ["This scanner does not claim, submit, sign, post, or earn funds."]
-    (OUT/"latest.json").write_text(json.dumps({"checked_at":now.isoformat(),"records":rows},ensure_ascii=False,indent=2),encoding="utf-8")
+    (OUT/"latest.json").write_text(json.dumps({"checked_at":now.isoformat(),"records":rows,"gemini_assessment":ai_result},ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.md").write_text("\n".join(lines),encoding="utf-8")
     print("\n".join(lines))
 
