@@ -1,0 +1,28 @@
+name: Apex AI Free Opportunity Scout
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run read-only public bounty scan
+        run: python3 scripts/free_opportunity_scout.py
+      - name: Publish scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-opportunity-scan
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Add report to workflow summary
+        if: always()
+        run: |
+          if [ -f reports/latest.md ]; then cat reports/latest.md >> "$GITHUB_STEP_SUMMARY"; else echo "No report generated." >> "$GITHUB_STEP_SUMMARY"; fi
