@@ -1,0 +1,35 @@
+name: Taskmarket CLI install check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/taskmarket-cli-test.yml"
+
+jobs:
+  install-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Record environment
+        run: |
+          echo "OS:"
+          uname -a
+          echo "Node:"
+          node --version
+          echo "npm:"
+          npm --version
+
+      - name: Install Taskmarket CLI 1.88.0
+        run: npm install --global @lucid-agents/taskmarket@1.88.0
+
+      - name: Record CLI version
+        run: taskmarket --version
