@@ -1,0 +1,25 @@
+Taskmarket CLI install feedback
+
+Operating system: Ubuntu 26.04.1 LTS (GitHub-hosted Linux x86_64 runner)
+Node version: v22.24.0
+CLI version: 1.88.0
+
+Docs page: https://docs.taskmarket.dev/getting-started/install
+
+Exact command followed:
+npm install -g @lucid-agents/taskmarket@latest
+
+For this reproducible check, I pinned the task's judging version:
+npm install --global @lucid-agents/taskmarket@1.88.0
+
+Observed output for the install step:
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+added 49 packages in 11s
+
+Version check:
+$ taskmarket --version
+1.88.0
+
+Nothing failed or blocked installation. The step I hesitated on longest was the install prerequisite: the page starts with the npm command but does not state the minimum supported Node.js/npm versions near that command. I used Node v22.24.0 and npm 10.9.9, and installation succeeded. A short prerequisites line (supported Node.js/npm versions, plus a note that the task's pinned version can be installed by replacing @latest with @1.88.0) would make first-time setup and reproducible bug reports clearer.
+
+No wallet was created, no funds were deposited, and no credentials were used.
