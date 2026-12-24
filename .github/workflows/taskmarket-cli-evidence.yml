@@ -1,0 +1,32 @@
+name: Taskmarket CLI docs check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/taskmarket-cli-evidence.yml"
+permissions:
+  contents: read
+jobs:
+  cli-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Record environment and published package version
+        run: |
+          uname -a
+          node --version
+          npm --version
+          npm view @lucid-agents/taskmarket version
+          npm view @lucid-agents/taskmarket@1.88.0 version || true
+      - name: Install Taskmarket CLI version requested by the bounty
+        continue-on-error: true
+        run: npm install --global @lucid-agents/taskmarket@1.88.0
+      - name: Capture CLI version and help
+        continue-on-error: true
+        run: |
+          taskmarket --version
+          taskmarket --help
