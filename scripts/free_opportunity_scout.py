@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Free public-feed scout for Apex AI. Read-only: never claims or submits work."""
-import json, os, urllib.request, datetime, pathlib
+import json, urllib.request, datetime, pathlib, re
 
 FEED = "https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&sort=newest&limit=50"
 OUT = pathlib.Path("reports")
@@ -8,65 +8,94 @@ OUT.mkdir(exist_ok=True)
 now = datetime.datetime.now(datetime.timezone.utc)
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent":"ApexAI-FreeOpportunityScout/1.0","Accept":"application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent":"ApexAI-FreeOpportunityScout/1.1","Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=25) as r:
         return json.loads(r.read().decode("utf-8"))
 
-def walk(obj):
+def find_tasks(obj):
+    """Taskmarket feed records use description/referenceCode, not title/name."""
+    found = []
     if isinstance(obj, list):
-        for x in obj: yield from walk(x)
+        for item in obj:
+            found.extend(find_tasks(item))
     elif isinstance(obj, dict):
-        if any(k in obj for k in ("title","name")) and any(k in obj for k in ("reward","amount","deadline","expiresAt")):
-            yield obj
-        for v in obj.values():
-            if isinstance(v,(dict,list)): yield from walk(v)
+        if ("description" in obj and ("referenceCode" in obj or "reward" in obj) and "chainId" in obj):
+            found.append(obj)
+        else:
+            for value in obj.values():
+                if isinstance(value, (dict, list)):
+                    found.extend(find_tasks(value))
+    return found
 
-def val(d,*keys):
-    for k in keys:
-        x=d.get(k)
-        if x not in (None,"",[],{}): return x
-    return ""
+def iso_expired(value):
+    if not value: return None
+    try:
+        dt = datetime.datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        if dt.tzinfo is None: dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt <= now
+    except Exception:
+        return None
 
-lines=["# Apex AI — Free opportunity scan", "", f"Checked: {now.isoformat()}", "", "Read-only scan. A listing is not an accepted task or earned payment.", ""]
-try:
-    data=fetch(FEED)
-    tasks=list(walk(data))
-    seen=set(); rows=[]
-    for t in tasks:
-        title=str(val(t,"title","name") or "Untitled")
-        url=str(val(t,"url","taskUrl","link") or "")
-        key=url or title
-        if key in seen: continue
-        seen.add(key)
-        reward=val(t,"reward","amount","rewardAmount")
-        deadline=val(t,"deadline","expiresAt","dueDate")
-        chain=val(t,"chainId","chain")
-        req=val(t,"requirements","description","details")
-        status=str(val(t,"status") or "open")
-        blockers=[]
-        if not reward: blockers.append("reward not explicit")
-        if reward and not any(c.isdigit() for c in str(reward)): blockers.append("reward format unclear")
-        if deadline:
-            try:
-                dt=datetime.datetime.fromisoformat(str(deadline).replace("Z","+00:00"))
-                if dt.tzinfo is None: dt=dt.replace(tzinfo=datetime.timezone.utc)
-                if dt <= now: blockers.append("deadline expired")
-            except Exception: blockers.append("deadline format unclear")
-        else: blockers.append("deadline missing")
-        text=str(req).lower()
-        for term,label in [("kyc","KYC"),("proof of humanity","human verification"),("deposit","deposit"),("stake","staking"),("wallet signature","wallet signature"),("twitter","social post"),("x.com","social post"),("video","video"),("voice","voice")]:
-            if term in text: blockers.append(label)
-        rows.append((title,url,reward,deadline,chain,status,blockers,str(req)[:600]))
+def main():
+    lines = ["# Apex AI — Free opportunity scan", "", f"Checked: {now.isoformat()}", "",
+             "Read-only scan. A listing is not an accepted task or earned payment.", ""]
+    data = fetch(FEED)
+    tasks = find_tasks(data)
+    seen, rows = set(), []
+    for task in tasks:
+        desc = str(task.get("description") or "").strip()
+        ref = str(task.get("referenceCode") or task.get("id") or "unknown")
+        if ref in seen: continue
+        seen.add(ref)
+        title = next((line.strip() for line in desc.splitlines() if line.strip()), ref)
+        reward = task.get("netReward") or task.get("reward") or ""
+        expiry = task.get("expiryTime") or task.get("deadline") or ""
+        blockers = []
+        if not reward: blockers.append("reward missing")
+        expired = iso_expired(expiry)
+        if expired is True: blockers.append("expired")
+        elif expired is None: blockers.append("deadline missing/unclear")
+        low = desc.lower()
+        for terms, label in [
+            (("kyc","identity verification","proof of humanity","human verification"),"identity/human verification"),
+            (("deposit","stake","staking"),"deposit/staking"),
+            (("wallet signature","sign transaction","connect wallet"),"wallet action"),
+            (("twitter","x.com","post on x","publish on x"),"public social post"),
+            (("video","voice","audio recording","selfie","camera check"),"media/camera task"),
+        ]:
+            if any(term in low for term in terms): blockers.append(label)
+        rows.append({
+            "ref": ref, "title": title, "reward_raw_units": str(reward),
+            "expiry": expiry, "submissions": task.get("submissionCount", 0),
+            "awards": task.get("awardCount", 0), "status": task.get("status","open"),
+            "blockers": sorted(set(blockers)), "description": desc
+        })
+    rows.sort(key=lambda x: (bool(x["blockers"]), x["submissions"], -int(x["reward_raw_units"] or 0)))
+    lines += [f"Records inspected: {len(rows)}", ""]
     if not rows:
-        lines += ["No task records with recognizable title/reward fields were returned. Inspect raw feed artifact."]
-    for title,url,reward,deadline,chain,status,blockers,req in rows:
-        lines += [f"## {title}", f"- Status: {status}", f"- Reward as shown by feed: {reward or 'not stated'}", f"- Deadline: {deadline or 'not stated'}", f"- Chain: {chain or 'not stated'}", f"- Link: {url or 'not provided'}", f"- Review flags: {', '.join(blockers) if blockers else 'manual terms review still required'}", f"- Requirements excerpt: {req or 'not provided'}", ""]
-    lines += [f"\nRecords inspected: {len(rows)}", "No tasks were claimed, submitted, or paid by this scanner."]
-    (OUT/"latest.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
-    status="success"
-except Exception as e:
-    status="feed_error"
-    lines += [f"Feed fetch failed: {type(e).__name__}: {e}", "No opportunity availability can be inferred from a failed fetch."]
-(OUT/"latest.md").write_text("\n".join(lines),encoding="utf-8")
-print("\n".join(lines))
-if status != "success": raise SystemExit(1)
+        lines.append("No Taskmarket task records were found in the returned feed.")
+    for row in rows:
+        lines += [
+            f"## {row['title'][:120]}",
+            f"- Reference: {row['ref']}",
+            f"- Status: {row['status']}",
+            f"- Reward: {row['reward_raw_units']} raw feed units (not converted to USD)",
+            f"- Deadline: {row['expiry'] or 'not stated'}",
+            f"- Existing submissions / awards: {row['submissions']} / {row['awards']}",
+            f"- Screening flags: {', '.join(row['blockers']) if row['blockers'] else 'no keyword flag; read full terms before acting'}",
+            f"- Task description: {row['description'][:1400].replace(chr(10), ' ')}",
+            ""
+        ]
+    lines += ["This scanner does not claim, submit, sign, post, or earn funds."]
+    (OUT/"latest.json").write_text(json.dumps({"checked_at":now.isoformat(),"records":rows},ensure_ascii=False,indent=2),encoding="utf-8")
+    (OUT/"latest.md").write_text("\n".join(lines),encoding="utf-8")
+    print("\n".join(lines))
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        message = f"Feed scan failed: {type(exc).__name__}: {exc}"
+        (OUT/"latest.md").write_text(message+"\n",encoding="utf-8")
+        print(message)
+        raise SystemExit(1)
