@@ -51,6 +51,8 @@ def scout(fetch=api, now=None):
     seen, stars, out = set(), {}, []
     for q in QUERIES:
         res = fetch("/search/issues?per_page=50&sort=created&q=" + urllib.parse.quote(q))
+        print(f"GitHub search: fetched {len(res['items'])}, pass basic filters "
+              f"{sum(eligible(i, now) for i in res['items'])}")
         for i in res["items"]:
             url = i["html_url"]
             if url in seen or not eligible(i, now):
@@ -84,6 +86,8 @@ def bounty_worker():
     return [lead(x["title"], x["url"], x["repo"], x["comments"], x["usd"]) for x in scout()]
 
 def jobs(rows, title, place, url, source):
+    print(f"{source}: fetched {len(rows)}, title matches "
+          f"{sum(bool(ROLE.search(str(j.get(title, '')))) for j in rows)}")
     return [lead(j[title], j[url], f"{source}, {j[place]}") for j in rows
             if j.get(title) and str(j.get(url, "")).startswith("https://")
             and ROLE.search(j[title]) and PLACE.search(str(j.get(place, "")))]
