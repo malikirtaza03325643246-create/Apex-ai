@@ -1,0 +1,25 @@
+name: Pakistan Paid Work Scout
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check official job pages
+        run: python3 scripts/pakistan_paid_work_scout.py
+      - name: Publish report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakistan-paid-work-report
+          path: reports/
+          retention-days: 14
+      - name: Add report to summary
+        if: always()
+        run: |
+          if [ -f reports/pakistan-paid-work.md ]; then cat reports/pakistan-paid-work.md >> "$GITHUB_STEP_SUMMARY"; else echo "No report generated." >> "$GITHUB_STEP_SUMMARY"; fi
