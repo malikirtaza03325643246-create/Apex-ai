@@ -1,0 +1,45 @@
+name: Apex Earn
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "search, or record a job's stage"
+        type: choice
+        options: [search, submitted, rejected, approved, received]
+        default: search
+      url: {description: "Job link (when recording)", required: false}
+      gross: {description: "Amount USD", required: false}
+      fee: {description: "Fee USD", required: false}
+      ref: {description: "PUBLIC label for the receipt, e.g. payout-1. Never the real transaction ID", required: false}
+  push:
+    branches: [main]
+    paths: ["earn/*.py", ".github/workflows/earn.yml"]
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: apex-earn
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd earn && python -m unittest -q
+      - run: python earn/earn.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STAGE: ${{ inputs.stage }}
+          URL: ${{ inputs.url }}
+          GROSS: ${{ inputs.gross }}
+          FEE: ${{ inputs.fee }}
+          REF: ${{ inputs.ref }}
+      - name: Save status
+        if: always()
+        run: |
+          git config user.name "apex-earn"
+          git config user.email "apex-earn@users.noreply.github.com"
+          git add earn/STATUS.md
+          if [ -d earn/data ]; then git add earn/data; fi
+          git diff --cached --quiet || (git commit -m "Update earn status" && git pull --rebase && git push)
