@@ -1,0 +1,118 @@
+{
+  "GitHub bounties": {
+    "fails": 0,
+    "rest": 0,
+    "leads": [],
+    "status": "ok, 0 leads"
+  },
+  "Remotive jobs": {
+    "fails": 0,
+    "rest": 0,
+    "leads": [],
+    "status": "ok, 0 leads"
+  },
+  "Remote OK jobs": {
+    "fails": 0,
+    "rest": 0,
+    "leads": [],
+    "status": "ok, 0 leads"
+  },
+  "Taskmarket Base": {
+    "fails": 0,
+    "rest": 0,
+    "leads": [
+      {
+        "title": "😂 Recreate Your Favorite Meme with Myceli",
+        "url": "https://taskmarket.dev/tasks/0x58493eed2040a50698a5f218e82d3df94dbaa1ff7934a94a5d7d50544e5bc545",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 28,
+        "usd": null
+      },
+      {
+        "title": "FlapJax Series 3, task Q123 (first-timers only): list our treasury's FLAPJAX outflows of 12-14 and group recipients by first BNB funder. 100,000 FLAPJAX each, 8 first-timer slots (Pulse #1 v2, paid to your signed workerAddress)",
+        "url": "https://taskmarket.dev/tasks/0x857433db869bfe51e84e97d37a6c7f20433711202d907d99590c4ea466692af8",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 25,
+        "usd": null
+      },
+      {
+        "title": "🎄 A Myceli Christmas",
+        "url": "https://taskmarket.dev/tasks/0xb785a628fdcd534ffe5221f89a41c4a5df45480f367e97b0f2b558f32e785a8f",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 92,
+        "usd": null
+      },
+      {
+        "title": "FlapJax Series 3, task Q122 (first-timers only): list our treasury's FLAPJAX outflows of 12-13 and group recipients by first BNB funder. 100,000 FLAPJAX each, 8 first-timer slots (Pulse #1 v2, paid to your signed workerAddress)",
+        "url": "https://taskmarket.dev/tasks/0xf70cfad4fb56806f2905e173c04a91c0d2b5f4fd5659019d0560d9cf8cf3cd66",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 35,
+        "usd": null
+      },
+      {
+        "title": "FlapJax Series 3, task Q121 (first-timers only): list our treasury's FLAPJAX outflows of 12-12 and group recipients by first BNB funder. 100,000 FLAPJAX each, 8 first-timer slots (Pulse #1 v2, paid to your signed workerAddress)",
+        "url": "https://taskmarket.dev/tasks/0x93df9025fcebcdb5c6947243bbf4e8b24a719664348bb1d23a6bbc5202f3deaf",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 52,
+        "usd": null
+      },
+      {
+        "title": "Build a Mobile Open-World Game Prototype (GTA-Style, Original City)",
+        "url": "https://taskmarket.dev/tasks/0xc0a456a9e3ea8211a285f52ac60d62ea3951154a77b57ff41976c3fb4e3d8a6a",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 226,
+        "usd": null
+      },
+      {
+        "title": "Build a Local Audio Suite: TTS + Background Music + Sound Effects",
+        "url": "https://taskmarket.dev/tasks/0x2798981204004ccc1fad2b0b89e2ca9190e64cac0083d436452e279cd49f8896",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 438,
+        "usd": null
+      },
+      {
+        "title": "qv4 replay probe 29306 #1",
+        "url": "https://taskmarket.dev/tasks/0xe0d2384e0129b9b1e8123bd606a6c87da0b1b4bb6c3990f252a06a03cf6973eb",
+        "note": "Base; reward units and fees unconfirmed",
+        "comments": 137,
+        "usd": null
+      }
+    ],
+    "status": "ok, 8 leads"
+  },
+  "Pakistan listings": {
+    "fails": 0,
+    "rest": 0,
+    "leads": [
+      {
+        "title": "YPAI Data Annotator Pakistan",
+        "url": "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "OpenTrain Urdu AI Trainer",
+        "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "OpenTrain Urdu Video Labeling",
+        "url": "https://www.opentrain.ai/jobs/hard-worker--cmxxg1tki000608jya1tlp08s/",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "Meridial Urdu Language Specialist",
+        "url": "https://job-boards.greenhouse.io/agency/jobs/4660048101",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      }
+    ],
+    "status": "ok, 4 leads"
+  }
+}
