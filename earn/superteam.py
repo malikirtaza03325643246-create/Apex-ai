@@ -58,6 +58,10 @@ def discover(fetch=http, now=None):
         raise RuntimeError("listing feed returned nothing")
     now = now or datetime.now(timezone.utc)
     print(f"Superteam: {len(rows)} listings, {sum(eligible(r, now) for r in rows)} open to this agent")
+    access = [str(r.get("agentAccess", "MISSING")) for r in rows]
+    print("Superteam agentAccess values: " + ", ".join(f"{v}={access.count(v)}" for v in sorted(set(access))))
+    if set(access) == {"MISSING"}:
+        raise RuntimeError("feed no longer says which listings allow agents")
     return [r for r in rows if eligible(r, now)]
 
 def blocker(detail):
