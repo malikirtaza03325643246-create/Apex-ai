@@ -50,21 +50,28 @@ def parse(text, urls):
                                "draft": str(row.get("draft", ""))[:700]}
     return out
 
+_working = []  # last model that answered, tried first
+
 def ask(prompt_text, api=call, sleep=time.sleep):
     """One JSON answer from the best available model, retrying brief overloads."""
     body = {"contents": [{"parts": [{"text": prompt_text}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
     last = None
     models = pick_models(api("models?pageSize=200")["models"])[:3]
+    models = sorted(models, key=lambda m: m not in _working)
     for attempt in range(2):
         if attempt:
             sleep(45)
         for model in models:
+            started = time.monotonic()
             try:
                 reply = api(model + ":generateContent", body)
-                return json.loads(reply["candidates"][0]["content"]["parts"][0]["text"])
+                answer = json.loads(reply["candidates"][0]["content"]["parts"][0]["text"])
+                _working[:] = [model]
+                return answer
             except Exception as e:
                 last = e
+                print(f"{model} failed after {time.monotonic() - started:.0f}s: {type(e).__name__} {getattr(e, 'code', '')}")
     raise last or RuntimeError("no usable Gemini model")
 
 def execute(task, api=call, sleep=time.sleep):
