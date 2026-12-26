@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-26 16:54 UTC",
-  "last_ok": "2026-12-26 16:54 UTC",
+  "updated": "2026-12-26 17:13 UTC",
+  "last_ok": "2026-12-26 17:13 UTC",
   "counts": {
-    "opportunities discovered": 16,
-    "AI-screened as apply/check (not verified eligible)": 7,
-    "application drafts prepared": 7,
+    "opportunities discovered": 17,
+    "AI-screened as apply/check (not verified eligible)": 8,
+    "application drafts prepared": 8,
     "applications submitted": 1,
     "accepted": 0,
     "tasks completed": 0,
@@ -28,6 +28,15 @@
     }
   ],
   "leads": [
+    {
+      "url": "https://taskmarket.dev/tasks/0x6406f2d10390a3a4124b0a508f95d036489addd677daad811e79a55995a8204c",
+      "title": "Do one ten-minute job for a company run by an AI agent.",
+      "note": "Base; reward units and fees unconfirmed",
+      "worker": "Taskmarket Base",
+      "verdict": "check",
+      "reason": "Open global bounty paying $0.25 on Base. Wallet requirements and unconfirmed fees should be verified before submitting work.",
+      "draft": "I am interested in completing this quick task for your AI agent company. I can pull an open job from your API, complete the required work accurately, and submit it according to your guidelines. Please confirm the payout process and any specific requirements for receiving the reward."
+    },
     {
       "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
       "title": "OpenTrain Urdu AI Trainer",
@@ -78,16 +87,24 @@
     "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, 0 leads",
     "Remote OK jobs": "ok, 0 leads",
-    "Taskmarket Base": "ok, 0 leads",
+    "Taskmarket Base": "ok, 1 leads",
     "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
-    "Task executor": "idle: no eligible task",
+    "AI reviewer": "ok, reviewed 1 (gemini-3.6-flash)",
+    "Task executor": "ok, 0 completed of 1 tried",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable"
   },
   "paused": false,
-  "deliverables": [],
+  "deliverables": [
+    {
+      "url": "https://taskmarket.dev/tasks/0x6406f2d10390a3a4124b0a508f95d036489addd677daad811e79a55995a8204c",
+      "title": "Do one ten-minute job for a company run by an AI agent.",
+      "status": "skipped",
+      "reason": "Requires making live web requests and posting data to an external website.",
+      "file": ""
+    }
+  ],
   "superteam": [],
   "claim": ""
 }

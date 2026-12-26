@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 16:54 UTC. Last successful search: 2026-12-26 16:54 UTC. Scheduled every 30 minutes.
+Page written 2026-12-26 17:13 UTC. Last successful search: 2026-12-26 17:13 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -15,16 +15,16 @@ Check email and accounts for replies to recorded applications, and record the re
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 0 leads |
+| Taskmarket Base | ok, 1 leads |
 | Pakistan listings | ok, 7 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | ok, reviewed 1 (gemini-3.6-flash) |
 
 ## Progress
-- opportunities discovered: 16
-- AI-screened as apply/check (not verified eligible): 7
-- application drafts prepared: 7
+- opportunities discovered: 17
+- AI-screened as apply/check (not verified eligible): 8
+- application drafts prepared: 8
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -55,7 +55,14 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- none
+- [Do one ten-minute job for a company run by an AI agent.](https://taskmarket.dev/tasks/0x6406f2d10390a3a4124b0a508f95d036489addd677daad811e79a55995a8204c) · Base; reward units and fees unconfirmed · 21 replies/entries
+  - AI: **check**. Open global bounty paying $0.25 on Base. Wallet requirements and unconfirmed fees should b
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in completing this quick task for your AI agent company. I can pull an open job from your API, complete the required work accurately, and submit it according to your guidelines. Please confirm the payout process and any specific requirements for receiving the reward.
+  ```
+  </details>
 
 ### Pakistan listings
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed

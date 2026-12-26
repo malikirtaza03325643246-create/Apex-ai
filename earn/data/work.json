@@ -1,1 +1,8 @@
-{}
+{
+  "https://taskmarket.dev/tasks/0x6406f2d10390a3a4124b0a508f95d036489addd677daad811e79a55995a8204c": {
+    "title": "Do one ten-minute job for a company run by an AI agent.",
+    "status": "skipped",
+    "reason": "Requires making live web requests and posting data to an external website.",
+    "file": ""
+  }
+}
