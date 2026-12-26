@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 09:25 UTC. Last successful search: 2026-12-26 09:25 UTC. Scheduled every 30 minutes.
+Page written 2026-12-26 09:26 UTC. Last successful search: 2026-12-26 09:25 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -19,7 +19,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | Pakistan listings | ok, 7 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | paused |
 
 ## Progress
 - opportunities discovered: 16

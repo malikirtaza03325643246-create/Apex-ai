@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26 09:25 UTC",
+  "updated": "2026-12-26 09:26 UTC",
   "last_ok": "2026-12-26 09:25 UTC",
   "counts": {
     "opportunities discovered": 16,
@@ -82,9 +82,9 @@
     "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "AI reviewer": "paused",
     "Task executor": "idle: no eligible task"
   },
-  "paused": false,
+  "paused": true,
   "deliverables": []
 }
