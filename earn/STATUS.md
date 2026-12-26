@@ -1,19 +1,13 @@
 # Apex Earn status
 
-Updated 2026-12-26 05:51 UTC. Runs every 6 hours.
+Updated 2026-12-26 07:39 UTC. Runs every 6 hours.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
+[Connect accounts](CONNECT.md)
+
 ## Next action for you
 Pick one lead or platform below, read its rules (is AI help allowed, is it funded, can Pakistan be paid), then sign up or submit yourself.
-
-## Connect (official sign-up pages)
-- [Algora](https://algora.io): Code bounties. Docs list Pakistan for Stripe payouts.
-- [micro1](https://www.micro1.ai): Urdu transcription. Third-party guide: not excluded.
-- [SuperAnnotate (SME Careers)](https://sme.careers): Urdu language roles. Third-party guide.
-- [Toloka](https://toloka.ai): Microtasks. Third-party guide.
-- [YPAI](https://freelancer.ypai.ai/jobs/openings/data-annotator-pk): Data annotator, Pakistan listing (repo scan, 23 Dec).
-- [Payoneer](https://www.payoneer.com): Payout account many of these use.
 
 ## Workers
 | Worker | Last run |
@@ -21,8 +15,11 @@ Pick one lead or platform below, read its rules (is AI help allowed, is it funde
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 8 leads |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, 4 leads |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 0 leads |
+| AI reviewer | ok, reviewed 4 (gemini-3.6-flash) |
 
 ## Money (USD, self-reported, not verified with any provider)
 - pending: 0.00
@@ -47,17 +44,36 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [FlapJax Series 3, task Q123  first-timers only : list our treasury's FLAPJAX outflows of 1](https://taskmarket.dev/tasks/0x857433db869bfe51e84e97d37a6c7f20433711202d907d99590c4ea466692af8) · Base; reward units and fees unconfirmed · 30 replies/entries
-- [FlapJax Series 3, task Q122  first-timers only : list our treasury's FLAPJAX outflows of 1](https://taskmarket.dev/tasks/0xf70cfad4fb56806f2905e173c04a91c0d2b5f4fd5659019d0560d9cf8cf3cd66) · Base; reward units and fees unconfirmed · 38 replies/entries
-- [FlapJax Series 3, task Q121  first-timers only : list our treasury's FLAPJAX outflows of 1](https://taskmarket.dev/tasks/0x93df9025fcebcdb5c6947243bbf4e8b24a719664348bb1d23a6bbc5202f3deaf) · Base; reward units and fees unconfirmed · 54 replies/entries
-- [😂 Recreate Your Favorite Meme with Myceli](https://taskmarket.dev/tasks/0x58493eed2040a50698a5f218e82d3df94dbaa1ff7934a94a5d7d50544e5bc545) · Base; reward units and fees unconfirmed · 59 replies/entries
-- [🎄 A Myceli Christmas](https://taskmarket.dev/tasks/0xb785a628fdcd534ffe5221f89a41c4a5df45480f367e97b0f2b558f32e785a8f) · Base; reward units and fees unconfirmed · 97 replies/entries
-- [qv4 replay probe 29306  1](https://taskmarket.dev/tasks/0xe0d2384e0129b9b1e8123bd606a6c87da0b1b4bb6c3990f252a06a03cf6973eb) · Base; reward units and fees unconfirmed · 141 replies/entries
-- [Build a Mobile Open-World Game Prototype  GTA-Style, Original City ](https://taskmarket.dev/tasks/0xc0a456a9e3ea8211a285f52ac60d62ea3951154a77b57ff41976c3fb4e3d8a6a) · Base; reward units and fees unconfirmed · 230 replies/entries
-- [Build a Local Audio Suite: TTS + Background Music + Sound Effects](https://taskmarket.dev/tasks/0x2798981204004ccc1fad2b0b89e2ca9190e64cac0083d436452e279cd49f8896) · Base; reward units and fees unconfirmed · 450 replies/entries
+- none
 
 ### Pakistan listings
-- [YPAI Data Annotator Pakistan](https://freelancer.ypai.ai/jobs/openings/data-annotator-pk) · page loads; open status unconfirmed · 0 replies/entries
-- [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed · 0 replies/entries
-- [OpenTrain Urdu Video Labeling](https://www.opentrain.ai/jobs/hard-worker--cmxxg1tki000608jya1tlp08s/) · page loads; open status unconfirmed · 0 replies/entries
-- [Meridial Urdu Language Specialist](https://job-boards.greenhouse.io/agency/jobs/4660048101) · page loads; open status unconfirmed · 0 replies/entries
+- [YPAI Data Annotator Pakistan](https://freelancer.ypai.ai/jobs/openings/data-annotator-pk) · page loads; open status unconfirmed
+  - AI: **apply**. Remote AI data annotation contract based in Pakistan with stated pay rates and no applican
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in applying for the Data Annotator position in Pakistan. I have strong attention to detail, a reliable internet connection, and experience with [RELEVANT_SKILLS_OR_TOOLS]. I am comfortable learning new web tools quickly and following detailed annotation guidelines. I look forward to contributing to your AI training datasets.
+  ```
+  </details>
+- [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed
+  - AI: **apply**. Remote entry-level contract open worldwide for Urdu AI training, translation, and transcri
+  <details><summary>Draft application</summary>
+
+  ```
+  I am applying for the Urdu AI Trainer role. As a fluent Urdu speaker proficient in English, I am well-prepared to evaluate AI responses, translate content, and transcribe audio with accuracy. I bring [RELEVANT_EXPERIENCE_OR_BACKGROUND] and a strong commitment to quality.
+  ```
+  </details>
+- [Meridial Urdu Language Specialist](https://job-boards.greenhouse.io/agency/jobs/4660048101) · page loads; open status unconfirmed
+  - AI: **apply**. Remote Urdu Language Specialist contract position based in Pakistan paying $8–$65/hr.
+  <details><summary>Draft application</summary>
+
+  ```
+  I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
+  ```
+  </details>
+
+### Jobicy jobs
+- none
+
+### Himalayas jobs
+- none

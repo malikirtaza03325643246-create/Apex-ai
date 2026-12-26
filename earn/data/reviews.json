@@ -1,0 +1,22 @@
+{
+  "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk": {
+    "verdict": "apply",
+    "reason": "Remote AI data annotation contract based in Pakistan with stated pay rates and no applicant fees.",
+    "draft": "I am interested in applying for the Data Annotator position in Pakistan. I have strong attention to detail, a reliable internet connection, and experience with [RELEVANT_SKILLS_OR_TOOLS]. I am comfortable learning new web tools quickly and following detailed annotation guidelines. I look forward to contributing to your AI training datasets."
+  },
+  "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/": {
+    "verdict": "apply",
+    "reason": "Remote entry-level contract open worldwide for Urdu AI training, translation, and transcription paying $5–$25/hr.",
+    "draft": "I am applying for the Urdu AI Trainer role. As a fluent Urdu speaker proficient in English, I am well-prepared to evaluate AI responses, translate content, and transcribe audio with accuracy. I bring [RELEVANT_EXPERIENCE_OR_BACKGROUND] and a strong commitment to quality."
+  },
+  "https://www.opentrain.ai/jobs/hard-worker--cmxxg1tki000608jya1tlp08s/": {
+    "verdict": "skip",
+    "reason": "The posting indicates that the job is not open in the applicant's country.",
+    "draft": ""
+  },
+  "https://job-boards.greenhouse.io/agency/jobs/4660048101": {
+    "verdict": "apply",
+    "reason": "Remote Urdu Language Specialist contract position based in Pakistan paying $8–$65/hr.",
+    "draft": "I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content."
+  }
+}
