@@ -1,6 +1,6 @@
 """Apex earn: finds paid GitHub bounties, keeps a ledger, writes earn/STATUS.md.
 It never submits work, signs up anywhere or touches money."""
-import json, os, re, sys, urllib.parse, urllib.request
+import hashlib, json, os, re, sys, urllib.parse, urllib.request
 import money
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
@@ -135,6 +135,7 @@ def taskmarket_worker():
         elif text and t.get("id"):
             out.append(lead(text.splitlines()[0], f"https://taskmarket.dev/tasks/{t['id']}",
                             "Base; reward units and fees unconfirmed", t.get("submissionCount") or 0))
+            out[-1]["task"] = text[:6000]
     return out
 
 def listings_worker():
@@ -200,6 +201,31 @@ def screen_new(leads, reviews):
         return f"ok, reviewed {len(found)} ({model})"
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
+def execute_tasks(state, ledger, work):
+    """Do up to 2 new text tasks per run. Nothing is submitted: that needs your signature."""
+    if not os.getenv("GEMINI_API_KEY"):
+        return "off: no GEMINI_API_KEY secret"
+    import ai
+    done = {e["url"] for e in ledger}
+    todo = [x for w in state.values() for x in w["leads"]
+            if x.get("task") and x["url"] not in work and x["url"] not in done][:2]
+    made = 0
+    try:
+        for x in todo:
+            result = ai.execute(x["task"])
+            work[x["url"]] = {"title": x["title"][:140], "status": "skipped",
+                              "reason": result["reason"], "file": ""}
+            if result["deliverable"]:
+                folder = ROOT / "deliverables"
+                folder.mkdir(exist_ok=True)
+                name = hashlib.sha256(x["url"].encode()).hexdigest()[:12] + ".md"
+                (folder / name).write_text(result["deliverable"])
+                work[x["url"]].update(status="ready for your review and submission", file=name)
+                made += 1
+    except Exception as e:
+        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+    return f"ok, {made} completed of {len(todo)} tried" if todo else "idle: no eligible task"
 
 def load(name, default):
     p = DATA / name
@@ -297,7 +323,7 @@ def connect_page(ledger, ai_status, chain):
         "| Service | Button | Status | Permission | Why | Remove |", "|---|---|---|---|---|---|"] + rows +
         ["", "Never put a private key, seed phrase, password or OTP in this repository or its secrets.", ""])
 
-def dashboard(state, ledger, seen, reviews, ai_status, last_ok):
+def dashboard(state, ledger, seen, reviews, ai_status, last_ok, work=None, paused=False):
     """Data the web dashboard reads."""
     done = {e["url"] for e in ledger}
     leads = []
@@ -315,7 +341,8 @@ def dashboard(state, ledger, seen, reviews, ai_status, last_ok):
             "counts": counts(state, ledger, seen, reviews),
             "totals": {k: f"{v:.2f}" for k, v in totals(ledger).items()},
             "ledger": [{k: e.get(k) for k in ("url", "stage", "proof", "at")} for e in ledger[-30:]],
-            "leads": leads[:40], "workers": workers}
+            "leads": leads[:40], "workers": workers, "paused": paused,
+            "deliverables": [{"url": u, **w} for u, w in (work or {}).items()][-30:]}
 
 def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="never"):
     reviews = reviews or {}
@@ -325,7 +352,7 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     done = {e["url"] for e in ledger}
     lines = ["# Apex Earn status", "",
              f"Page written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. "
-             f"Last successful search: {last_ok}. Scheduled every 6 hours.", "",
+             f"Last successful search: {last_ok}. Scheduled every 30 minutes.", "",
              f"## [▶ Start / run now](https://github.com/{repo}/actions/workflows/earn.yml)", "",
              "[Connect accounts](CONNECT.md)", "",
              "## Next action for you",
@@ -368,8 +395,17 @@ def main():
     reviews = load("reviews.json", {})
     stage = os.getenv("STAGE") or "search"
     health = load("health.json", {})
+    work, control = load("work.json", {}), load("control.json", {"paused": False})
+    if stage == "search" and control["paused"]:
+        (ROOT / "alert.md").unlink(missing_ok=True)
+        print("Paused. Run the workflow with stage 'resume' to continue.")
+        return
     chain = money.rpc_health()
-    if stage != "search":
+    if stage in ("pause", "resume"):
+        control["paused"] = stage == "pause"
+        save("control.json", control)
+        ai_status = "paused" if control["paused"] else "resumed; runs on the next search"
+    elif stage != "search":
         url, ref = os.getenv("URL", "").strip(), os.getenv("REF", "").strip()
         if stage == "received_usdc":
             amount_in = money.usdc_received(ref, os.getenv("EARN_WALLET", ""))
@@ -386,6 +422,10 @@ def main():
         new = [x for x in current if x["url"] not in seen]
         # newest first, then anything still waiting for a review
         ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
+        health["executor"] = execute_tasks(state, ledger, work)
+        save("work.json", work)
+        ready = [u for u, w in work.items() if w["file"] and u not in health.get("told", [])]
+        health["told"] = health.get("told", []) + ready
         save("reviews.json", reviews)
         if any(w["status"].startswith("ok") for w in state.values()):
             health["last_ok"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
@@ -395,14 +435,17 @@ def main():
         health["ai_failed"] = ai_status.startswith("failed")
         save("health.json", health)
         (ROOT / "alert.md").write_text(alert_text(new, reviews) +
-                                       "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken))
+                                       "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken) +
+                                       "".join(f"\nWork ready, needs your review and submission: {link(u)}\n" for u in ready))
         for name, w in state.items():
             seen.update({x["url"]: name for x in w["leads"]})
         save("seen.json", seen)
     (ROOT / "STATUS.md").write_text(status(state, ledger, seen, reviews, ai_status,
                                           health.get("last_ok", "never")))
-    save("dashboard.json", dashboard(state, ledger, seen, reviews, ai_status,
-                                     health.get("last_ok", "never")))
+    snapshot = dashboard(state, ledger, seen, reviews, ai_status,
+                         health.get("last_ok", "never"), work, control["paused"])
+    snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
+    save("dashboard.json", snapshot)
     (ROOT / "CONNECT.md").write_text(connect_page(ledger, ai_status, chain))
     print(f"Base RPC: {chain}")
     print(f"AI reviewer: {ai_status}")

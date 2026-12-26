@@ -1,5 +1,9 @@
+import os
 import re
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 from decimal import Decimal
 from datetime import datetime, timezone
 import ai
@@ -137,6 +141,30 @@ class Dashboard(unittest.TestCase):
                            {b["url"]: {"verdict": "skip", "reason": "", "draft": ""}}, "ok", "now")
         self.assertEqual([x["url"] for x in d["leads"]], [c["url"]])
         self.assertEqual(d["counts"]["applications submitted"], 1)
+
+class Executor(unittest.TestCase):
+    def fake(self, payload):
+        def api(path, body=None):
+            if path.startswith("models?"):
+                return {"models": [{"name": "models/gemini-3-flash", "supportedGenerationMethods": ["generateContent"]}]}
+            return {"candidates": [{"content": {"parts": [{"text": payload}]}}]}
+        return api
+    def test_only_doable_work_is_kept(self):
+        yes = ai.execute("t", self.fake('{"doable": true, "reason": "r", "deliverable": "D"}'))
+        no = ai.execute("t", self.fake('{"doable": "yes", "reason": "r", "deliverable": "D"}'))
+        self.assertEqual((yes["deliverable"], no["deliverable"]), ("D", ""))
+    def test_pause_stops_work_and_resume_restores(self):
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.multiple(earn, ROOT=tmp, DATA=tmp / "data"), \
+             mock.patch.object(earn.money, "rpc_health", lambda: "reachable"), \
+             mock.patch.object(earn, "supervise", side_effect=AssertionError("worked while paused")):
+            with mock.patch.dict(os.environ, {"STAGE": "pause"}):
+                earn.main()
+            with mock.patch.dict(os.environ, {"STAGE": "search"}):
+                earn.main()
+            with mock.patch.dict(os.environ, {"STAGE": "resume"}):
+                earn.main()
+            self.assertFalse(earn.load("control.json", {})["paused"])
 
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):

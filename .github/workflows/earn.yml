@@ -5,7 +5,7 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, pause, resume]
         default: search
       url: {description: "Job link (when recording)", required: false}
       gross: {description: "Amount USD", required: false}
@@ -15,7 +15,7 @@ on:
     branches: [main]
     paths: ["earn/*.py", ".github/workflows/earn.yml"]
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "7,37 * * * *"
 permissions:
   contents: write
   issues: write
@@ -44,7 +44,7 @@ jobs:
           git config user.name "apex-earn"
           git config user.email "apex-earn@users.noreply.github.com"
           git add earn/STATUS.md earn/CONNECT.md
-          if [ -d earn/data ]; then git add earn/data; fi
+          for d in earn/data earn/deliverables; do if [ -d $d ]; then git add $d; fi; done
           git diff --cached --quiet || (git commit -m "Update earn status" && git pull --rebase && git push)
       - name: Alert about new leads
         env:

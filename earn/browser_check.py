@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).parent.parent
 URL = "https://malikirtaza03325643246-create.github.io/Apex-ai/"
 data = json.loads((ROOT / "earn/data/dashboard.json").read_text())
+data["paused"] = True
+data["deliverables"] = [{"url": "https://x.test/t", "title": "Sample task", "status": "ready",
+                         "reason": "", "file": "abc.md"}]
 data["leads"].insert(0, {"url": "javascript:alert(1)", "title": "<img src=x onerror=alert(1)>",
                          "note": "n", "worker": "w", "verdict": "", "reason": "", "draft": ""})
 
@@ -42,6 +45,7 @@ with sync_playwright() as p:
         page.screenshot(path=sys.argv[1])
     assert page.locator("#leads a[href^=javascript], #leads img").count() == 0
     assert "Run workflow" in page.inner_text("main")
+    assert page.is_visible("#paused") and "Sample task" in page.inner_text("#deliv")
     assert page.get_attribute("#start", "href").endswith("/actions/workflows/earn.yml")
     page.get_by_role("button", name="CONNECT ALL").tap()
     assert page.is_visible("#accounts") and not page.is_visible("#leads")

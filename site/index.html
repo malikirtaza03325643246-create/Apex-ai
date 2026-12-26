@@ -27,6 +27,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <button class="btn" data-tab="connect">CONNECT ALL</button>
 <a class="btn" id="start" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">START EARNING</a>
 <button class="btn" data-tab="live">LIVE DASHBOARD</button>
+<div class="grid"><a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">PAUSE ALL</a><a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">RESUME ALL</a></div>
+<p class="mut">To pause or resume: Run workflow, choose <b>pause</b> or <b>resume</b> as the stage.</p>
+<p id="paused" hidden><b>PAUSED: scheduled searches and task work are stopped.</b></p>
 <p class="mut" id="run">Checking last run…</p>
 <p class="mut">START opens GitHub: tap <b>Run workflow</b>, then the green button. It searches and screens leads; you submit work yourself.</p>
 
@@ -47,6 +50,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <section><h2>Progress</h2><div class="grid" id="counts"></div></section>
 <section><h2>Payments</h2><div class="grid" id="money"></div><p class="mut">USD amounts are what you recorded. Only the USDC figure is checked on-chain.</p>
 <a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">Record an application or payment</a></section>
+<section><h2>Completed work awaiting you</h2><div id="deliv"></div></section>
 <section><h2>Submissions and approvals</h2><div id="ledger"></div></section>
 <section><h2>Tasks and leads</h2><div id="leads"></div></section>
 <section><h2>Workers</h2><div id="workers"></div></section>
@@ -101,6 +105,9 @@ function render(d){
     if(x.draft){const b=el("button","Use in work desk","btn alt");b.onclick=()=>{$("kind").value="application";
       $("task").value="Improve this application for: "+x.title+"\n\n"+x.draft;$("task").scrollIntoView({behavior:"smooth"})};r.append(b)}
     return r}),"No open leads right now");
+  $("paused").hidden=!d.paused;
+  fill("deliv",(d.deliverables||[]).filter(x=>x.file).map(x=>{const r=el("div",null,"row");
+    r.append(el("b",x.title),el("div",x.status,"mut"),a("https://github.com/"+REPO+"/blob/main/earn/deliverables/"+encodeURIComponent(x.file),"Review the work","btn alt"),a(x.url,"Open task to submit","btn alt"));return r}),"No completed work yet");
   fill("workers",Object.entries(d.workers).map(([n,s])=>el("div",n+": "+s,"row")),"No worker data");
   $("updated").textContent="Data written "+d.updated+". Last successful search: "+d.last_ok+"."}
 
