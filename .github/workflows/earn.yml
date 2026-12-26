@@ -5,12 +5,12 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, submitted, rejected, approved, received]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc]
         default: search
       url: {description: "Job link (when recording)", required: false}
       gross: {description: "Amount USD", required: false}
       fee: {description: "Fee USD", required: false}
-      ref: {description: "PUBLIC label for the receipt, e.g. payout-1. Never the real transaction ID", required: false}
+      ref: {description: "PUBLIC. A label like payout-1; for received_usdc the Base transaction hash. No bank IDs", required: false}
   push:
     branches: [main]
     paths: ["earn/*.py", ".github/workflows/earn.yml"]
@@ -37,12 +37,13 @@ jobs:
           FEE: ${{ inputs.fee }}
           REF: ${{ inputs.ref }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EARN_WALLET: ${{ secrets.EARN_WALLET }}
       - name: Save status
         if: always()
         run: |
           git config user.name "apex-earn"
           git config user.email "apex-earn@users.noreply.github.com"
-          git add earn/STATUS.md
+          git add earn/STATUS.md earn/CONNECT.md
           if [ -d earn/data ]; then git add earn/data; fi
           git diff --cached --quiet || (git commit -m "Update earn status" && git pull --rebase && git push)
       - name: Alert about new leads

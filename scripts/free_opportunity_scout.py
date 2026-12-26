@@ -63,7 +63,7 @@ def gemini_assess(rows):
         candidates = []
         for model in available:
             name = model.get("name", "")
-            match = re.search(r"gemini-(\\d+(?:\\.\\d+)?)", name)
+            match = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
             is_flash = bool(re.search(r"^models/gemini-[^/]*flash[^/]*$", name))
             if (match and is_flash and "generateContent" in model.get("supportedGenerationMethods", [])
                     and not any(tag in name.lower() for tag in ("embedding", "live", "tts", "image"))):

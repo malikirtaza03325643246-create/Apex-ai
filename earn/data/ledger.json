@@ -1,12 +1,14 @@
 [
   {
     "url": "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk",
-    "stage": "submitted",
+    "stage": "applied",
     "gross": "0",
     "fee": "0",
     "ref": "",
     "worker": "Pakistan listings",
     "at": "2026-12-26T07:58:00+00:00",
-    "note": "User-reported application submitted; platform receipt/status not independently verified."
+    "note": "User-reported application submitted; platform receipt/status not independently verified.",
+    "currency": "USD",
+    "proof": "self-reported"
   }
 ]

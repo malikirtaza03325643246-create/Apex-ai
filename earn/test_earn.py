@@ -1,7 +1,10 @@
+import re
 import unittest
+from decimal import Decimal
 from datetime import datetime, timezone
 import ai
 import earn
+import money
 
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
 def issue(**k):
@@ -87,6 +90,39 @@ class Reviewer(unittest.TestCase):
             {"title": "Data Entry", "locationRestrictions": [], "applicationLink": "https://x.test/a"},
             {"title": "Data Entry", "locationRestrictions": ["United States"], "applicationLink": "https://x.test/b"}]}
         self.assertEqual([j["url"] for j in earn.himalayas_worker(lambda u: rows)], ["https://x.test/a"])
+
+class Payments(unittest.TestCase):
+    wallet, tx = "0x" + "a" * 40, "0x" + "b" * 64
+    def chain(self, to, status="0x1", token=money.USDC):
+        log = {"address": token, "data": hex(2_500_000),
+               "topics": [money.TRANSFER, "0x" + "c" * 64, "0x" + to.rjust(64, "0")]}
+        return lambda m, p: "0x2105" if m == "eth_chainId" else {"status": status, "logs": [log]}
+    def test_verified_amount(self):
+        self.assertEqual(money.usdc_received(self.tx, self.wallet, self.chain("a" * 40)), Decimal("2.5"))
+    def test_rejects_wrong_wallet_token_failure_and_keys(self):
+        for call, wallet in [(self.chain("d" * 40), self.wallet), (self.chain("a" * 40, "0x0"), self.wallet),
+                             (self.chain("a" * 40, token="0x" + "e" * 40), self.wallet),
+                             (self.chain("a" * 40), "0x" + "f" * 64)]:
+            with self.assertRaises(ValueError):
+                money.usdc_received(self.tx, wallet, call)
+    def test_crypto_kept_apart(self):
+        l = earn.record([], "https://x.test/1", "received", "2.5", "0", self.tx, currency="USDC")
+        t = earn.totals(l)
+        self.assertEqual((t["received net"], t["crypto received (USDC, chain-checked)"]), (0, Decimal("2.5")))
+        with self.assertRaises(ValueError):
+            earn.record(l, "https://x.test/2", "received", "1", "0", self.tx.upper().replace("0X", "0x"))
+    def test_risk_screen_and_pages(self):
+        state = earn.supervise({}, {"w": lambda: [earn.lead("Send 1 ETH to claim", "https://x.test/r", ""),
+                                                  earn.lead("Translate docs", "https://x.test/s", "")]})
+        self.assertEqual([x["url"] for x in state["w"]["leads"]], ["https://x.test/s"])
+        page = earn.connect_page([], "ok", "reachable")
+        self.assertIn("Connect all", page)
+
+class OldScout(unittest.TestCase):
+    def test_gemini_model_pattern_matches(self):
+        src = (earn.ROOT.parent / "scripts" / "free_opportunity_scout.py").read_text()
+        pattern = re.search(r'match = re.search\(r"(gemini-.+?)", name\)', src)[1]
+        self.assertTrue(re.search(pattern, "models/gemini-3.6-flash"))
 
 if __name__ == "__main__":
     unittest.main()

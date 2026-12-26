@@ -1,7 +1,5 @@
 name: Apex AI Free Opportunity Scout
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     paths:

@@ -25,6 +25,8 @@ No wallet secrets or private keys are required.
 Never add seed phrases, private keys, OTPs, or wallet credentials to this repository or GitHub Actions secrets. Review all task terms and verify the correct worker account before any submission.
 
 ## Apex Earn (status page and payment record)
+Apex Earn is now the only scheduled workflow. The older monitors above can still be run by hand.
+
 - **Status page:** [earn/STATUS.md](earn/STATUS.md)
 - **Start / record a payment:** [Actions > Apex Earn > Run workflow](../../actions/workflows/earn.yml)
 - **Stop:** Actions > Apex Earn > ⋯ > Disable workflow

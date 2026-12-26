@@ -1,6 +1,7 @@
 """Apex earn: finds paid GitHub bounties, keeps a ledger, writes earn/STATUS.md.
 It never submits work, signs up anywhere or touches money."""
 import json, os, re, sys, urllib.parse, urllib.request
+import money
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -11,7 +12,10 @@ sys.path[:0] = [str(ROOT.parent), str(ROOT.parent / "scripts")]  # reuse existin
 QUERIES = ['label:"💎 Bounty" state:open type:issue no:assignee',
            'label:bounty state:open type:issue no:assignee']
 MIN_USD, MAX_USD, MAX_COMMENTS, MAX_AGE_DAYS, MIN_STARS, QUEUE_CAP = 25, 5000, 8, 60, 50, 10
-STAGES = ["submitted", "rejected", "approved", "received"]
+STAGES = ["applied", "accepted", "completed", "submitted", "rejected", "approved", "received"]
+RISK = re.compile(r"seed phrase|private key|recovery phrase|mint(ing)? fee|activation fee|"
+                  r"unlimited approv|deposit (required|first|to (claim|join|unlock))|"
+                  r"(stake|pay|send \w+) to (claim|join|unlock|receive)", re.I)
 
 def api(path):
     req = urllib.request.Request("https://api.github.com" + path, headers={
@@ -138,8 +142,13 @@ def listings_worker():
     results = [p.check(n, u) for n, u in p.SOURCES]
     if all(r["page_signal"] == "check_failed" for r in results):
         raise RuntimeError("every listing page failed")
-    return [lead(r["name"], r["url"], "page loads; open status unconfirmed")
-            for r in results if r["page_signal"] == "possible_open_page"]
+    out = [lead(r["name"], r["url"], "page loads; open status unconfirmed")
+           for r in results if r["page_signal"] == "possible_open_page"]
+    from platform_agents import scan
+    for name, url in scan.SITES.items():
+        if scan.scan(name, url)["status"] == "page_read":
+            out.append(lead(f"{name} task page", url, "page loads; tasks and eligibility unconfirmed"))
+    return out
 
 WORKERS = {"GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
@@ -157,7 +166,8 @@ def supervise(state, workers=None):
             continue
         try:
             found = work()
-            unique = list({x["url"]: x for x in found}.values())
+            unique = list({x["url"]: x for x in found
+                           if not RISK.search(x["title"] + " " + x["note"])}.values())
             w.update(fails=0, leads=unique[:40], status=f"ok, {len(unique)} leads")
         except Exception as e:
             w["fails"] += 1
@@ -173,8 +183,8 @@ def rank(leads, ledger, worker_of):
     wins, tries = {}, {}
     for url, stage in latest.items():
         name = worker_of.get(url)
-        tries[name] = tries.get(name, 0) + (stage != "submitted")
-        wins[name] = wins.get(name, 0) + (stage in ("approved", "received"))
+        tries[name] = tries.get(name, 0) + (stage not in ("applied", "submitted"))
+        wins[name] = wins.get(name, 0) + (stage in ("accepted", "completed", "approved", "received"))
     score = lambda n: (wins.get(n, 0) + 1) / (tries.get(n, 0) + 2)
     return sorted(leads, key=lambda x: (-score(worker_of.get(x["url"])), x["comments"], -(x["usd"] or 0)))
 
@@ -199,7 +209,7 @@ def save(name, value):
     DATA.mkdir(exist_ok=True)
     (DATA / name).write_text(json.dumps(value, indent=2, ensure_ascii=False))
 
-def record(ledger, url, stage, gross="0", fee="0", ref="", worker=None):
+def record(ledger, url, stage, gross="0", fee="0", ref="", worker=None, currency="USD", proof="self-reported"):
     if stage not in STAGES:
         raise ValueError("unknown stage")
     if not url.startswith("https://"):
@@ -213,12 +223,12 @@ def record(ledger, url, stage, gross="0", fee="0", ref="", worker=None):
     if stage == "received":
         if not ref.strip() or g == 0:
             raise ValueError("received needs an amount and a transaction reference")
-        if any(e["ref"] == ref.strip() for e in ledger):
+        if any(e["ref"].lower() == ref.strip().lower() for e in ledger):
             raise ValueError("transaction reference already recorded")
     if any(e["url"] == url and e["stage"] == stage and stage != "received" for e in ledger):
         raise ValueError("duplicate entry")
     ledger.append({"url": url, "stage": stage, "gross": str(g), "fee": str(f),
-                   "ref": ref.strip(), "worker": worker, "at": datetime.now(timezone.utc).isoformat()})
+                   "ref": ref.strip(), "worker": worker, "currency": currency, "proof": proof, "at": datetime.now(timezone.utc).isoformat()})
     return ledger
 
 def totals(ledger):
@@ -227,9 +237,12 @@ def totals(ledger):
     for e in ledger:
         latest[e["url"]] = e["stage"]
     t = {k: Decimal(0) for k in ["pending", "approved", "received gross", "fees", "received net"]}
+    t["crypto received (USDC, chain-checked)"] = Decimal(0)
     for e in ledger:
         g, f = Decimal(e["gross"]), Decimal(e["fee"])
-        if e["stage"] == "received":
+        if e["stage"] == "received" and e.get("currency") == "USDC":
+            t["crypto received (USDC, chain-checked)"] += g
+        elif e["stage"] == "received":
             t["received gross"] += g; t["fees"] += f; t["received net"] += g - f
         elif e["stage"] == latest[e["url"]] and e["stage"] in ("submitted", "approved"):
             t["pending" if e["stage"] == "submitted" else "approved"] += g
@@ -247,26 +260,69 @@ def alert_text(leads, reviews):
              for x in leads if reviews.get(x["url"], {}).get("verdict") != "skip"]
     return "New leads:\n" + "\n".join(lines[:10]) + "\n" if lines else ""
 
-def status(state, ledger, seen, reviews=None, ai_status="not run"):
+def counts(state, ledger, seen, reviews):
+    latest = {e["url"]: e["stage"] for e in ledger}
+    ever = lambda s: len({e["url"] for e in ledger if e["stage"] == s})
+    return {"opportunities discovered": len(seen),
+            "AI-screened as apply/check (not verified eligible)":
+                sum(r["verdict"] != "skip" for r in reviews.values()),
+            "application drafts prepared": sum(bool(r["draft"]) for r in reviews.values()),
+            "applications submitted": ever("applied"), "accepted": ever("accepted"),
+            "tasks completed": ever("completed"),
+            "submissions awaiting review": sum(s == "submitted" for s in latest.values()),
+            "rejected": ever("rejected")}
+
+def connect_page(ledger, ai_status, chain):
+    repo = os.getenv("GITHUB_REPOSITORY", "OWNER/REPO")
+    applied = {e["url"] for e in ledger if e["stage"] == "applied"}
+    def site(name, url, why):
+        state = "application recorded (self-reported)" if url in applied else "not recorded"
+        return f"| {name} | [Open]({url}) | {state} | your own account there | {why} | close it on the site |"
+    rows = [
+        f"| GitHub | [Actions](https://github.com/{repo}/actions) | connected | write files and issues in this repo | runs everything | [revoke](https://github.com/settings/installations), or disable the workflow |",
+        f"| Gemini API key | [Key](https://aistudio.google.com/apikey) | {clean(ai_status)} | uses your quota | screens leads, drafts | delete the key or `GEMINI_API_KEY` secret |",
+        f"| USDC check (Base) | [Add secret](https://github.com/{repo}/settings/secrets/actions/new) | {'address set' if os.getenv('EARN_WALLET') else 'not set'}; network {chain} | public address only, no signing | checks payments | delete `EARN_WALLET` |",
+        f"| Alerts | [Issue list](https://github.com/{repo}/issues) | on | GitHub notifications | new leads, failures | unsubscribe on the issue |",
+        site("YPAI", "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk", "data annotation"),
+        site("Meridial", "https://job-boards.greenhouse.io/agency/jobs/4660048101", "Urdu specialist"),
+        site("micro1", "https://www.micro1.ai", "transcription"),
+        site("SME Careers", "https://sme.careers", "language work"),
+        site("Toloka", "https://toloka.ai", "microtasks"),
+        site("Algora", "https://algora.io", "code bounties"),
+        site("Payoneer", "https://www.payoneer.com", "payouts; identity check there"),
+    ]
+    return "\n".join(["# Connect all and authorize", "",
+        "Only GitHub and Gemini are connected to the system. The other sites have no connection "
+        "here: register on each yourself. Google/Gmail access is not used.", "",
+        "| Service | Button | Status | Permission | Why | Remove |", "|---|---|---|---|---|---|"] + rows +
+        ["", "Never put a private key, seed phrase, password or OTP in this repository or its secrets.", ""])
+
+def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="never"):
     reviews = reviews or {}
     repo = os.getenv("GITHUB_REPOSITORY", "OWNER/REPO")
     worker_of = dict(seen)
     worker_of.update({e["url"]: e["worker"] for e in ledger if e.get("worker")})
     done = {e["url"] for e in ledger}
     lines = ["# Apex Earn status", "",
-             f"Updated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. Runs every 6 hours.", "",
+             f"Page written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. "
+             f"Last successful search: {last_ok}. Scheduled every 6 hours.", "",
              f"## [▶ Start / run now](https://github.com/{repo}/actions/workflows/earn.yml)", "",
              "[Connect accounts](CONNECT.md)", "",
              "## Next action for you",
-             "Pick one lead or platform below, read its rules (is AI help allowed, is it funded, "
-             "can Pakistan be paid), then sign up or submit yourself."]
+             "Check email and accounts for replies to recorded applications, and record the result. "
+             "Before any new lead, check its rules: AI allowed, funded, payable to Pakistan."]
     lines += ["", "## Workers", "| Worker | Last run |", "|---|---|"]
     lines += [f"| {n} | {w['status']} |" for n, w in state.items()]
     lines += [f"| AI reviewer | {ai_status} |"]
-    lines += ["", "## Money (USD, self-reported, not verified with any provider)"]
+    lines += ["", "## Progress"]
+    lines += [f"- {k}: {v}" for k, v in counts(state, ledger, seen, reviews).items()]
+    lines += ["", "## Money (USD is self-reported; only the USDC line is checked on-chain)"]
     lines += [f"- {k}: {v:.2f}" for k, v in totals(ledger).items()]
     lines += ["", "## Jobs you recorded"]
-    lines += [f"- {e['stage']}: {e['url']}" for e in ledger[-20:]] or ["- none yet"]
+    lines += [f"- {e['at'][:16]} UTC · **{e['stage']}** ({e.get('proof', 'self-reported')}) · {e['url']}"
+              + (f" · {e['gross']} {e.get('currency', 'USD')}, fee {e['fee']}" if Decimal(e["gross"]) else "")
+              + (f" · ref {clean(e['ref'])}" if e["ref"] else "")
+              for e in ledger[-20:]] or ["- none yet"]
     lines += ["", "## Leads", "Unverified: eligibility, funding and acceptance odds are unknown."]
     for name, w in state.items():
         open_leads = [x for x in w["leads"] if x["url"] not in done
@@ -291,10 +347,16 @@ def main():
     ledger, state, seen = load("ledger.json", []), load("workers.json", {}), load("seen.json", {})
     reviews = load("reviews.json", {})
     stage = os.getenv("STAGE") or "search"
+    health = load("health.json", {})
+    chain = money.rpc_health()
     if stage != "search":
-        url = os.getenv("URL", "").strip()
-        record(ledger, url, stage, os.getenv("GROSS"), os.getenv("FEE"),
-               os.getenv("REF", ""), seen.get(url))
+        url, ref = os.getenv("URL", "").strip(), os.getenv("REF", "").strip()
+        if stage == "received_usdc":
+            amount_in = money.usdc_received(ref, os.getenv("EARN_WALLET", ""))
+            record(ledger, url, "received", str(amount_in), "0", ref, seen.get(url),
+                   "USDC", "transfer seen on Base; link to job is self-reported")
+        else:
+            record(ledger, url, stage, os.getenv("GROSS"), os.getenv("FEE"), ref, seen.get(url))
         save("ledger.json", ledger)
         ai_status = "not run (recording only)"
     else:
@@ -305,11 +367,22 @@ def main():
         # newest first, then anything still waiting for a review
         ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
         save("reviews.json", reviews)
-        (ROOT / "alert.md").write_text(alert_text(new, reviews))
+        if any(w["status"].startswith("ok") for w in state.values()):
+            health["last_ok"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
+        broken = [n for n, w in state.items() if w["rest"] == 3]
+        if ai_status.startswith("failed") and not health.get("ai_failed"):
+            broken.append("AI reviewer")
+        health["ai_failed"] = ai_status.startswith("failed")
+        save("health.json", health)
+        (ROOT / "alert.md").write_text(alert_text(new, reviews) +
+                                       "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken))
         for name, w in state.items():
             seen.update({x["url"]: name for x in w["leads"]})
         save("seen.json", seen)
-    (ROOT / "STATUS.md").write_text(status(state, ledger, seen, reviews, ai_status))
+    (ROOT / "STATUS.md").write_text(status(state, ledger, seen, reviews, ai_status,
+                                          health.get("last_ok", "never")))
+    (ROOT / "CONNECT.md").write_text(connect_page(ledger, ai_status, chain))
+    print(f"Base RPC: {chain}")
     print(f"AI reviewer: {ai_status}")
     for name, w in state.items():
         print(f"{name}: {w['status']}")

@@ -6,8 +6,6 @@ on:
     paths:
       - ".github/workflows/taskmarket-monitor.yml"
       - "monitor.py"
-  schedule:
-    - cron: "*/30 * * * *"
 
 permissions:
   contents: read

@@ -5,8 +5,6 @@ on:
     paths:
       - 'platform_agents/**'
       - '.github/workflows/pakistan-platform-agents.yml'
-  schedule:
-    - cron: '17 * * * *'
 permissions:
   contents: read
 jobs:
