@@ -15,7 +15,7 @@ MIN_USD, MAX_USD, MAX_COMMENTS, MAX_AGE_DAYS, MIN_STARS, QUEUE_CAP = 25, 5000, 8
 STAGES = ["applied", "accepted", "completed", "submitted", "rejected", "approved", "received"]
 RISK = re.compile(r"seed phrase|private key|recovery phrase|mint(ing)? fee|activation fee|"
                   r"unlimited approv|deposit (required|first|to (claim|join|unlock))|"
-                  r"(stake|pay|send \w+) to (claim|join|unlock|receive)", re.I)
+                  r"\b(stake|pay|send)\b.{0,30}?\bto (claim|join|unlock|receive)", re.I)
 
 def api(path):
     req = urllib.request.Request("https://api.github.com" + path, headers={
