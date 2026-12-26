@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Updated 2026-12-26 07:44 UTC. Runs every 6 hours.
+Status page edited 2026-12-26 07:58 UTC. Worker data last refreshed 07:44 UTC; Apex Earn runs every 6 hours.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
