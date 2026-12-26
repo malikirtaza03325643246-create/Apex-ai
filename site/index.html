@@ -43,6 +43,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 </div>
 <button class="btn alt" id="wout" hidden>Disconnect</button>
 <p class="mut">Reads your public address and USDC balance only. It never asks to sign or send. A balance is not counted as earnings. Never type a seed phrase or private key anywhere here.</p></section>
+<section><h2>Superteam agent (can submit)</h2>
+<p class="mut">The one connected platform with an official agent API. To turn it on, add a repository secret named <b>SUPERTEAM_PASS</b>: your own random phrase of 20+ characters, saved somewhere safe. Adding it lets the system register one Superteam agent. Delete the secret to disconnect.</p>
+<a class="btn" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new" target="_blank" rel="noopener">Add SUPERTEAM_PASS</a>
+<input id="pass" type="password" autocomplete="off" placeholder="Your SUPERTEAM_PASS, to read drafts and claim link">
+<button class="btn alt" id="claim">Show claim link (to collect winnings)</button>
+<p id="claimout" class="mut"></p></section>
 <section><h2>Accounts and approvals</h2><div id="accounts"></div></section>
 </div>
 
@@ -50,6 +56,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <section><h2>Progress</h2><div class="grid" id="counts"></div></section>
 <section><h2>Payments</h2><div class="grid" id="money"></div><p class="mut">USD amounts are what you recorded. Only the USDC figure is checked on-chain.</p>
 <a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">Record an application or payment</a></section>
+<section><h2>Superteam: your approval needed</h2><div id="agent"></div></section>
 <section><h2>Completed work awaiting you</h2><div id="deliv"></div></section>
 <section><h2>Submissions and approvals</h2><div id="ledger"></div></section>
 <section><h2>Tasks and leads</h2><div id="leads"></div></section>
@@ -96,7 +103,30 @@ function accounts(ledger){
   fill("accounts",[gh,...SITES.map(([n,u,w])=>{const d=el("div",null,"row");
     d.append(el("b",n+": "+(applied.has(u)?"application recorded (not verified)":"needs your sign-up and approval")),el("div",w,"mut"),a(u,"Open "+n,"btn alt"));return d})],"")}
 
+let DATAOBJ={};
+async function open_(blob){
+  const pass=$("pass").value;if(!pass)throw Error("Type your SUPERTEAM_PASS under CONNECT ALL first.");
+  const raw=Uint8Array.from(atob(blob.trim()),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:raw.slice(8,16),iterations:600000},base,384));
+  const key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-CBC",false,["decrypt"]);
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:bits.slice(32)},key,raw.slice(16)))}
+  catch(e){throw Error("Wrong passphrase")}}
+$("claim").onclick=async()=>{
+  try{if(!DATAOBJ.claim)throw Error("No agent registered yet.");const c=JSON.parse(await open_(DATAOBJ.claim)).claimCode;
+    $("claimout").replaceChildren(a("https://superteam.fun/earn/claim/"+encodeURIComponent(c),"Open my claim page (keep it private)","btn alt"))}
+  catch(e){$("claimout").textContent=e.message}};
+function agentRow(x){
+  const r=el("div",null,"row");r.append(a(x.url,x.title),el("div",x.reward+" · deadline "+x.deadline.slice(0,10)+" · "+x.status,"mut"));
+  if(x.reason)r.append(el("div",x.reason,"mut"));
+  if(x.status==="awaiting your approval"){
+    const pre=el("pre");pre.hidden=true;const b=el("button","Read the draft","btn alt");
+    b.onclick=async()=>{pre.hidden=false;try{pre.textContent=await open_(x.draft)}catch(e){pre.textContent=e.message}};
+    r.append(b,pre,el("div","To submit: open the workflow, stage approve_submit, job link = this listing's link, ref = "+x.sha,"mut"),
+      a("https://github.com/"+REPO+"/actions/workflows/earn.yml","Approve and submit","btn"))}
+  return r}
 function render(d){
+  DATAOBJ=d;fill("agent",(d.superteam||[]).map(agentRow),"No agent-eligible listing right now");
   stats("counts",d.counts);stats("money",d.totals);accounts(d.ledger);
   fill("ledger",d.ledger.slice().reverse().map(e=>{const r=el("div",null,"row");
     r.append(el("b",e.stage+" · "+(e.proof||"self-reported")),el("div",e.at.slice(0,16).replace("T"," ")+" UTC","mut"),a(e.url,e.url));return r}),"Nothing recorded yet");

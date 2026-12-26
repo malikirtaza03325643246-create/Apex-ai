@@ -5,12 +5,12 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, pause, resume]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume]
         default: search
       url: {description: "Job link (when recording)", required: false}
       gross: {description: "Amount USD", required: false}
       fee: {description: "Fee USD", required: false}
-      ref: {description: "PUBLIC. A label like payout-1; for received_usdc the Base transaction hash. No bank IDs", required: false}
+      ref: {description: "PUBLIC. A label; for received_usdc the Base tx hash; for approve_submit the approval code. No bank IDs", required: false}
   push:
     branches: [main]
     paths: ["earn/*.py", ".github/workflows/earn.yml"]
@@ -37,6 +37,7 @@ jobs:
           FEE: ${{ inputs.fee }}
           REF: ${{ inputs.ref }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPERTEAM_PASS: ${{ secrets.SUPERTEAM_PASS }}
           EARN_WALLET: ${{ secrets.EARN_WALLET }}
       - name: Save status
         if: always()

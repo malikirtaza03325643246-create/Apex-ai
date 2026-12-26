@@ -7,6 +7,14 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).parent.parent
 URL = "https://malikirtaza03325643246-create.github.io/Apex-ai/"
 data = json.loads((ROOT / "earn/data/dashboard.json").read_text())
+import os, subprocess
+os.environ["SUPERTEAM_PASS"] = "correct-horse-battery-staple-99"
+sys.path[:0] = [str(ROOT / "earn")]
+import superteam
+data["superteam"] = [{"url": "https://superteam.fun/earn/listing/x", "title": "Agent listing", "reward": "10 USDC",
+                      "deadline": "2027-01-01", "status": "awaiting your approval", "reason": "", "sha": "abc",
+                      "draft": superteam.crypt("SECRET DRAFT اردو")}]
+data["claim"] = superteam.crypt(json.dumps({"claimCode": "CODE123"}))
 data["paused"] = True
 data["deliverables"] = [{"url": "https://x.test/t", "title": "Sample task", "status": "ready",
                          "reason": "", "file": "abc.md"}]
@@ -59,6 +67,14 @@ with sync_playwright() as p:
     assert page.evaluate("asked") == ["eth_requestAccounts", "wallet_revokePermissions"]
     page.get_by_role("button", name="LIVE DASHBOARD").tap()
     assert page.is_visible("#leads") and not page.is_visible("#accounts")
+    page.get_by_role("button", name="CONNECT ALL").tap()
+    page.fill("#pass", "wrong"); page.tap("#claim")
+    page.wait_for_selector("#claimout:has-text('Wrong passphrase')")
+    page.fill("#pass", os.environ["SUPERTEAM_PASS"]); page.tap("#claim")
+    page.wait_for_selector("#claimout a[href$='/claim/CODE123']")
+    page.get_by_role("button", name="LIVE DASHBOARD").tap()
+    page.get_by_role("button", name="Read the draft").tap()
+    page.wait_for_selector("#agent pre:has-text('SECRET DRAFT اردو')")
     page.fill("#task", "Translate: hello"); page.fill("#key", "test-key")
     page.tap("#go")
     assert "tick the box" in page.inner_text("#gstat")

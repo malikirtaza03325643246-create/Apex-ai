@@ -222,6 +222,13 @@ def execute_tasks(state, ledger, work):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
     return f"ok, {made} completed of {len(todo)} tried" if todo else "idle: no eligible task"
 
+def run_superteam(items, ledger):
+    import superteam
+    try:
+        return superteam.work(DATA, items, {e["url"] for e in ledger})
+    except Exception as e:
+        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
 def load(name, default):
     p = DATA / name
     return json.loads(p.read_text()) if p.exists() else default
@@ -391,7 +398,8 @@ def main():
     stage = os.getenv("STAGE") or "search"
     health = load("health.json", {})
     work, control = load("work.json", {}), load("control.json", {"paused": False})
-    if stage == "search" and control["paused"]:
+    agent = load("superteam.json", {})
+    if stage in ("search", "approve_submit") and control["paused"]:
         (ROOT / "alert.md").unlink(missing_ok=True)
         print("Paused. Run the workflow with stage 'resume' to continue.")
         return
@@ -400,6 +408,14 @@ def main():
         control["paused"] = stage == "pause"
         save("control.json", control)
         ai_status = "paused" if control["paused"] else "resumed; runs on the next search"
+    elif stage == "approve_submit":
+        import superteam
+        url = os.getenv("URL", "").strip()
+        receipt = superteam.submit(DATA, agent, url, os.getenv("REF", ""), {e["url"] for e in ledger})
+        record(ledger, url, "submitted", ref=receipt, proof="ID returned by Superteam")
+        save("ledger.json", ledger)
+        save("superteam.json", agent)
+        ai_status = "not run (submitting only)"
     elif stage != "search":
         url, ref = os.getenv("URL", "").strip(), os.getenv("REF", "").strip()
         if stage == "received_usdc":
@@ -419,19 +435,25 @@ def main():
         ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
         health["executor"] = execute_tasks(state, ledger, work)
         save("work.json", work)
+        health["superteam"] = run_superteam(agent, ledger)
+        save("superteam.json", agent)
+        waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
+                   and u not in health.get("told", [])]
+        health["told"] = health.get("told", []) + waiting
         ready = [u for u, w in work.items() if w["file"] and u not in health.get("told", [])]
         health["told"] = health.get("told", []) + ready
         save("reviews.json", reviews)
         if any(w["status"].startswith("ok") for w in state.values()):
             health["last_ok"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
-        broken = [n for n, w in state.items() if w.get("fails", 0) > 0]
+        broken = [n for n, w in state.items() if w.get("fails", 0) == 3]  # alert once, not every run
         if ai_status.startswith("failed") and not health.get("ai_failed"):
             broken.append("AI reviewer")
         health["ai_failed"] = ai_status.startswith("failed")
         save("health.json", health)
         (ROOT / "alert.md").write_text(alert_text(new, reviews) +
                                        "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken) +
-                                       "".join(f"\nWork ready, needs your review and submission: {link(u)}\n" for u in ready))
+                                       "".join(f"\nWork ready, needs your review and submission: {link(u)}\n" for u in ready) +
+                                       "".join(f"\nApproval needed before submitting: {link(u)}\n" for u in waiting))
         for name, w in state.items():
             seen.update({x["url"]: name for x in w["leads"]})
         save("seen.json", seen)
@@ -440,12 +462,17 @@ def main():
     snapshot = dashboard(state, ledger, seen, reviews, ai_status,
                          health.get("last_ok", "never"), work, control["paused"])
     snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
+    snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
+    snapshot["superteam"] = [{"url": u, **x} for u, x in agent.items()][-20:]
+    enc = DATA / "superteam.enc"
+    snapshot["claim"] = enc.read_text() if enc.exists() else ""
     save("dashboard.json", snapshot)
     (ROOT / "CONNECT.md").write_text(connect_page(ledger, ai_status, chain))
     print(f"Base RPC: {chain}")
     print(f"AI reviewer: {ai_status}")
     for name, w in state.items():
         print(f"{name}: {w['status']}")
+    print(f"Superteam agent: {health.get('superteam', 'not run yet')}")
     if stage == "search" and not any(w["status"].startswith("ok") for w in state.values()):
         sys.exit("no worker succeeded")
 

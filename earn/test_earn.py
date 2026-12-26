@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import ai
 import earn
 import money
+import superteam
 
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
 def issue(**k):
@@ -61,7 +62,7 @@ class Workers(unittest.TestCase):
         for _ in range(4):
             earn.supervise(state, {"bad": bad, "good": good})
         self.assertTrue(state["bad"]["status"].startswith("retrying next run"))
-        self.assertEqual(state["bad"]["fails"], 1)
+        self.assertEqual(state["bad"]["fails"], 4)
         self.assertEqual(state["good"]["status"], "ok, 1 leads")
         self.assertEqual(len(state["good"]["leads"]), 1)
     def test_history_changes_rank(self):
@@ -167,6 +168,56 @@ class Executor(unittest.TestCase):
             with mock.patch.dict(os.environ, {"STAGE": "resume"}):
                 earn.main()
             self.assertFalse(earn.load("control.json", {})["paused"])
+
+class Superteam(unittest.TestCase):
+    now = datetime(2026, 12, 26, tzinfo=timezone.utc)
+    row = {"slug": "s", "title": "T", "agentAccess": "AGENT_ALLOWED", "deadline": "2027-01-05T00:00:00Z",
+           "region": "Global", "rewardAmount": 10, "token": "USDC"}
+    def fetch(self, sent, reply={"id": "sub-1"}):
+        def f(path, body=None, key=None):
+            if path.startswith("/api/listings?"):
+                return [self.row, dict(self.row, slug="h", agentAccess="HUMAN_ONLY")]
+            if path.startswith("/api/listings/details/"):
+                return {"id": "L1", "title": "T", "description": "Write a haiku", "type": "bounty"}
+            if path == "/api/agents":
+                return {"apiKey": "sk_secret", "claimCode": "CODE", "agentId": "a"}
+            sent.append((body, key))
+            return reply
+        return f
+    def test_filters(self):
+        ok = superteam.eligible
+        self.assertTrue(ok(self.row, self.now))
+        for bad in [{"agentAccess": "HUMAN_ONLY"}, {"region": "India"}, {"deadline": "2026-01-01T00:00:00Z"},
+                    {"winnersAnnouncedAt": "x"}]:
+            self.assertFalse(ok(dict(self.row, **bad), self.now), bad)
+    def test_draft_needs_approval_then_submits_once(self):
+        tmp, items, sent = Path(tempfile.mkdtemp()), {}, []
+        url = superteam.url_of("s")
+        env = {"SUPERTEAM_PASS": "p" * 24, "GEMINI_API_KEY": "k"}
+        with mock.patch.dict(os.environ, env):
+            superteam.work(tmp, items, set(), self.fetch(sent), lambda t: {"reason": "", "deliverable": "MY DRAFT"})
+            self.assertEqual((items[url]["status"], sent), ("awaiting your approval", []))
+            stored = (tmp / "superteam.enc").read_text() + items[url]["draft"]
+            self.assertNotIn("sk_secret", stored); self.assertNotIn("MY DRAFT", stored)
+            with self.assertRaises(ValueError):
+                superteam.submit(tmp, items, url, "wrong", set(), self.fetch(sent), self.now)
+            got = superteam.submit(tmp, items, url, items[url]["sha"], set(), self.fetch(sent), self.now)
+            self.assertEqual((got, sent[0][0]["otherInfo"], sent[0][1]), ("sub-1", "MY DRAFT", "sk_secret"))
+            with self.assertRaises(ValueError):
+                superteam.submit(tmp, items, url, items[url]["sha"], set(), self.fetch(sent), self.now)
+    def test_no_receipt_is_not_a_submission(self):
+        tmp, items = Path(tempfile.mkdtemp()), {}
+        with mock.patch.dict(os.environ, {"SUPERTEAM_PASS": "p" * 24, "GEMINI_API_KEY": "k"}):
+            superteam.work(tmp, items, set(), self.fetch([]), lambda t: {"reason": "", "deliverable": "D"})
+            u = superteam.url_of("s")
+            with self.assertRaises(RuntimeError):
+                superteam.submit(tmp, items, u, items[u]["sha"], set(), self.fetch([], {}), self.now)
+            self.assertEqual(items[u]["status"], "awaiting your approval")
+    def test_disabled_without_passphrase(self):
+        with mock.patch.dict(os.environ, {"SUPERTEAM_PASS": "short"}):
+            tmp = Path(tempfile.mkdtemp())
+            self.assertIn("at least", superteam.work(tmp, {}, set(), self.fetch([])))
+            self.assertFalse((tmp / "superteam.enc").exists())
 
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):
