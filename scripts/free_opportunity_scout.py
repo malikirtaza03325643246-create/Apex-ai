@@ -50,17 +50,44 @@ def gemini_assess(rows):
         }],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}
     }
-    req = urllib.request.Request(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        data=json.dumps(prompt).encode("utf-8"),
-        headers={"Content-Type":"application/json", "x-goog-api-key":api_key},
-        method="POST"
-    )
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
     try:
-        with urllib.request.urlopen(req, timeout=35) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        raw = result["candidates"][0]["content"]["parts"][0]["text"]
-        return json.loads(raw)
+        # Discover models enabled for this key instead of relying on a retired
+        # or unavailable hard-coded model name.
+        model_req = urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+            headers={"x-goog-api-key": api_key}
+        )
+        with urllib.request.urlopen(model_req, timeout=25) as response:
+            available = json.loads(response.read().decode("utf-8")).get("models", [])
+        candidates = []
+        for model in available:
+            name = model.get("name", "")
+            match = re.fullmatch(r"models/gemini-(\\d+(?:\\.\\d+)?)-flash(-lite)?", name)
+            if match and "generateContent" in model.get("supportedGenerationMethods", []):
+                candidates.append(((float(match.group(1)), not bool(match.group(2))), name))
+        candidates.sort(reverse=True)
+        if not candidates:
+            return {"error": "Gemini key has no listed Flash model supporting generateContent."}
+        last_error = None
+        for _, model_name in candidates[:3]:
+            req = urllib.request.Request(
+                "https://generativelanguage.googleapis.com/v1beta/" + model_name + ":generateContent",
+                data=json.dumps(prompt).encode("utf-8"),
+                headers=headers,
+                method="POST"
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=35) as response:
+                    result = json.loads(response.read().decode("utf-8"))
+                raw = result["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    parsed["model_used"] = model_name
+                return parsed
+            except Exception as exc:
+                last_error = exc
+        raise last_error or RuntimeError("No usable Gemini Flash model")
     except Exception as exc:
         return {"error": f"Gemini assessment unavailable: {type(exc).__name__}: {exc}"}
 
