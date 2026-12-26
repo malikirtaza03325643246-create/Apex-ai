@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 20:03 UTC. Last successful search: 2026-12-26 20:03 UTC. Scheduled every 30 minutes.
+Page written 2026-12-26 23:37 UTC. Last successful search: 2026-12-26 23:37 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -15,16 +15,16 @@ Check email and accounts for replies to recorded applications, and record the re
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, 7 leads |
+| Taskmarket Base | ok, 2 leads |
+| Pakistan listings | ok, 8 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | ok, reviewed 2 (gemini-3.6-flash) |
 
 ## Progress
-- opportunities discovered: 17
-- AI-screened as apply/check (not verified eligible): 8
-- application drafts prepared: 8
+- opportunities discovered: 19
+- AI-screened as apply/check (not verified eligible): 10
+- application drafts prepared: 10
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -55,7 +55,22 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- none
+- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 7 replies/entries
+  - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
+  <details><summary>Draft application</summary>
+
+  ```
+  I can complete the Base contract investigation quest on Tereno Grifos. I will examine the target bytecode, proxy status, pause controls, and ownership signals using an RPC node, submit the verified quest claim, and provide the quest ID and concise technical summary. I bring skills in [PLACEHOLDER FOR BLOCKCHAIN INVESTIGATION / SMART CONTRACT AUDITING].
+  ```
+  </details>
+- [Audit a Base mainnet contract or token using Tereno MCP Free Daily Check or work.discovery](https://taskmarket.dev/tasks/0xf9be53c3df993909911340e8e3c6706ff40a9ac26acbfffa463ad285208a0045) · Base; reward units and fees unconfirmed · 20 replies/entries
+  - AI: **apply**. Open global bounty task on Base requiring zero spend. Clear steps provided to perform cont
+  <details><summary>Draft application</summary>
+
+  ```
+  I am ready to perform the pre-action security verification using Tereno's free API tools. I will analyze your target Base mainnet contract, retrieve the verdict, reason codes, and receipt URL, and write a concise 3-5 line technical assessment regarding agent interaction safety. I have experience in [PLACEHOLDER FOR SMART CONTRACT AUDITING / WEB3 ANALYSIS].
+  ```
+  </details>
 
 ### Pakistan listings
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed
@@ -72,6 +87,14 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 
   ```
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
+  ```
+  </details>
+- [micro1 Urdu Transcription](https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867) · page loads; open status unconfirmed
+  - AI: **check**. Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, an
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.
   ```
   </details>
 - [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed

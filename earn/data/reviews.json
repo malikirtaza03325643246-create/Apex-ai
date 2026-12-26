@@ -43,5 +43,15 @@
     "verdict": "check",
     "reason": "Open global bounty paying $0.25 on Base. Wallet requirements and unconfirmed fees should be verified before submitting work.",
     "draft": "I am interested in completing this quick task for your AI agent company. I can pull an open job from your API, complete the required work accurately, and submit it according to your guidelines. Please confirm the payout process and any specific requirements for receiving the reward."
+  },
+  "https://taskmarket.dev/tasks/0xf9be53c3df993909911340e8e3c6706ff40a9ac26acbfffa463ad285208a0045": {
+    "verdict": "apply",
+    "reason": "Open global bounty task on Base requiring zero spend. Clear steps provided to perform contract security verification.",
+    "draft": "I am ready to perform the pre-action security verification using Tereno's free API tools. I will analyze your target Base mainnet contract, retrieve the verdict, reason codes, and receipt URL, and write a concise 3-5 line technical assessment regarding agent interaction safety. I have experience in [PLACEHOLDER FOR SMART CONTRACT AUDITING / WEB3 ANALYSIS]."
+  },
+  "https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e": {
+    "verdict": "apply",
+    "reason": "Open global bounty requiring no deposit. Direct task instructions to investigate Base contract quests and submit technical summary.",
+    "draft": "I can complete the Base contract investigation quest on Tereno Grifos. I will examine the target bytecode, proxy status, pause controls, and ownership signals using an RPC node, submit the verified quest claim, and provide the quest ID and concise technical summary. I bring skills in [PLACEHOLDER FOR BLOCKCHAIN INVESTIGATION / SMART CONTRACT AUDITING]."
   }
 }
