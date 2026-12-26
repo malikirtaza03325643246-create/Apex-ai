@@ -1,6 +1,7 @@
 {
-  "last_ok": "2026-12-26 15:51 UTC",
+  "last_ok": "2026-12-26 16:42 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
-  "told": []
+  "told": [],
+  "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable"
 }
