@@ -25,6 +25,10 @@ No wallet secrets or private keys are required.
 Never add seed phrases, private keys, OTPs, or wallet credentials to this repository or GitHub Actions secrets. Review all task terms and verify the correct worker account before any submission.
 
 ## Apex Earn (status page and payment record)
+**Agents:** `earn/agents.py` routes a task to a specialist, checks it, and runs Python in a network-less
+container. **Skills:** `earn/skills/registry.json` pins each third-party skill to a commit and hash; licenses
+are in `earn/skills/licenses/`. Workflow stage `selftest` runs sample tasks with the real model.
+
 **Phone dashboard:** https://malikirtaza03325643246-create.github.io/Apex-ai/ (source: `site/index.html`, published from the `gh-pages` branch)
 
 Apex Earn is now the only scheduled workflow. The older monitors above can still be run by hand.

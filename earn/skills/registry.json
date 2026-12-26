@@ -1,0 +1,63 @@
+[
+  {
+    "name": "systematic-debugging",
+    "repo": "obra/superpowers",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "path": "skills/systematic-debugging/SKILL.md",
+    "license": "MIT",
+    "licenseFile": "licenses/obra.LICENSE",
+    "sha256": "4dde5f76c1be1fa303299b7396dfe628ea91ed46e77287886894192647ef7ea8",
+    "agents": [
+      "coding"
+    ]
+  },
+  {
+    "name": "test-driven-development",
+    "repo": "obra/superpowers",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "path": "skills/test-driven-development/SKILL.md",
+    "license": "MIT",
+    "licenseFile": "licenses/obra.LICENSE",
+    "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+    "agents": [
+      "coding"
+    ]
+  },
+  {
+    "name": "verification-before-completion",
+    "repo": "obra/superpowers",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "path": "skills/verification-before-completion/SKILL.md",
+    "license": "MIT",
+    "licenseFile": "licenses/obra.LICENSE",
+    "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+    "agents": [
+      "qa"
+    ]
+  },
+  {
+    "name": "research",
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/research/SKILL.md",
+    "license": "MIT",
+    "licenseFile": "licenses/mattpocock.LICENSE",
+    "sha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
+    "agents": [
+      "research",
+      "data"
+    ]
+  },
+  {
+    "name": "internal-comms",
+    "repo": "anthropics/skills",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "path": "skills/internal-comms/SKILL.md",
+    "license": "Apache License",
+    "licenseFile": "licenses/internal-comms.LICENSE",
+    "sha256": "067b7587a344a928fc6534ef66b1bcd591fc7c26d207ea7ca3334aeb678d6475",
+    "agents": [
+      "writing"
+    ]
+  }
+]

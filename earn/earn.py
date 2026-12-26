@@ -201,14 +201,14 @@ def execute_tasks(state, ledger, work):
     """Do up to 2 new text tasks per run. Nothing is submitted: that needs your signature."""
     if not os.getenv("GEMINI_API_KEY"):
         return "off: no GEMINI_API_KEY secret"
-    import ai
+    import agents
     done = {e["url"] for e in ledger}
     todo = [x for w in state.values() for x in w["leads"]
             if x.get("task") and x["url"] not in work and x["url"] not in done][:2]
     made = 0
     try:
         for x in todo:
-            result = ai.execute(x["task"])
+            result = agents.deliver(x["task"])
             work[x["url"]] = {"title": x["title"][:140], "status": "skipped",
                               "reason": result["reason"], "file": ""}
             if result["deliverable"]:
@@ -225,7 +225,8 @@ def execute_tasks(state, ledger, work):
 def run_superteam(items, ledger):
     import superteam
     try:
-        return superteam.work(DATA, items, {e["url"] for e in ledger})
+        import agents
+        return superteam.work(DATA, items, {e["url"] for e in ledger}, execute=agents.deliver)
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
@@ -399,6 +400,18 @@ def main():
     health = load("health.json", {})
     work, control = load("work.json", {}), load("control.json", {"paused": False})
     agent = load("superteam.json", {})
+    if stage == "selftest":
+        import agents
+        results = agents.selftest()
+        save("selftest.json", {"at": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "tasks": results})
+        for t in results:
+            print(f"Selftest {t['agent']}: {t['status']} {json.dumps(t['checks'])}")
+        snapshot = load("dashboard.json", {})
+        snapshot["selftest"] = load("selftest.json", {})
+        save("dashboard.json", snapshot)
+        if results[0]["status"] != "ready" or results[2]["status"] != "skipped":
+            sys.exit("self-test failed")
+        return
     if stage in ("search", "approve_submit") and control["paused"]:
         (ROOT / "alert.md").unlink(missing_ok=True)
         print("Paused. Run the workflow with stage 'resume' to continue.")
@@ -463,6 +476,7 @@ def main():
                          health.get("last_ok", "never"), work, control["paused"])
     snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
     snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
+    snapshot["selftest"] = load("selftest.json", {})
     snapshot["superteam"] = [{"url": u, **x} for u, x in agent.items()][-20:]
     enc = DATA / "superteam.enc"
     snapshot["claim"] = enc.read_text() if enc.exists() else ""

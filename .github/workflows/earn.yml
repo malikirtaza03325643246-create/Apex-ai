@@ -5,7 +5,7 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume, selftest]
         default: search
       url: {description: "Job link (when recording)", required: false}
       gross: {description: "Amount USD", required: false}
@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cd earn && python -m unittest -q
+      - run: python earn/skills.py verify
       - run: python earn/earn.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
