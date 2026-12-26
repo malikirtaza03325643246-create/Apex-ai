@@ -64,6 +64,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <section><h2>Completed work awaiting you</h2><div id="deliv"></div></section>
 <section><h2>Submissions and approvals</h2><div id="ledger"></div></section>
 <section><h2>Tasks and leads</h2><div id="leads"></div></section>
+<section><h2>Specialist self-test (sample tasks, not paid work)</h2><div id="selftest"></div></section>
 <section><h2>Workers</h2><div id="workers"></div></section>
 </div>
 
@@ -142,6 +143,8 @@ function render(d){
   $("paused").hidden=!d.paused;
   fill("deliv",(d.deliverables||[]).filter(x=>x.file).map(x=>{const r=el("div",null,"row");
     r.append(el("b",x.title),el("div",x.status,"mut"),a("https://github.com/"+REPO+"/blob/main/earn/deliverables/"+encodeURIComponent(x.file),"Review the work","btn alt"),a(x.url,"Open task to submit","btn alt"));return r}),"No completed work yet");
+  const st=d.selftest||{};
+  fill("selftest",(st.tasks||[]).map(t=>el("div",t.agent+" agent: "+t.status+" · "+st.at+" · skills: "+(t.skills.join(", ")||"none"),"row")),"Not run yet");
   fill("workers",Object.entries(d.workers).map(([n,s])=>el("div",n+": "+s,"row")),"No worker data");
   $("updated").textContent="Data written "+d.updated+". Last successful search: "+d.last_ok+"."}
 
