@@ -97,6 +97,8 @@ def work(folder, items, done, fetch=http, execute=ai.execute):
     open_urls = {url_of(r["slug"]) for r in rows}
     if problem:
         return f"{len(open_urls)} open to agents; {problem}"
+    if not open_urls:
+        return "0 open to agents; not registering until one is"
     credentials(folder, fetch)
     if not os.getenv("GEMINI_API_KEY"):
         return f"{len(open_urls)} open to agents; no GEMINI_API_KEY"

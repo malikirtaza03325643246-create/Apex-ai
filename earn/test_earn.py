@@ -213,6 +213,15 @@ class Superteam(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 superteam.submit(tmp, items, u, items[u]["sha"], set(), self.fetch([], {}), self.now)
             self.assertEqual(items[u]["status"], "awaiting your approval")
+    def test_no_registration_without_eligible_work(self):
+        calls, tmp = [], Path(tempfile.mkdtemp())
+        def fetch(path, body=None, key=None):
+            calls.append(path)
+            return [dict(self.row, agentAccess="HUMAN_ONLY")]
+        with mock.patch.dict(os.environ, {"SUPERTEAM_PASS": "p" * 24}):
+            superteam.work(tmp, {}, set(), fetch)
+        self.assertNotIn("/api/agents", calls)
+        self.assertFalse((tmp / "superteam.enc").exists())
     def test_disabled_without_passphrase(self):
         with mock.patch.dict(os.environ, {"SUPERTEAM_PASS": "short"}):
             tmp = Path(tempfile.mkdtemp())

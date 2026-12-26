@@ -44,7 +44,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <button class="btn alt" id="wout" hidden>Disconnect</button>
 <p class="mut">Reads your public address and USDC balance only. It never asks to sign or send. A balance is not counted as earnings. Never type a seed phrase or private key anywhere here.</p></section>
 <section><h2>Superteam agent (can submit)</h2>
-<p class="mut">The one connected platform with an official agent API. To turn it on, add a repository secret named <b>SUPERTEAM_PASS</b>: your own random phrase of 20+ characters, saved somewhere safe. Adding it lets the system register one Superteam agent. Delete the secret to disconnect.</p>
+<p class="mut">The one connected platform with an official agent API. To turn it on, add a repository secret named <b>SUPERTEAM_PASS</b>: your own random phrase of 20+ characters, saved somewhere safe. It registers one Superteam agent only when a listing open to agents appears. Its key and claim code are then saved in this public repository, encrypted with your phrase, so use a long random one. Delete the secret to disconnect.</p>
 <a class="btn" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new" target="_blank" rel="noopener">Add SUPERTEAM_PASS</a>
 <input id="pass" type="password" autocomplete="off" placeholder="Your SUPERTEAM_PASS, to read drafts and claim link">
 <button class="btn alt" id="claim">Show claim link (to collect winnings)</button>
