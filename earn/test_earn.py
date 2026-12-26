@@ -1,3 +1,4 @@
+import unittest.mock
 import os
 import re
 import shutil
@@ -257,6 +258,13 @@ class Orchestrator(unittest.TestCase):
     def test_recovers_from_model_error_and_skips_human_work(self):
         task = agents.run("write", self.answers(OSError(), {"doable": False, "reason": "needs account"}))
         self.assertEqual(task["status"], "skipped")
+
+    def test_quota_outage_is_blocked_not_failed_and_retried_later(self):
+        quota = self.answers(OSError(), OSError())
+        self.assertEqual(agents.run("write", quota)["status"], "blocked: model unavailable")
+        run = agents.run
+        with unittest.mock.patch.object(agents, "run", lambda t: run(t, self.answers(OSError(), OSError()))):
+            self.assertRaises(RuntimeError, agents.deliver, "write")
 
 class Skills(unittest.TestCase):
     def test_registry_is_intact(self):

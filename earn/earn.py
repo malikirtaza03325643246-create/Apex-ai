@@ -409,7 +409,8 @@ def main():
         snapshot = load("dashboard.json", {})
         snapshot["selftest"] = load("selftest.json", {})
         save("dashboard.json", snapshot)
-        if results[0]["status"] != "ready" or results[2]["status"] != "skipped":
+        blocked = "blocked: model unavailable"
+        if results[0]["status"] not in ("ready", blocked) or results[2]["status"] not in ("skipped", blocked):
             sys.exit("self-test failed")
         return
     if stage in ("search", "approve_submit") and control["paused"]:

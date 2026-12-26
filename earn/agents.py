@@ -66,13 +66,15 @@ def run(task_text, ask=ai.ask, execute_code=sandbox.run):
             feedback = "\nA reviewer rejected your last answer: " + json.dumps(str(review.get("problem", ""))[:400])
         except Exception as e:
             task["checks"].append({"error": f"{type(e).__name__} {getattr(e, 'code', '')}".strip()})
-    task["status"] = "failed checks"
+    # No verdict because the model did not answer is an outage, not bad work.
+    outage = task["checks"] and "error" in task["checks"][-1]
+    task["status"] = "blocked: model unavailable" if outage else "failed checks"
     return task
 
 def deliver(task_text):
     """Adapter used by the earning workers. A total outage raises so the task is retried later."""
     task = run(task_text)
-    if task["checks"] and all("error" in c for c in task["checks"]):
+    if task["status"].startswith("blocked"):
         raise RuntimeError("model unavailable")
     return {"reason": task["reason"] or task["status"], "deliverable": task["deliverable"]}
 
