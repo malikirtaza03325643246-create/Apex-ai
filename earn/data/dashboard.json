@@ -97,7 +97,7 @@
     }
   ],
   "selftest": {
-    "at": "2026-12-26 18:07 UTC",
+    "at": "2026-12-26 18:16 UTC",
     "tasks": [
       {
         "id": "06a01bad25df",
@@ -106,16 +106,18 @@
           "internal-comms",
           "verification-before-completion"
         ],
-        "status": "ready",
-        "attempts": 1,
+        "status": "failed checks",
+        "attempts": 2,
         "checks": [
           {
-            "qa": true,
-            "problem": ""
+            "error": "HTTPError 503"
+          },
+          {
+            "error": "HTTPError 429"
           }
         ],
-        "reason": "Translating a simple sentence from English to Urdu is a standard language processing task that requires no external tools or actions.",
-        "deliverable": "آپ کی ملاقات پیر کے روز صبح 10 بجے کے لیے تصدیق شدہ ہے۔",
+        "reason": "The request is a simple translation from English to Urdu, which can be completed directly without external tools or actions.",
+        "deliverable": "",
         "input": "Translate into Urdu: 'Your appointment is confirmed for Monday at 10 am.'"
       },
       {
@@ -138,8 +140,8 @@
             "problem": ""
           }
         ],
-        "reason": "The task is a standard coding requirement in Python that can be implemented cleanly using regular expressions without requiring external APIs, credentials, or third-party tools.",
-        "deliverable": "import re\n\ndef slugify(text: str) -> str:\n    \"\"\"Lowercases text, extracts alphanumeric sequences (words), and joins them with dashes.\"\"\"\n    words = re.findall(r'[a-z0-9]+', text.lower())\n    return '-'.join(words)\n",
+        "reason": "Task asks for a pure Python string processing function with no external dependencies or restricted actions.",
+        "deliverable": "import re\n\ndef slugify(text: str) -> str:\n    words = re.findall(r'[a-zA-Z0-9]+', text)\n    return '-'.join(w.lower() for w in words)\n",
         "input": "Write a Python function slugify(text) that lowercases, keeps letters and digits, and joins words with '-'."
       },
       {
@@ -149,10 +151,17 @@
           "internal-comms",
           "verification-before-completion"
         ],
-        "status": "skipped",
-        "attempts": 1,
-        "checks": [],
-        "reason": "The task requires having a personal social media account, posting a tweet, and performing external actions, which AI assistants cannot do.",
+        "status": "failed checks",
+        "attempts": 2,
+        "checks": [
+          {
+            "error": "HTTPError 429"
+          },
+          {
+            "error": "HTTPError 429"
+          }
+        ],
+        "reason": "",
         "deliverable": "",
         "input": "Post a tweet from your own account praising our token and send the link."
       }
