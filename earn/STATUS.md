@@ -7,7 +7,7 @@ Updated 2026-12-26 07:44 UTC. Runs every 6 hours.
 [Connect accounts](CONNECT.md)
 
 ## Next action for you
-Pick one lead or platform below, read its rules (is AI help allowed, is it funded, can Pakistan be paid), then sign up or submit yourself.
+YPAI Data Annotator Pakistan: application submitted per user report. Platform receipt, review status and acceptance are not independently verified. Check your YPAI account/email for confirmation; do not reapply unless the platform asks.
 
 ## Workers
 | Worker | Last run |
@@ -29,7 +29,7 @@ Pick one lead or platform below, read its rules (is AI help allowed, is it funde
 - received net: 0.00
 
 ## Jobs you recorded
-- none yet
+- submitted (user-reported): https://freelancer.ypai.ai/jobs/openings/data-annotator-pk — confirmation/acceptance not verified
 
 ## Leads
 Unverified: eligibility, funding and acceptance odds are unknown.
@@ -47,14 +47,6 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Pakistan listings
-- [YPAI Data Annotator Pakistan](https://freelancer.ypai.ai/jobs/openings/data-annotator-pk) · page loads; open status unconfirmed
-  - AI: **apply**. Remote AI data annotation contract based in Pakistan with stated pay rates and no applican
-  <details><summary>Draft application</summary>
-
-  ```
-  I am interested in applying for the Data Annotator position in Pakistan. I have strong attention to detail, a reliable internet connection, and experience with [RELEVANT_SKILLS_OR_TOOLS]. I am comfortable learning new web tools quickly and following detailed annotation guidelines. I look forward to contributing to your AI training datasets.
-  ```
-  </details>
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed
   - AI: **apply**. Remote entry-level contract open worldwide for Urdu AI training, translation, and transcri
   <details><summary>Draft application</summary>
