@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-26 08:18 UTC",
-  "last_ok": "2026-12-26 08:10 UTC",
+  "updated": "2026-12-26 08:21 UTC",
+  "last_ok": "2026-12-26 08:21 UTC",
   "counts": {
     "opportunities discovered": 16,
     "AI-screened as apply/check (not verified eligible)": 7,
@@ -47,15 +47,6 @@
       "draft": "I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content."
     },
     {
-      "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
-      "title": "micro1 Urdu Transcription",
-      "note": "page loads; open status unconfirmed",
-      "worker": "Pakistan listings",
-      "verdict": "check",
-      "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
-      "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps."
-    },
-    {
       "url": "https://adwadatasolutions.com/contribute/pakistan",
       "title": "adwa task page",
       "note": "page loads; tasks and eligibility unconfirmed",
@@ -88,9 +79,9 @@
     "Remotive jobs": "ok, 0 leads",
     "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 0 leads",
-    "Pakistan listings": "ok, 8 leads",
+    "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
-    "AI reviewer": "ok"
+    "AI reviewer": "ok, reviewed 0 (nothing new)"
   }
 }

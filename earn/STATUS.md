@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 08:10 UTC. Last successful search: 2026-12-26 08:10 UTC. Scheduled every 6 hours.
+Page written 2026-12-26 08:21 UTC. Last successful search: 2026-12-26 08:21 UTC. Scheduled every 6 hours.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -16,10 +16,10 @@ Check email and accounts for replies to recorded applications, and record the re
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, 8 leads |
+| Pakistan listings | ok, 7 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | ok, reviewed 3 (gemini-3.6-flash) |
+| AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## Progress
 - opportunities discovered: 16
@@ -72,14 +72,6 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 
   ```
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
-  ```
-  </details>
-- [micro1 Urdu Transcription](https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867) · page loads; open status unconfirmed
-  - AI: **check**. Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, an
-  <details><summary>Draft application</summary>
-
-  ```
-  I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.
   ```
   </details>
 - [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed
