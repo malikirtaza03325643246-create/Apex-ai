@@ -13,16 +13,6 @@ QUERIES = ['label:"💎 Bounty" state:open type:issue no:assignee',
 MIN_USD, MAX_USD, MAX_COMMENTS, MAX_AGE_DAYS, MIN_STARS, QUEUE_CAP = 25, 5000, 8, 60, 50, 10
 STAGES = ["submitted", "rejected", "approved", "received"]
 
-# (name, note, url). Checked 25 Dec 2026; confirm on the signup page.
-PLATFORMS = [
-    ("Algora", "Code bounties. Docs list Pakistan for Stripe payouts.", "https://algora.io"),
-    ("micro1", "Urdu transcription. Third-party guide: not excluded.", "https://www.micro1.ai"),
-    ("SuperAnnotate (SME Careers)", "Urdu language roles. Third-party guide.", "https://sme.careers"),
-    ("Toloka", "Microtasks. Third-party guide.", "https://toloka.ai"),
-    ("YPAI", "Data annotator, Pakistan listing (repo scan, 23 Dec).", "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk"),
-    ("Payoneer", "Payout account many of these use.", "https://www.payoneer.com"),
-]
-
 def api(path):
     req = urllib.request.Request("https://api.github.com" + path, headers={
         "Accept": "application/vnd.github+json", "User-Agent": "apex-earn"})
@@ -99,12 +89,46 @@ def remotive_worker(fetch=get_json):
 def remoteok_worker(fetch=get_json):
     return jobs(fetch("https://remoteok.com/api")[1:], "position", "location", "url", "via Remote OK")
 
+def jobicy_worker(fetch=get_json):
+    return jobs(fetch("https://jobicy.com/api/v2/remote-jobs?count=100")["jobs"],
+                "jobTitle", "jobGeo", "url", "via Jobicy")
+
+def himalayas_worker(fetch=get_json):
+    rows, cursor = [], None
+    for _ in range(5):
+        page = fetch("https://himalayas.app/jobs/api?limit=20" +
+                     (f"&cursor={urllib.parse.quote(cursor)}" if cursor else ""))
+        rows += page["jobs"]
+        cursor = page.get("nextCursor")
+        if not cursor:
+            break
+    for j in rows:  # an empty restriction list means open everywhere
+        j["place"] = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
+    return jobs(rows, "title", "place", "applicationLink", "via Himalayas")
+
+def unsuitable(title, text, entries):
+    """Reason to drop a Taskmarket listing, or None."""
+    low = (title + " " + text).lower()
+    if "replay probe" in low:
+        return "test listing"
+    if "first-timers only" in low and "treasury" in low:
+        return "needs a new wallet and on-chain audit"
+    if entries >= 50:
+        return "50+ entries: crowded, and extra entries may cost a fee"
+    return None
+
 def taskmarket_worker():
     import monitor
     out = []
     for t in monitor.find_tasks(monitor.fetch()):
         text = str(t.get("description") or "").strip()
-        if text and t.get("id"):
+        expiry = str(t.get("expiryTime") or "")
+        if expiry and datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+            continue
+        why = unsuitable(text.splitlines()[0] if text else "", text, t.get("submissionCount") or 0)
+        if why:
+            print(f"Taskmarket skip ({why}): {str(t['id'])[:10]}")
+        elif text and t.get("id"):
             out.append(lead(text.splitlines()[0], f"https://taskmarket.dev/tasks/{t['id']}",
                             "Base; reward units and fees unconfirmed", t.get("submissionCount") or 0))
     return out
@@ -118,7 +142,8 @@ def listings_worker():
             for r in results if r["page_signal"] == "possible_open_page"]
 
 WORKERS = {"GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
-           "Remote OK jobs": remoteok_worker, "Taskmarket Base": taskmarket_worker,
+           "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
+           "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
            "Pakistan listings": listings_worker}
 
 def supervise(state, workers=None):
@@ -152,6 +177,19 @@ def rank(leads, ledger, worker_of):
         wins[name] = wins.get(name, 0) + (stage in ("approved", "received"))
     score = lambda n: (wins.get(n, 0) + 1) / (tries.get(n, 0) + 2)
     return sorted(leads, key=lambda x: (-score(worker_of.get(x["url"])), x["comments"], -(x["usd"] or 0)))
+
+def screen_new(leads, reviews):
+    """Ask the AI about leads it has not reviewed. Failure never stops the run."""
+    if not os.getenv("GEMINI_API_KEY"):
+        return "off: no GEMINI_API_KEY secret"
+    import ai
+    todo = [x for x in leads if x["url"] not in reviews]
+    try:
+        found, model = ai.review(todo)
+        reviews.update(found)
+        return f"ok, reviewed {len(found)} ({model})"
+    except Exception as e:
+        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def load(name, default):
     p = DATA / name
@@ -201,7 +239,16 @@ def clean(text):
     """Issue titles are untrusted: strip markdown, links and mentions."""
     return re.sub(r"[\[\]()<>`|*_#@!\r\n]", " ", text)[:90]
 
-def status(state, ledger, seen):
+def link(url):
+    return urllib.parse.quote(url, safe=":/?&=%#-._~")
+
+def alert_text(leads, reviews):
+    lines = [f"- [{clean(x['title'])}]({link(x['url'])}) ({reviews.get(x['url'], {}).get('verdict', 'unscreened')})"
+             for x in leads if reviews.get(x["url"], {}).get("verdict") != "skip"]
+    return "New leads:\n" + "\n".join(lines[:10]) + "\n" if lines else ""
+
+def status(state, ledger, seen, reviews=None, ai_status="not run"):
+    reviews = reviews or {}
     repo = os.getenv("GITHUB_REPOSITORY", "OWNER/REPO")
     worker_of = dict(seen)
     worker_of.update({e["url"]: e["worker"] for e in ledger if e.get("worker")})
@@ -209,44 +256,61 @@ def status(state, ledger, seen):
     lines = ["# Apex Earn status", "",
              f"Updated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. Runs every 6 hours.", "",
              f"## [▶ Start / run now](https://github.com/{repo}/actions/workflows/earn.yml)", "",
+             "[Connect accounts](CONNECT.md)", "",
              "## Next action for you",
              "Pick one lead or platform below, read its rules (is AI help allowed, is it funded, "
-             "can Pakistan be paid), then sign up or submit yourself.", "",
-             "## Connect (official sign-up pages)"]
-    lines += [f"- [{n}]({u}): {note}" for n, note, u in PLATFORMS]
+             "can Pakistan be paid), then sign up or submit yourself."]
     lines += ["", "## Workers", "| Worker | Last run |", "|---|---|"]
     lines += [f"| {n} | {w['status']} |" for n, w in state.items()]
+    lines += [f"| AI reviewer | {ai_status} |"]
     lines += ["", "## Money (USD, self-reported, not verified with any provider)"]
     lines += [f"- {k}: {v:.2f}" for k, v in totals(ledger).items()]
     lines += ["", "## Jobs you recorded"]
     lines += [f"- {e['stage']}: {e['url']}" for e in ledger[-20:]] or ["- none yet"]
     lines += ["", "## Leads", "Unverified: eligibility, funding and acceptance odds are unknown."]
     for name, w in state.items():
-        open_leads = [x for x in w["leads"] if x["url"] not in done]
+        open_leads = [x for x in w["leads"] if x["url"] not in done
+                      and reviews.get(x["url"], {}).get("verdict") != "skip"]
         lines += ["", f"### {name}"]
         for x in rank(open_leads, ledger, worker_of)[:QUEUE_CAP]:
             money = f"${x['usd']:g} · " if x["usd"] else ""
-            url = urllib.parse.quote(x["url"], safe=":/?&=%#-._~")
-            lines.append(f"- {money}[{clean(x['title'])}]({url}) · {clean(x['note'])} · {x['comments']} replies/entries")
+            count = f" · {x['comments']} replies/entries" if x["comments"] else ""
+            lines.append(f"- {money}[{clean(x['title'])}]({link(x['url'])}) · {clean(x['note'])}{count}")
+            r = reviews.get(x["url"])
+            if r:
+                lines.append(f"  - AI: **{r['verdict']}**. {clean(r['reason'])}")
+                if r["draft"]:
+                    draft = r["draft"].replace("<", "").replace("`", "").replace("\n", " ")
+                    lines += ["  <details><summary>Draft application</summary>", "",
+                              "  ```", "  " + draft, "  ```", "  </details>"]
         if not open_leads:
             lines.append("- none")
     return "\n".join(lines) + "\n"
 
 def main():
     ledger, state, seen = load("ledger.json", []), load("workers.json", {}), load("seen.json", {})
+    reviews = load("reviews.json", {})
     stage = os.getenv("STAGE") or "search"
     if stage != "search":
         url = os.getenv("URL", "").strip()
         record(ledger, url, stage, os.getenv("GROSS"), os.getenv("FEE"),
                os.getenv("REF", ""), seen.get(url))
         save("ledger.json", ledger)
+        ai_status = "not run (recording only)"
     else:
         supervise(state)
         save("workers.json", state)
+        current = [x for w in state.values() for x in w["leads"]]
+        new = [x for x in current if x["url"] not in seen]
+        # newest first, then anything still waiting for a review
+        ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
+        save("reviews.json", reviews)
+        (ROOT / "alert.md").write_text(alert_text(new, reviews))
         for name, w in state.items():
             seen.update({x["url"]: name for x in w["leads"]})
         save("seen.json", seen)
-    (ROOT / "STATUS.md").write_text(status(state, ledger, seen))
+    (ROOT / "STATUS.md").write_text(status(state, ledger, seen, reviews, ai_status))
+    print(f"AI reviewer: {ai_status}")
     for name, w in state.items():
         print(f"{name}: {w['status']}")
     if stage == "search" and not any(w["status"].startswith("ok") for w in state.values()):

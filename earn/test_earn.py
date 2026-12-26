@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timezone
+import ai
 import earn
 
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
@@ -61,6 +62,31 @@ class Workers(unittest.TestCase):
         self.assertEqual(order[0]["url"], b["url"])
     def test_status_renders(self):
         self.assertIn("Start / run now", earn.status({}, [], {}))
+
+class Reviewer(unittest.TestCase):
+    def test_models_and_parsing(self):
+        g = ["generateContent"]
+        names = ["gemini-2.0-flash", "gemini-3.5-flash-lite", "gemini-3-flash", "gemini-3-pro"]
+        got = ai.pick_models([{"name": "models/" + n, "supportedGenerationMethods": g} for n in names])
+        self.assertEqual(got[0], "models/gemini-3-flash")
+        rows = '[{"url":"u","verdict":"apply"},{"url":"evil","verdict":"apply"},{"url":"v","verdict":"pay"}]'
+        self.assertEqual(list(ai.parse(rows, {"u", "v"})), ["u"])
+    def test_skips_hidden_and_not_alerted(self):
+        a = earn.lead("Keep", "https://x.test/a", "n")
+        b = earn.lead("Drop", "https://x.test/b", "n")
+        r = {b["url"]: {"verdict": "skip", "reason": "", "draft": ""}}
+        state = {"w": {"status": "ok", "leads": [a, b]}}
+        for text in (earn.status(state, [], {}, r), earn.alert_text([a, b], r)):
+            self.assertIn("Keep", text); self.assertNotIn("Drop", text)
+    def test_screening(self):
+        self.assertTrue(earn.unsuitable("qv4 replay probe", "", 0))
+        self.assertTrue(earn.unsuitable("t", "", 60))
+        self.assertIsNone(earn.unsuitable("Translate a page", "", 3))
+    def test_himalayas_location(self):
+        rows = {"jobs": [
+            {"title": "Data Entry", "locationRestrictions": [], "applicationLink": "https://x.test/a"},
+            {"title": "Data Entry", "locationRestrictions": ["United States"], "applicationLink": "https://x.test/b"}]}
+        self.assertEqual([j["url"] for j in earn.himalayas_worker(lambda u: rows)], ["https://x.test/a"])
 
 if __name__ == "__main__":
     unittest.main()

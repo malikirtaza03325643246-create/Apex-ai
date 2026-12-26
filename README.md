@@ -29,5 +29,7 @@ Never add seed phrases, private keys, OTPs, or wallet credentials to this reposi
 - **Start / record a payment:** [Actions > Apex Earn > Run workflow](../../actions/workflows/earn.yml)
 - **Stop:** Actions > Apex Earn > ⋯ > Disable workflow
 
-It runs every 6 hours, collects leads and ranks them. It does not sign up, do tasks, submit,
+It runs every 6 hours, collects leads, screens new ones with Gemini (if the `GEMINI_API_KEY`
+secret is set), drafts application notes and posts new leads in the "Apex Earn alerts" issue.
+[Connect accounts](earn/CONNECT.md). It does not sign up, do tasks, submit,
 sign or move money. This repository is public: everything you record is visible to anyone.
