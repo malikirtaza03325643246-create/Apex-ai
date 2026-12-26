@@ -63,9 +63,11 @@ def gemini_assess(rows):
         candidates = []
         for model in available:
             name = model.get("name", "")
-            match = re.fullmatch(r"models/gemini-(\\d+(?:\\.\\d+)?)-flash(-lite)?", name)
-            if match and "generateContent" in model.get("supportedGenerationMethods", []):
-                candidates.append(((float(match.group(1)), not bool(match.group(2))), name))
+            match = re.search(r"gemini-(\\d+(?:\\.\\d+)?)", name)
+            is_flash = bool(re.search(r"^models/gemini-[^/]*flash[^/]*$", name))
+            if (match and is_flash and "generateContent" in model.get("supportedGenerationMethods", [])
+                    and not any(tag in name.lower() for tag in ("embedding", "live", "tts", "image"))):
+                candidates.append(((float(match.group(1)), "lite" not in name.lower(), "preview" not in name.lower()), name))
         candidates.sort(reverse=True)
         if not candidates:
             return {"error": "Gemini key has no listed Flash model supporting generateContent."}
