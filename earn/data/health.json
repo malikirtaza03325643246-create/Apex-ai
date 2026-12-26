@@ -1,4 +1,6 @@
 {
-  "last_ok": "2026-12-26 09:10 UTC",
-  "ai_failed": false
+  "last_ok": "2026-12-26 09:25 UTC",
+  "ai_failed": false,
+  "executor": "idle: no eligible task",
+  "told": []
 }

@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-26 09:10 UTC",
-  "last_ok": "2026-12-26 09:10 UTC",
+  "updated": "2026-12-26 09:25 UTC",
+  "last_ok": "2026-12-26 09:25 UTC",
   "counts": {
     "opportunities discovered": 16,
     "AI-screened as apply/check (not verified eligible)": 7,
@@ -82,6 +82,9 @@
     "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
-    "AI reviewer": "ok, reviewed 0 (nothing new)"
-  }
+    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "Task executor": "idle: no eligible task"
+  },
+  "paused": false,
+  "deliverables": []
 }

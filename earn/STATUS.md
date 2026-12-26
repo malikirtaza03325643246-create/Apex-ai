@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 09:10 UTC. Last successful search: 2026-12-26 09:10 UTC. Scheduled every 6 hours.
+Page written 2026-12-26 09:25 UTC. Last successful search: 2026-12-26 09:25 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
