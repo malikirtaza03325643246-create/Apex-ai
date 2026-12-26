@@ -1,5 +1,5 @@
 """Browser test of site/index.html on an emulated Android phone. Network is faked.
-Run: python earn/test_dashboard.py [screenshot.png]"""
+Run: python earn/browser_check.py [screenshot.png]"""
 import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
