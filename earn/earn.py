@@ -297,6 +297,26 @@ def connect_page(ledger, ai_status, chain):
         "| Service | Button | Status | Permission | Why | Remove |", "|---|---|---|---|---|---|"] + rows +
         ["", "Never put a private key, seed phrase, password or OTP in this repository or its secrets.", ""])
 
+def dashboard(state, ledger, seen, reviews, ai_status, last_ok):
+    """Data the web dashboard reads."""
+    done = {e["url"] for e in ledger}
+    leads = []
+    for name, w in state.items():
+        for x in w["leads"]:
+            r = reviews.get(x["url"], {})
+            if x["url"] in done or r.get("verdict") == "skip":
+                continue
+            leads.append({"url": x["url"], "title": x["title"][:140], "note": x["note"], "worker": name,
+                          "verdict": r.get("verdict", ""), "reason": r.get("reason", ""),
+                          "draft": r.get("draft", "")})
+    workers = {n: w["status"] for n, w in state.items()}
+    workers["AI reviewer"] = ai_status
+    return {"updated": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "last_ok": last_ok,
+            "counts": counts(state, ledger, seen, reviews),
+            "totals": {k: f"{v:.2f}" for k, v in totals(ledger).items()},
+            "ledger": [{k: e.get(k) for k in ("url", "stage", "proof", "at")} for e in ledger[-30:]],
+            "leads": leads[:40], "workers": workers}
+
 def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="never"):
     reviews = reviews or {}
     repo = os.getenv("GITHUB_REPOSITORY", "OWNER/REPO")
@@ -381,6 +401,8 @@ def main():
         save("seen.json", seen)
     (ROOT / "STATUS.md").write_text(status(state, ledger, seen, reviews, ai_status,
                                           health.get("last_ok", "never")))
+    save("dashboard.json", dashboard(state, ledger, seen, reviews, ai_status,
+                                     health.get("last_ok", "never")))
     (ROOT / "CONNECT.md").write_text(connect_page(ledger, ai_status, chain))
     print(f"Base RPC: {chain}")
     print(f"AI reviewer: {ai_status}")

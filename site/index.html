@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://api.github.com https://generativelanguage.googleapis.com https://mainnet.base.org; base-uri 'none'; form-action 'none'">
+<title>Apex Earn</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#14171c;--mut:#5b6472;--line:#dfe3e8;--acc:#0b57d0;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--fg:#eceef2;--mut:#9aa3b2;--line:#2b303a;--acc:#8ab4f8;--on:#0f1115}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 12px}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}
+.btn{display:block;width:100%;min-height:52px;padding:14px;margin:8px 0;border:0;border-radius:12px;background:var(--acc);color:var(--on);font:600 16px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.alt{background:none;border:1px solid var(--line);color:var(--fg)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+[hidden]{display:none!important}.mut{color:var(--mut);font-size:14px}a{color:var(--acc)}a.btn{color:var(--on)}a.alt{color:var(--fg)}
+.row{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{border:1px solid var(--line);border-radius:10px;padding:8px}.stat b{display:block;font-size:20px}
+textarea,input,select{width:100%;padding:12px;margin:4px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}
+label.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}label.check input{width:22px;height:22px;margin:0;flex:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Apex Earn</h1>
+<button class="btn" data-tab="connect">CONNECT ALL</button>
+<a class="btn" id="start" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">START EARNING</a>
+<button class="btn" data-tab="live">LIVE DASHBOARD</button>
+<p class="mut" id="run">Checking last run…</p>
+<p class="mut">START opens GitHub: tap <b>Run workflow</b>, then the green button. It searches and screens leads; you submit work yourself.</p>
+
+<div id="connect" hidden>
+<section><h2>Base wallet</h2>
+<p id="wstat">Not connected</p>
+<button class="btn" id="wbtn">Connect wallet</button>
+<div id="wlinks">
+<a class="btn alt" id="cbw" rel="noopener">Open in Base / Coinbase Wallet</a>
+<a class="btn alt" id="mm" rel="noopener">Open in MetaMask</a>
+</div>
+<button class="btn alt" id="wout" hidden>Disconnect</button>
+<p class="mut">Reads your public address and USDC balance only. It never asks to sign or send. A balance is not counted as earnings. Never type a seed phrase or private key anywhere here.</p></section>
+<section><h2>Accounts and approvals</h2><div id="accounts"></div></section>
+</div>
+
+<div id="live">
+<section><h2>Progress</h2><div class="grid" id="counts"></div></section>
+<section><h2>Payments</h2><div class="grid" id="money"></div><p class="mut">USD amounts are what you recorded. Only the USDC figure is checked on-chain.</p>
+<a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">Record an application or payment</a></section>
+<section><h2>Submissions and approvals</h2><div id="ledger"></div></section>
+<section><h2>Tasks and leads</h2><div id="leads"></div></section>
+<section><h2>Workers</h2><div id="workers"></div></section>
+</div>
+
+<section><h2>Work desk</h2>
+<p class="mut">Completes a text task with your own Gemini key. Stays in this browser; nothing is posted to GitHub. You check it and submit it.</p>
+<select id="kind"><option value="application">Write an application</option><option value="translate">Translate (Urdu / English / Punjabi / Hindi)</option><option value="research">Research answer or data task</option><option value="code">Code or bounty solution</option></select>
+<textarea id="task" rows="6" placeholder="Paste the task, its rules, and any facts about you that may be used"></textarea>
+<input id="key" type="password" autocomplete="off" placeholder="Gemini API key (kept until this tab closes)">
+<a class="mut" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a key</a>
+<label class="check"><input type="checkbox" id="allowed"><span>I checked: this platform allows AI help for this task</span></label>
+<button class="btn" id="go">Do the task</button>
+<p id="gstat" class="mut" aria-live="polite"></p>
+<pre id="out" hidden></pre>
+<button class="btn alt" id="copy" hidden>Copy result</button>
+</section>
+<p class="mut" id="updated"></p>
+</main>
+<script>
+"use strict";
+const REPO="malikirtaza03325643246-create/Apex-ai";
+const DATA="https://raw.githubusercontent.com/"+REPO+"/main/earn/data/dashboard.json";
+const USDC="0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function a(url,text,cls){const e=el(/^https:\/\//.test(url)?"a":"span",text,cls);if(e.tagName==="A"){e.href=url;e.target="_blank";e.rel="noopener"}return e}
+function fill(id,nodes,empty){$(id).replaceChildren(...(nodes.length?nodes:[el("p",empty,"mut")]))}
+function stats(id,obj){fill(id,Object.entries(obj).map(([k,v])=>{const d=el("div",null,"stat");d.append(el("b",String(v)),el("span",k,"mut"));return d}),"No data")}
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  for(const t of ["connect","live"])$(t).hidden=t!==b.dataset.tab;
+  $(b.dataset.tab).scrollIntoView({behavior:"smooth"})});
+
+const SITES=[["YPAI","https://freelancer.ypai.ai/jobs/openings/data-annotator-pk","data annotation"],
+["Meridial","https://job-boards.greenhouse.io/agency/jobs/4660048101","Urdu specialist"],
+["micro1","https://www.micro1.ai","transcription"],["SME Careers","https://sme.careers","language work"],
+["Toloka","https://toloka.ai","microtasks"],["Algora","https://algora.io","code bounties"],
+["Payoneer","https://www.payoneer.com","payouts and identity check"]];
+function accounts(ledger){
+  const applied=new Set(ledger.filter(e=>e.stage==="applied").map(e=>e.url));
+  const gh=el("div",null,"row");gh.append(el("b","GitHub: connected"),el("div","Runs the workers. ","mut"),a("https://github.com/settings/installations","Manage or revoke"));
+  fill("accounts",[gh,...SITES.map(([n,u,w])=>{const d=el("div",null,"row");
+    d.append(el("b",n+": "+(applied.has(u)?"application recorded (not verified)":"needs your sign-up and approval")),el("div",w,"mut"),a(u,"Open "+n,"btn alt"));return d})],"")}
+
+function render(d){
+  stats("counts",d.counts);stats("money",d.totals);accounts(d.ledger);
+  fill("ledger",d.ledger.slice().reverse().map(e=>{const r=el("div",null,"row");
+    r.append(el("b",e.stage+" · "+(e.proof||"self-reported")),el("div",e.at.slice(0,16).replace("T"," ")+" UTC","mut"),a(e.url,e.url));return r}),"Nothing recorded yet");
+  fill("leads",d.leads.map(x=>{const r=el("div",null,"row");r.append(a(x.url,x.title),el("div",x.worker+" · "+x.note,"mut"));
+    if(x.verdict)r.append(el("div","AI: "+x.verdict+" (unverified). "+x.reason,"mut"));
+    if(x.draft){const b=el("button","Use in work desk","btn alt");b.onclick=()=>{$("kind").value="application";
+      $("task").value="Improve this application for: "+x.title+"\n\n"+x.draft;$("task").scrollIntoView({behavior:"smooth"})};r.append(b)}
+    return r}),"No open leads right now");
+  fill("workers",Object.entries(d.workers).map(([n,s])=>el("div",n+": "+s,"row")),"No worker data");
+  $("updated").textContent="Data written "+d.updated+". Last successful search: "+d.last_ok+"."}
+
+async function load(){
+  try{const r=await fetch(DATA+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(r.status);render(await r.json())}
+  catch(e){accounts([]);$("updated").textContent="Could not load live data ("+e.message+"). Reload to retry."}
+  try{const r=await fetch("https://api.github.com/repos/"+REPO+"/actions/workflows/earn.yml/runs?per_page=1");const w=(await r.json()).workflow_runs[0];
+    $("run").textContent="Last run: "+(w.conclusion||w.status)+", "+new Date(w.created_at).toLocaleString()}
+  catch(e){$("run").textContent="Last run status unavailable"}}
+
+/* wallet: address and balance only */
+const here=location.host+location.pathname;
+$("cbw").href="https://go.cb-w.com/dapp?cb_url="+encodeURIComponent("https://"+here);
+$("mm").href="https://metamask.app.link/dapp/"+here;
+async function balance(addr){
+  const r=await fetch("https://mainnet.base.org",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_call",
+    params:[{to:USDC,data:"0x70a08231"+addr.slice(2).toLowerCase().padStart(64,"0")},"latest"]})});
+  return Number(BigInt((await r.json()).result))/1e6}
+$("wbtn").onclick=async()=>{
+  if(!window.ethereum){$("wstat").textContent="This browser has no wallet. Use one of the two buttons below to open this page inside your wallet app.";return}
+  try{const [addr]=await window.ethereum.request({method:"eth_requestAccounts"});
+    if(!/^0x[0-9a-fA-F]{40}$/.test(addr||""))throw Error("no address");
+    let b="unavailable";try{b=(await balance(addr)).toFixed(2)}catch(e){}
+    $("wstat").textContent="Connected "+addr.slice(0,6)+"…"+addr.slice(-4)+" · Base USDC balance: "+b;
+    $("wout").hidden=false;$("wlinks").hidden=true}
+  catch(e){$("wstat").textContent="Not connected: "+(e.message||"request declined")}};
+$("wout").onclick=async()=>{
+  try{await window.ethereum.request({method:"wallet_revokePermissions",params:[{eth_accounts:{}}]})}catch(e){}
+  $("wstat").textContent="Disconnected from this page";$("wout").hidden=true;$("wlinks").hidden=false};
+
+/* work desk */
+const TASKS={application:"Write a short application. Never invent experience; use [PLACEHOLDERS] for unknown facts.",
+translate:"Translate accurately into the language the task asks for. Flag anything ambiguous.",
+research:"Complete the research or data task. Say what you could not verify and never invent sources.",
+code:"Propose a solution with code and tests. State assumptions; do not claim it was run."};
+const G="https://generativelanguage.googleapis.com/v1beta/";
+try{$("key").value=sessionStorage.getItem("gk")||""}catch(e){}
+async function gemini(path,key,body){
+  const r=await fetch(G+path,{method:body?"POST":"GET",headers:{"x-goog-api-key":key,"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw Error("Gemini returned "+r.status+(r.status===503?" (busy, try again)":r.status===429?" (quota reached)":""));return r.json()}
+$("go").onclick=async()=>{
+  const key=$("key").value.trim(),task=$("task").value.trim();
+  if(!$("allowed").checked){$("gstat").textContent="Check the platform's AI rules first, then tick the box.";return}
+  if(!key||!task){$("gstat").textContent="Add the task and your Gemini key.";return}
+  try{sessionStorage.setItem("gk",key)}catch(e){}
+  $("go").disabled=true;$("gstat").textContent="Working…";$("out").hidden=$("copy").hidden=true;
+  try{const list=(await gemini("models?pageSize=200",key)).models
+      .filter(m=>/^models\/gemini-[\d.]+-flash(-lite)?$/.test(m.name)&&m.supportedGenerationMethods.includes("generateContent"))
+      .sort((x,y)=>(x.name.includes("lite")-y.name.includes("lite"))||parseFloat(y.name.slice(14))-parseFloat(x.name.slice(14)));
+    if(!list.length)throw Error("This key has no Flash model");
+    let res,err;for(const m of list.slice(0,3)){try{res=await gemini(m.name+":generateContent",key,{contents:[{parts:[{text:TASKS[$("kind").value]+"\n\nTASK:\n"+task}]}]});break}catch(e){err=e}}
+    if(!res)throw err;
+    $("out").textContent=res.candidates[0].content.parts.map(p=>p.text||"").join("");$("out").hidden=$("copy").hidden=false;
+    $("gstat").textContent="Draft ready. Check every fact before you submit."}
+  catch(e){$("gstat").textContent=e.message}
+  $("go").disabled=false};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").textContent);$("gstat").textContent="Copied."}catch(e){$("gstat").textContent="Press and hold the text to copy it."}};
+load();setInterval(load,300000);
+</script>
+</body>
+</html>

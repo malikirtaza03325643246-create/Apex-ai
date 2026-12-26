@@ -129,6 +129,15 @@ class Payments(unittest.TestCase):
         page = earn.connect_page([], "ok", "reachable")
         self.assertIn("Connect all", page)
 
+class Dashboard(unittest.TestCase):
+    def test_data_hides_done_and_skipped(self):
+        a, b, c = (earn.lead(n, f"https://x.test/{n}", "n") for n in "abc")
+        d = earn.dashboard({"w": {"status": "ok", "leads": [a, b, c]}},
+                           earn.record([], a["url"], "applied"), {},
+                           {b["url"]: {"verdict": "skip", "reason": "", "draft": ""}}, "ok", "now")
+        self.assertEqual([x["url"] for x in d["leads"]], [c["url"]])
+        self.assertEqual(d["counts"]["applications submitted"], 1)
+
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):
         src = (earn.ROOT.parent / "scripts" / "free_opportunity_scout.py").read_text()
