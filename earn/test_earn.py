@@ -74,6 +74,17 @@ class Reviewer(unittest.TestCase):
         self.assertEqual(got[0], "models/gemini-3-flash")
         rows = '[{"url":"u","verdict":"apply"},{"url":"evil","verdict":"apply"},{"url":"v","verdict":"pay"}]'
         self.assertEqual(list(ai.parse(rows, {"u", "v"})), ["u"])
+    def test_retries_after_overload(self):
+        calls = []
+        def api(path, body=None):
+            if path.startswith("models?"):
+                return {"models": [{"name": "models/gemini-3-flash", "supportedGenerationMethods": ["generateContent"]}]}
+            calls.append(path)
+            if len(calls) == 1:
+                raise OSError("503")
+            return {"candidates": [{"content": {"parts": [{"text": '[{"url":"https://x.test/a","verdict":"check"}]'}]}}]}
+        found, _ = ai.review([earn.lead("t", "https://x.test/a", "n")], lambda u: "", api, lambda s: None)
+        self.assertEqual(found["https://x.test/a"]["verdict"], "check")
     def test_skips_hidden_and_not_alerted(self):
         a = earn.lead("Keep", "https://x.test/a", "n")
         b = earn.lead("Drop", "https://x.test/b", "n")

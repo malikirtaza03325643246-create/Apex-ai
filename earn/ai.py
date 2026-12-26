@@ -1,6 +1,6 @@
 """AI reviewer: screens new leads and drafts an application note with Gemini.
 It has no tools and submits nothing. Page text is untrusted data."""
-import json, os, re, urllib.request
+import json, os, re, time, urllib.request
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/"
 VERDICTS = ("apply", "check", "skip")
@@ -50,7 +50,7 @@ def parse(text, urls):
                                "draft": str(row.get("draft", ""))[:700]}
     return out
 
-def review(leads, fetch_page=page_text, api=call):
+def review(leads, fetch_page=page_text, api=call, sleep=time.sleep):
     """One request per run, at most 8 leads."""
     items = [{"url": x["url"], "title": x["title"], "note": x["note"],
               "page": fetch_page(x["url"])} for x in leads[:8]]
@@ -59,11 +59,15 @@ def review(leads, fetch_page=page_text, api=call):
     body = {"contents": [{"parts": [{"text": prompt(items)}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
     last = None
-    for model in pick_models(api("models?pageSize=200")["models"])[:3]:
-        try:
-            reply = api(model + ":generateContent", body)
-            text = reply["candidates"][0]["content"]["parts"][0]["text"]
-            return parse(text, {i["url"] for i in items}), model.split("/")[1]
-        except Exception as e:
-            last = e
+    models = pick_models(api("models?pageSize=200")["models"])[:3]
+    for attempt in range(2):  # overloads are usually brief
+        if attempt:
+            sleep(45)
+        for model in models:
+            try:
+                reply = api(model + ":generateContent", body)
+                text = reply["candidates"][0]["content"]["parts"][0]["text"]
+                return parse(text, {i["url"] for i in items}), model.split("/")[1]
+            except Exception as e:
+                last = e
     raise last or RuntimeError("no usable Gemini model")

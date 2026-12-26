@@ -80,7 +80,7 @@ def gemini_assess(rows):
                 method="POST"
             )
             try:
-                with urllib.request.urlopen(req, timeout=35) as response:
+                with urllib.request.urlopen(req, timeout=120) as response:
                     result = json.loads(response.read().decode("utf-8"))
                 raw = result["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(raw)
