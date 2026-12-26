@@ -1,13 +1,13 @@
 # Apex Earn status
 
-Status page edited 2026-12-26 07:58 UTC. Worker data last refreshed 07:44 UTC; Apex Earn runs every 6 hours.
+Page written 2026-12-26 08:06 UTC. Last successful search: 2026-12-26 08:06 UTC. Scheduled every 6 hours.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
 [Connect accounts](CONNECT.md)
 
 ## Next action for you
-YPAI Data Annotator Pakistan: application submitted per user report. Platform receipt, review status and acceptance are not independently verified. Check your YPAI account/email for confirmation; do not reapply unless the platform asks.
+Check email and accounts for replies to recorded applications, and record the result. Before any new lead, check its rules: AI allowed, funded, payable to Pakistan.
 
 ## Workers
 | Worker | Last run |
@@ -16,20 +16,31 @@ YPAI Data Annotator Pakistan: application submitted per user report. Platform re
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, 4 leads |
+| Pakistan listings | ok, 8 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | failed: HTTPError 503 |
 
-## Money (USD, self-reported, not verified with any provider)
+## Progress
+- opportunities discovered: 16
+- AI-screened as apply/check (not verified eligible): 4
+- application drafts prepared: 4
+- applications submitted: 1
+- accepted: 0
+- tasks completed: 0
+- submissions awaiting review: 0
+- rejected: 0
+
+## Money (USD is self-reported; only the USDC line is checked on-chain)
 - pending: 0.00
 - approved: 0.00
 - received gross: 0.00
 - fees: 0.00
 - received net: 0.00
+- crypto received (USDC, chain-checked): 0.00
 
 ## Jobs you recorded
-- submitted (user-reported): https://freelancer.ypai.ai/jobs/openings/data-annotator-pk — confirmation/acceptance not verified
+- 2026-12-26T07:58 UTC · **applied** (self-reported) · https://freelancer.ypai.ai/jobs/openings/data-annotator-pk
 
 ## Leads
 Unverified: eligibility, funding and acceptance odds are unknown.
@@ -63,6 +74,17 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
   ```
   </details>
+- [micro1 Urdu Transcription](https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867) · page loads; open status unconfirmed
+  - AI: **check**. Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, an
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.
+  ```
+  </details>
+- [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed
+- [kaarkun task page](https://kaarkun.com/en) · page loads; tasks and eligibility unconfirmed
+- [darepk task page](https://dare.pk/) · page loads; tasks and eligibility unconfirmed
 
 ### Jobicy jobs
 - none

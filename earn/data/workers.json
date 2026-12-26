@@ -54,9 +54,37 @@
         "note": "page loads; open status unconfirmed",
         "comments": 0,
         "usd": null
+      },
+      {
+        "title": "micro1 Urdu Transcription",
+        "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "adwa task page",
+        "url": "https://adwadatasolutions.com/contribute/pakistan",
+        "note": "page loads; tasks and eligibility unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "kaarkun task page",
+        "url": "https://kaarkun.com/en",
+        "note": "page loads; tasks and eligibility unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "darepk task page",
+        "url": "https://dare.pk/",
+        "note": "page loads; tasks and eligibility unconfirmed",
+        "comments": 0,
+        "usd": null
       }
     ],
-    "status": "ok, 4 leads"
+    "status": "ok, 8 leads"
   },
   "Jobicy jobs": {
     "fails": 0,
