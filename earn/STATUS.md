@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-26 08:06 UTC. Last successful search: 2026-12-26 08:06 UTC. Scheduled every 6 hours.
+Page written 2026-12-26 08:10 UTC. Last successful search: 2026-12-26 08:10 UTC. Scheduled every 6 hours.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -19,12 +19,12 @@ Check email and accounts for replies to recorded applications, and record the re
 | Pakistan listings | ok, 8 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
-| AI reviewer | failed: HTTPError 503 |
+| AI reviewer | ok, reviewed 3 (gemini-3.6-flash) |
 
 ## Progress
 - opportunities discovered: 16
-- AI-screened as apply/check (not verified eligible): 4
-- application drafts prepared: 4
+- AI-screened as apply/check (not verified eligible): 7
+- application drafts prepared: 7
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -83,8 +83,29 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   ```
   </details>
 - [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed
+  - AI: **apply**. Free AI data collection tasks open to residents in Pakistan with standard payout options.
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in joining Adwa as a contributor from Pakistan for AI training tasks. I am over 18, have a working smartphone and laptop, and am fluent in [LANGUAGES SPOKEN]. I am ready to complete the initial setup quiz and begin contributing to data collection projects.
+  ```
+  </details>
 - [kaarkun task page](https://kaarkun.com/en) · page loads; tasks and eligibility unconfirmed
+  - AI: **apply**. Free platform offering paid voice recording tasks in local Pakistani languages with direct
+  <details><summary>Draft application</summary>
+
+  ```
+  I am applying to record voice tasks on Kaarkun. I am based in Pakistan, fluent in [LANGUAGES SPOKEN], and have access to a mobile phone in a quiet recording space. I am prepared to complete the ID verification and practice test to start work.
+  ```
+  </details>
 - [darepk task page](https://dare.pk/) · page loads; tasks and eligibility unconfirmed
+  - AI: **apply**. Micro-task platform active in Pakistan with zero joining fees and payouts via JazzCash or 
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in completing micro-tasks on your platform, including surveys, data entry, and app testing. I am based in Pakistan, have a reliable internet connection, and am ready to receive payouts via [JAZZCASH / EASYPAISA].
+  ```
+  </details>
 
 ### Jobicy jobs
 - none

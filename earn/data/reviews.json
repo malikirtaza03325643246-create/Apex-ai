@@ -23,5 +23,20 @@
     "verdict": "check",
     "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
     "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps."
+  },
+  "https://adwadatasolutions.com/contribute/pakistan": {
+    "verdict": "apply",
+    "reason": "Free AI data collection tasks open to residents in Pakistan with standard payout options.",
+    "draft": "I am interested in joining Adwa as a contributor from Pakistan for AI training tasks. I am over 18, have a working smartphone and laptop, and am fluent in [LANGUAGES SPOKEN]. I am ready to complete the initial setup quiz and begin contributing to data collection projects."
+  },
+  "https://kaarkun.com/en": {
+    "verdict": "apply",
+    "reason": "Free platform offering paid voice recording tasks in local Pakistani languages with direct payouts.",
+    "draft": "I am applying to record voice tasks on Kaarkun. I am based in Pakistan, fluent in [LANGUAGES SPOKEN], and have access to a mobile phone in a quiet recording space. I am prepared to complete the ID verification and practice test to start work."
+  },
+  "https://dare.pk/": {
+    "verdict": "apply",
+    "reason": "Micro-task platform active in Pakistan with zero joining fees and payouts via JazzCash or EasyPaisa.",
+    "draft": "I am interested in completing micro-tasks on your platform, including surveys, data entry, and app testing. I am based in Pakistan, have a reliable internet connection, and am ready to receive payouts via [JAZZCASH / EASYPAISA]."
   }
 }
