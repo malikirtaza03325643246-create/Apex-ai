@@ -60,7 +60,9 @@ class Workers(unittest.TestCase):
         state = {}
         for _ in range(4):
             earn.supervise(state, {"bad": bad, "good": good})
-        self.assertTrue(state["bad"]["status"].startswith("resting"))
+        self.assertTrue(state["bad"]["status"].startswith("retrying next run"))
+        self.assertEqual(state["bad"]["fails"], 1)
+        self.assertEqual(state["good"]["status"], "ok, 1 leads")
         self.assertEqual(len(state["good"]["leads"]), 1)
     def test_history_changes_rank(self):
         a, b = earn.lead("a", "https://x.test/a", ""), earn.lead("b", "https://x.test/b", "")
