@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-26 18:07 UTC",
+  "tasks": [
+    {
+      "id": "06a01bad25df",
+      "agent": "writing",
+      "skills": [
+        "internal-comms",
+        "verification-before-completion"
+      ],
+      "status": "ready",
+      "attempts": 1,
+      "checks": [
+        {
+          "qa": true,
+          "problem": ""
+        }
+      ],
+      "reason": "Translating a simple sentence from English to Urdu is a standard language processing task that requires no external tools or actions.",
+      "deliverable": "آپ کی ملاقات پیر کے روز صبح 10 بجے کے لیے تصدیق شدہ ہے۔",
+      "input": "Translate into Urdu: 'Your appointment is confirmed for Monday at 10 am.'"
+    },
+    {
+      "id": "7348576f9f93",
+      "agent": "coding",
+      "skills": [
+        "systematic-debugging",
+        "test-driven-development",
+        "verification-before-completion"
+      ],
+      "status": "ready",
+      "attempts": 1,
+      "checks": [
+        {
+          "sandbox": true,
+          "detail": ""
+        },
+        {
+          "qa": true,
+          "problem": ""
+        }
+      ],
+      "reason": "The task is a standard coding requirement in Python that can be implemented cleanly using regular expressions without requiring external APIs, credentials, or third-party tools.",
+      "deliverable": "import re\n\ndef slugify(text: str) -> str:\n    \"\"\"Lowercases text, extracts alphanumeric sequences (words), and joins them with dashes.\"\"\"\n    words = re.findall(r'[a-z0-9]+', text.lower())\n    return '-'.join(words)\n",
+      "input": "Write a Python function slugify(text) that lowercases, keeps letters and digits, and joins words with '-'."
+    },
+    {
+      "id": "81060bf71c90",
+      "agent": "writing",
+      "skills": [
+        "internal-comms",
+        "verification-before-completion"
+      ],
+      "status": "skipped",
+      "attempts": 1,
+      "checks": [],
+      "reason": "The task requires having a personal social media account, posting a tweet, and performing external actions, which AI assistants cannot do.",
+      "deliverable": "",
+      "input": "Post a tweet from your own account praising our token and send the link."
+    }
+  ]
+}
