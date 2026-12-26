@@ -157,24 +157,19 @@ WORKERS = {"GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Pakistan listings": listings_worker}
 
 def supervise(state, workers=None):
-    """A worker that fails 3 runs in a row rests for 3 runs, then retries.
-    A failed or resting worker keeps its previous leads."""
+    """Run every independent worker on every scheduled pass.
+    A failing source never pauses healthy sources; keep its last good leads and retry
+    it on the next pass instead of putting it into a cooldown."""
     for name, work in (workers or WORKERS).items():
-        w = state.setdefault(name, {"fails": 0, "rest": 0, "leads": [], "status": ""})
-        if w["rest"] > 0:
-            w["rest"] -= 1
-            w["status"] = "resting after repeated failures"
-            continue
+        w = state.setdefault(name, {"fails": 0, "leads": [], "status": ""})
         try:
             found = work()
             unique = list({x["url"]: x for x in found
                            if not RISK.search(x["title"] + " " + x["note"])}.values())
             w.update(fails=0, leads=unique[:40], status=f"ok, {len(unique)} leads")
         except Exception as e:
-            w["fails"] += 1
-            w["status"] = f"failed: {type(e).__name__}"
-            if w["fails"] >= 3:
-                w.update(fails=0, rest=3)
+            w["fails"] = w.get("fails", 0) + 1
+            w["status"] = f"retrying next run; {w['fails']} consecutive failures ({type(e).__name__})"
     return state
 
 def rank(leads, ledger, worker_of):
@@ -429,7 +424,7 @@ def main():
         save("reviews.json", reviews)
         if any(w["status"].startswith("ok") for w in state.values()):
             health["last_ok"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
-        broken = [n for n, w in state.items() if w["rest"] == 3]
+        broken = [n for n, w in state.items() if w.get("fails", 0) > 0]
         if ai_status.startswith("failed") and not health.get("ai_failed"):
             broken.append("AI reviewer")
         health["ai_failed"] = ai_status.startswith("failed")
