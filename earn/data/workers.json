@@ -18,10 +18,10 @@
     "status": "ok, 0 leads"
   },
   "Taskmarket Base": {
-    "fails": 1,
+    "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "failed: HTTPError"
+    "status": "ok, 0 leads"
   },
   "Pakistan listings": {
     "fails": 0,
