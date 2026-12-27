@@ -1,8 +1,14 @@
 {
-  "last_ok": "2026-12-27 10:02 UTC",
+  "last_ok": "2026-12-27 10:35 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
   "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
-  "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN"
+  "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
+  "near_market_bids": {
+    "status": "blocked: NEAR_MAX_BID_USDC must be positive",
+    "discovered": 0,
+    "bid": 0
+  },
+  "near_market_assignments": "no new assignments"
 }

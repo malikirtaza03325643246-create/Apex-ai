@@ -3,19 +3,22 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Remote OK jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
@@ -25,12 +28,13 @@
         "title": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).",
         "url": "https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e",
         "note": "Base; reward units and fees unconfirmed",
-        "comments": 37,
+        "comments": 38,
         "usd": null,
         "task": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).\n\nGoal: Complete one real onchain contract investigation quest on Base mainnet using your own Base RPC (no payment or USDC spend required) and submit a short security summary.\n\nSteps:\n1. Fetch open quests: GET https://www.tereno.xyz/api/v1/quests?via=taskmarket\n2. Pick any open contract_investigation quest on Base (or use the standalone worker script at GET https://www.tereno.xyz/api/v1/worker?via=taskmarket).\n3. Claim and submit your verified investigation (POST /api/v1/quests/{questId}/claim and /submit). Passing submissions also earn bash.07 in Tereno verification credits + 20% reuse dividends.\n4. Submit here: your questId, verified submissionId, target contract address, and a 3-5 line technical summary of the bytecode/proxy/pause/owner signals you observed.\n\nJudging criteria: First verified submissionId confirmed on Tereno with an accurate, concise technical summary wins."
       }
     ],
-    "status": "ok, 1 leads"
+    "status": "ok, 1 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -86,23 +90,27 @@
         "usd": null
       }
     ],
-    "status": "ok, 7 leads"
+    "status": "ok, 7 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Jobicy jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-27T10:35:48.647678+00:00"
   }
 }
