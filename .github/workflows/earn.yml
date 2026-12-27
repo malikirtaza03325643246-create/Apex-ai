@@ -49,6 +49,10 @@ jobs:
           FRANTIC_KID: ${{ secrets.FRANTIC_KID || 'agent-a3ae62' }}  # public agent ID
           FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
           FRANTIC_AUTO: ${{ vars.FRANTIC_AUTO }}
+          NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
+          NEAR_AUTO_BID: ${{ vars.NEAR_AUTO_BID }}
+          NEAR_MAX_BID_USDC: ${{ vars.NEAR_MAX_BID_USDC }}
+          NEAR_BID_SLA_SECONDS: ${{ vars.NEAR_BID_SLA_SECONDS }}
       - name: Save status
         if: always()
         run: |
