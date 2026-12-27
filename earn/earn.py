@@ -588,6 +588,8 @@ def main():
     snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
     snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
     snapshot["workers"]["Frantic submit"] = health.get("frantic", "not run yet")
+    snapshot["workers"]["NEAR board"] = health.get("near_market_bids", "not run yet")
+    snapshot["workers"]["NEAR assignments"] = health.get("near_market_assignments", "not run yet")
     snapshot["providers"] = save_providers()
     snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
                             for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
