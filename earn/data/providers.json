@@ -1,8 +1,8 @@
 {
   "gemini": {
-    "detail": "no real request yet",
-    "ok": null,
-    "at": "",
+    "detail": "HTTPError 429",
+    "ok": false,
+    "at": "2026-12-27 03:08 UTC",
     "configured": true
   },
   "groq": {
@@ -30,9 +30,9 @@
     "configured": false
   },
   "local": {
-    "detail": "no real request yet",
-    "ok": null,
-    "at": "",
+    "detail": "qwen2.5:3b",
+    "ok": true,
+    "at": "2026-12-27 03:10 UTC",
     "configured": true
   }
 }
