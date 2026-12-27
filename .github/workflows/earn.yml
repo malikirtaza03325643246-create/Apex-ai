@@ -5,7 +5,7 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume, selftest]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume, selftest, check]
         default: search
       url: {description: "Job link (when recording)", required: false}
       gross: {description: "Amount USD", required: false}
@@ -13,7 +13,7 @@ on:
       ref: {description: "PUBLIC. A label; for received_usdc the Base tx hash; for approve_submit the approval code. No bank IDs", required: false}
   push:
     branches: [main]
-    paths: ["earn/*.py", ".github/workflows/earn.yml"]
+    paths: ["earn/*.py", "site/connect.html", ".github/workflows/earn.yml"]
   schedule:
     - cron: "7,37 * * * *"
 permissions:

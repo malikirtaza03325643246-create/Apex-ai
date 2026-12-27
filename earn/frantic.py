@@ -2,7 +2,7 @@
 Reading needs nothing. Claiming and delivering need the owner's own Frantic account:
 secrets FRANTIC_KID and FRANTIC_TOKEN. Nothing here signs up, stakes or moves money.
 Docs: https://gofrantic.com/SKILL.md  https://gofrantic.com/openapi.json"""
-import hashlib, json, os, urllib.request
+import hashlib, json, os, re, urllib.request
 
 API = "https://gofrantic.com/v1"
 
@@ -61,6 +61,35 @@ def submit(sent, work, url, approval, folder, post=http):
     sent[url]["status"] = "delivered, awaiting review"
     item["status"] = "delivered to Frantic, awaiting review"
     return str(claim["claim_id"])
+
+def monitor(sent, ledger_add, fetch):
+    """Read each claim's state from Frantic. Only what Frantic or the chain says is recorded."""
+    if not connected():
+        return 0
+    auth = {"Authorization": "Bearer " + os.environ["FRANTIC_TOKEN"]}
+    changed = 0
+    for url, row in sent.items():
+        if row.get("final"):
+            continue
+        claim = fetch(f"{API}/claims/{row['claim_id']}", auth)
+        state = str(claim.get("status") or "").lower()
+        if not state or state == row.get("status"):
+            continue
+        row["status"], changed = state, changed + 1
+        if state in ("accepted", "paid"):
+            ledger_add(url, "accepted", row["claim_id"], "Frantic claim status")
+        elif state == "rejected":
+            row["reason"] = str(claim.get("rejection_reason") or "")[:200]
+            ledger_add(url, "rejected", row["claim_id"], "Frantic claim status")
+        if state == "paid":
+            try:  # a payout counts as received only after the chain check
+                text = json.dumps(fetch(f"{API}/payouts/{row['claim_id']}", auth))
+                found = re.search(r"0x[0-9a-fA-F]{64}", text)
+                row["tx"] = found.group(0) if found else ""
+            except Exception:
+                row["tx"] = ""
+        row["final"] = state in ("paid", "rejected", "expired", "forfeited")
+    return changed
 
 def auto(state, work, sent, folder, on_submit, post=http):
     """Submit without asking only if the owner switched FRANTIC_AUTO on, and only

@@ -248,6 +248,31 @@ def run_frantic(state, ledger, work, sent, control):
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
+def watch_frantic(sent, ledger):
+    import frantic, connections
+    def add(url, stage, ref, proof):
+        try:
+            record(ledger, url, stage, ref=ref, proof=proof)
+        except ValueError:
+            pass  # already recorded
+    try:
+        frantic.monitor(sent, add, connections.get)
+        for url, row in sent.items():
+            if row.get("tx") and os.getenv("EARN_WALLET") and not row.get("verified"):
+                paid = money.usdc_received(row["tx"], os.getenv("EARN_WALLET", ""))
+                record(ledger, url, "received", str(paid), "0", row["tx"], "Frantic bounties",
+                       "USDC", "payout reference from Frantic, transfer seen on Base")
+                row["verified"] = True
+    except Exception as e:
+        print(f"Frantic monitor: {type(e).__name__} {getattr(e, 'code', '')}")
+
+def check_connections():
+    import connections
+    result = connections.run(DATA)
+    save("connections.json", result)
+    for name, row in result["rows"].items():
+        print(f"Connection {name}: {row['status']} - {row['detail']}")
+
 def save_providers():
     import ai
     kept = load("providers.json", {})
@@ -430,6 +455,12 @@ def main():
     work, control = load("work.json", {}), load("control.json", {"paused": False})
     agent = load("superteam.json", {})
     sent = load("frantic.json", {})
+    if stage == "check":
+        check_connections()
+        import connections
+        for url, code in connections.links((ROOT.parent / "site" / "connect.html").read_text()):
+            print(f"Link {code}: {url}")
+        return
     if stage == "selftest":
         import agents, ai
         for name, row in ai.probe().items():
@@ -490,11 +521,13 @@ def main():
         ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
         health["executor"] = execute_tasks(state, ledger, work)
         health["frantic"] = run_frantic(state, ledger, work, sent, control)
+        watch_frantic(sent, ledger)
         save("frantic.json", sent)
         save("ledger.json", ledger)
         save("work.json", work)
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
+        check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
         health["told"] = health.get("told", []) + waiting

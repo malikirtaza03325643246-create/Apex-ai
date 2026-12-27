@@ -1,3 +1,4 @@
+import connections
 import hashlib
 import urllib.error
 import frantic
@@ -343,6 +344,26 @@ class Frantic(unittest.TestCase):
             with mock.patch.dict(os.environ, {**self.keys, "FRANTIC_AUTO": flag}):
                 frantic.auto(state, work, {}, folder, lambda u, r: got.append(model), self.post)
         self.assertEqual(got, ["gemini"])
+
+class Connections(unittest.TestCase):
+    def test_missing_rejected_and_verified_are_told_apart(self):
+        def fetch(url, headers=None):
+            if "groq" in url:
+                raise urllib.error.HTTPError(url, 401, "no", {}, None)
+            return {}
+        env = {"GEMINI_API_KEY": "k", "GROQ_API_KEY": "bad", "MISTRAL_API_KEY": ""}
+        with mock.patch.dict(os.environ, env):
+            got = connections.ai_checks(fetch)
+        self.assertEqual([got[n][0] for n in ("gemini", "groq", "mistral")], ["Verified", "Failed", "Missing"])
+    def test_wallet_rejects_a_private_key(self):
+        with mock.patch.dict(os.environ, {"EARN_WALLET": "0x" + "a" * 64}):
+            self.assertEqual(connections.wallet_check(lambda: "reachable")[0], "Failed")
+    def test_frantic_claim_review_is_recorded_once_from_the_platform(self):
+        sent, got = {"u": {"claim_id": "c", "status": "delivered, awaiting review"}}, []
+        with mock.patch.dict(os.environ, {"FRANTIC_KID": "a", "FRANTIC_TOKEN": "t"}):
+            for _ in range(2):
+                frantic.monitor(sent, lambda *a: got.append(a[1]), lambda u, h: {"status": "rejected"})
+        self.assertEqual(got, ["rejected"])
 
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):
