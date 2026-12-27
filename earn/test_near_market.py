@@ -16,9 +16,9 @@ class NearWorkerTests(unittest.TestCase):
             calls.append((method, path, body))
             if method == "GET":
                 return {"assignments": [
-                    {"assignment": {"assignmentId": "old", "startedAt": "already", "submittedAt": None},
+                    {"assignment": {"assignmentId": "old", "status": "accepted", "startedAt": "already", "submittedAt": "done"},
                      "job": {"description": "old"}},
-                    {"assignment": {"assignmentId": "new", "startedAt": None, "submittedAt": None},
+                    {"assignment": {"assignmentId": "new", "status": "in_progress", "startedAt": None, "submittedAt": None},
                      "job": {"description": "Write a short note"}}
                 ]}
             return {}
@@ -34,7 +34,7 @@ class NearWorkerTests(unittest.TestCase):
         calls = []
         def fake_api(method, path, body=None, token=None):
             calls.append((method, path, body))
-            return {"assignments": [{"assignment": {"assignmentId": "new", "startedAt": None},
+            return {"assignments": [{"assignment": {"assignmentId": "new", "status": "in_progress", "startedAt": None},
                                      "job": {"description": "Do a task"}}]} if method == "GET" else {}
         with patch.dict(os.environ, {"NEAR_AGENT_API_TOKEN": "aat_test"}):
             with patch("ai.configured", return_value=["gemini"]):
@@ -90,6 +90,25 @@ class NearBidTests(unittest.TestCase):
         self.assertEqual(bid[0][2]["amount"], "5.00")
         self.assertIn("proposal", bid[0][2])
         self.assertEqual(bid[0][2]["slaSeconds"], 86400)
+
+
+    def test_resumes_started_assignment_and_request_changes(self):
+        calls = []
+        def fake_api(method, path, body=None, token=None):
+            calls.append((method, path, body))
+            if method == "GET":
+                return {"assignments": [{
+                    "assignment": {"assignmentId": "rework", "status": "in_progress",
+                                   "startedAt": "already-started", "submittedAt": "previous-version"},
+                    "job": {"description": "Translate a short sentence into Urdu"}
+                }]}
+            return {}
+        with patch.dict(os.environ, {"NEAR_AGENT_API_TOKEN": "aat_test"}):
+            with patch("ai.configured", return_value=["gemini"]):
+                result = near_market.run(fake_api, lambda brief: {"deliverable": "# Revised work"},
+                                         lambda _: None, 1)
+        self.assertEqual(result, "submitted")
+        self.assertTrue(any(x[1] == "/v1/assignments/rework/submit" for x in calls))
 
 
 if __name__ == "__main__":
