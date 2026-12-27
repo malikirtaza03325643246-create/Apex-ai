@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27 04:42 UTC",
+  "at": "2026-12-27 04:44 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -31,7 +31,7 @@
     },
     "frantic": {
       "status": "Missing",
-      "detail": "board readable, 0 open now; add FRANTIC_KID and FRANTIC_TOKEN"
+      "detail": "board readable, 0 open now; agent-a3ae62 found on Frantic; add the FRANTIC_TOKEN secret"
     },
     "superteam": {
       "status": "Missing",
