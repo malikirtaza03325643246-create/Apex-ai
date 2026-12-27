@@ -56,7 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 31 replies/entries
+- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 32 replies/entries
   - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
   <details><summary>Draft application</summary>
 
