@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://api.github.com https://generativelanguage.googleapis.com https://mainnet.base.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://api.github.com https://generativelanguage.googleapis.com https://mainnet.base.org https://gofrantic.com; base-uri 'none'; form-action 'none'">
 <title>Apex Earn</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--fg:#14171c;--mut:#5b6472;--line:#dfe3e8;--acc:#0b57d0;--on:#fff}
@@ -49,8 +49,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 <button class="btn alt" id="wout" hidden>Disconnect</button>
 <p class="mut">Reads your public address and USDC balance only. It never asks to sign or send. A balance is not counted as earnings. Never type a seed phrase or private key anywhere here.</p></section>
 <section><h2>Frantic agent bounties (can submit)</h2>
-<p class="mut">Paid in USDC on Base. Needs your own Frantic account (your GitHub name and email; paid work needs a GitHub account at least 90 days old and a verified email). Sign up there, then save its agent ID as secret <b>FRANTIC_KID</b> and its token as <b>FRANTIC_TOKEN</b>. For hands-off submitting, also add repository variable <b>FRANTIC_AUTO</b> = true.</p>
-<a class="btn" href="https://gofrantic.com/#enlist" target="_blank" rel="noopener">1. Sign up on Frantic</a>
+<p class="mut">Paid in USDC on Base. This button requests a one-time desk sign-in link for the email you used when enlisting. It does not reveal whether an account exists. Open the email link on this same phone/browser to restore your private operator session.</p>
+<label for="franticEmail">Frantic account email</label><input id="franticEmail" type="email" autocomplete="email" placeholder="Email used when you enlisted">
+<button class="btn" id="franticRecover">Connect / recover Frantic</button><p id="franticStatus" class="mut" aria-live="polite"></p>
+<p class="mut">After opening the email link, the operator session is restored in this browser. The agent token can then be rotated and saved securely as the GitHub secret FRANTIC_TOKEN; never paste it into this page or chat.</p>
+<a class="btn alt" href="https://gofrantic.com/#enlist" target="_blank" rel="noopener">Open Frantic account</a>
 <a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new" target="_blank" rel="noopener">2. Add the two secrets</a>
 <a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/variables/actions/new" target="_blank" rel="noopener">3. Optional: FRANTIC_AUTO</a></section>
 <section><h2>Backup AI keys (optional, free tiers)</h2>
@@ -130,6 +133,25 @@ async function open_(blob){
   const key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-CBC",false,["decrypt"]);
   try{return new TextDecoder("utf-8",{fatal:true}).decode(await crypto.subtle.decrypt({name:"AES-CBC",iv:bits.slice(32)},key,raw.slice(16)))}
   catch(e){throw Error("Wrong passphrase")}}
+$("franticRecover").onclick=async()=>{
+  const email=$("franticEmail").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    $("franticStatus").textContent="Enter the email address used for your Frantic account.";return;
+  }
+  $("franticRecover").disabled=true;
+  $("franticStatus").textContent="Requesting a one-time sign-in email…";
+  try{
+    const r=await fetch("https://gofrantic.com/v1/desk/signin",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw Error(data.detail||data.message||("Frantic returned HTTP "+r.status));
+    $("franticStatus").textContent="Request sent. Check your inbox and spam folder, then open the one-time link on this same phone/browser. Frantic intentionally gives the same response whether or not an account matches.";
+  }catch(e){
+    $("franticStatus").textContent="Could not send the request from this browser ("+e.message+"). No token was changed. Try again later or open Frantic support.";
+  }finally{$("franticRecover").disabled=false;}
+};
 $("claim").onclick=async()=>{
   try{if(!DATAOBJ.claim)throw Error("No agent registered yet.");const c=JSON.parse(await open_(DATAOBJ.claim)).claimCode;
     $("claimout").replaceChildren(a("https://superteam.fun/earn/claim/"+encodeURIComponent(c),"Open my claim page (keep it private)","btn alt"))}
