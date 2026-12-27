@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-27 16:54 UTC. Last successful search: 2026-12-27 16:54 UTC. Scheduled every 30 minutes.
+Page written 2026-12-27 21:22 UTC. Last successful search: 2026-12-27 21:22 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -13,7 +13,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | Worker | Last run |
 |---|---|
 | GitHub bounties | ok, 0 leads |
-| Remotive jobs | ok, 0 leads |
+| Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 1 leads |
 | Pakistan listings | ok, cached 7 leads; not due (interval 1 day, 0:00:00) |
@@ -56,7 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 41 replies/entries
+- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 44 replies/entries
   - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
   <details><summary>Draft application</summary>
 
