@@ -101,8 +101,8 @@
     "status": "ok, 0 leads"
   },
   "Frantic bounties": {
-    "fails": 1,
+    "fails": 0,
     "leads": [],
-    "status": "retrying next run; 1 consecutive failures (HTTPError)"
+    "status": "ok, 0 leads"
   }
 }
