@@ -1,7 +1,8 @@
 {
-  "last_ok": "2026-12-27 02:48 UTC",
+  "last_ok": "2026-12-27 03:00 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
-  "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable"
+  "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
+  "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN"
 }

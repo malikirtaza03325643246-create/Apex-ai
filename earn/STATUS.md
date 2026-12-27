@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-27 02:48 UTC. Last successful search: 2026-12-27 02:48 UTC. Scheduled every 30 minutes.
+Page written 2026-12-27 03:00 UTC. Last successful search: 2026-12-27 03:00 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -19,6 +19,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | Pakistan listings | ok, 7 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
+| Frantic bounties | retrying next run; 1 consecutive failures (HTTPError) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## Progress
@@ -55,7 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 23 replies/entries
+- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 24 replies/entries
   - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
   <details><summary>Draft application</summary>
 
@@ -110,4 +111,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Himalayas jobs
+- none
+
+### Frantic bounties
 - none

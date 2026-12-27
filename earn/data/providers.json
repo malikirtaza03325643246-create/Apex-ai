@@ -1,0 +1,38 @@
+{
+  "gemini": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": true
+  },
+  "groq": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": false
+  },
+  "openrouter": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": false
+  },
+  "cerebras": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": false
+  },
+  "mistral": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": false
+  },
+  "local": {
+    "detail": "no real request yet",
+    "ok": null,
+    "at": "",
+    "configured": true
+  }
+}
