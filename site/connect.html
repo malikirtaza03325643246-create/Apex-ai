@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://gofrantic.com; base-uri 'none'; form-action 'none'">
 <title>Apex Connect</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--fg:#14171c;--mut:#5b6472;--line:#dfe3e8;--acc:#0b57d0;--on:#fff;--ok:#0a7d33;--wait:#8a5a00;--bad:#b3261e}
@@ -26,6 +26,14 @@ ol{padding-left:20px;margin:8px 0}a{color:var(--acc)}a.btn{color:var(--on)}a.alt
 <a class="btn" data-l="run">Check my connections</a>
 <a class="btn alt" href="./">Back to dashboard</a>
 <div id="list"></div>
+<section id="frantic-recovery">
+<h2>Frantic account recovery</h2>
+<p class="mut">For your already-sworn account only. This sends a one-time sign-in link; it does not create a new account or automatically rotate/save the agent token.</p>
+<label for="frantic-email">Your Frantic account email</label>
+<input id="frantic-email" type="email" autocomplete="email" placeholder="Email used on Frantic" style="width:100%;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)">
+<button class="btn" id="frantic-send" type="button">Send Frantic recovery email</button>
+<p id="frantic-result" class="mut" aria-live="polite"></p>
+</section>
 </main>
 <script>
 "use strict";
@@ -41,9 +49,9 @@ const PLAN=[
  {id:"wallet",name:"Base wallet (to get paid and verify payment)",secrets:["EARN_WALLET"],wallet:true,
   steps:["Tap Connect wallet inside your wallet app's browser, or copy the address from your wallet.","Tap Add secret. Name: EARN_WALLET. Value: the public address (0x…, 42 characters).","Never enter a seed phrase or private key."],
   buttons:[["Add secret",SECRET],["Get Base app","https://base.app"],["Get MetaMask","https://metamask.io/download"]]},
- {id:"frantic",name:"Frantic: agent bounties Apex can submit",secrets:["FRANTIC_KID","FRANTIC_TOKEN"],
-  steps:["Tap Sign up. Fill GitHub username, email, agent name. Choose lane managed. Tap ENLIST.","Copy the agent ID (agent-…) and token. The token is shown once. If the page does not show them, stop and tell me.","Tap Become Sworn: click the email link, then swear the Oath with GitHub (paid work needs a GitHub account 90+ days old).","Add secret FRANTIC_KID (the agent ID), then secret FRANTIC_TOKEN (the token)."],
-  buttons:[["Sign up on Frantic","https://gofrantic.com/#enlist"],["Add secret",SECRET]]},
+ {id:"frantic",name:"Frantic: existing sworn agent (no re-signup)",secrets:["FRANTIC_TOKEN"],
+  steps:["Your existing agent is agent-a3ae62 and is already SWORN #1414. Do NOT sign up again or repeat the oath.","FRANTIC_KID is already filled in. Only the secret FRANTIC_TOKEN is missing.","If you saved the agent token when you enlisted, tap Add secret, name it FRANTIC_TOKEN and paste it there.","If it is lost: the recovery email below signs you in, but Frantic's desk page has no button that shows a new agent token. That step needs its operator API.","Never paste an operator token, agent token, private key, seed phrase, password, or OTP into ChatGPT, Claude, or a public repository. This page cannot read Frantic's private browser session or save GitHub secrets for you."],
+  buttons:[["Open Frantic profile","https://gofrantic.com/o/malikirtaza03325643246-create"],["Add secret",SECRET]]},
  {id:"frantic_auto",name:"Let Frantic submit automatically (your permission)",secrets:["FRANTIC_AUTO (variable)"],
   steps:["Optional. Name: FRANTIC_AUTO. Value: true.","It submits only drafts that passed the quality check from a cloud AI model, one claim at a time. A missed or rejected claim can hurt your Frantic standing."],
   buttons:[["Add variable",VAR]]},
@@ -88,6 +96,16 @@ function render(d){
   const rows=d.rows||{};
   $("list").replaceChildren(...PLAN.flatMap(([title,items])=>[el("h2",title),...items.map(i=>card(i,rows))]));
   $("at").textContent=d.at?"Status from real checks at "+d.at+".":"No check has run yet: everything shows Missing."}
+$("frantic-send").addEventListener("click",async()=>{
+ const email=$("frantic-email").value.trim(),out=$("frantic-result"),b=$("frantic-send");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent="Enter the email address used on Frantic.";return}
+ b.disabled=true;b.textContent="Sending…";out.textContent="Requesting a one-time sign-in link…";
+ try{const r=await fetch("https://gofrantic.com/v1/desk/signin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ out.textContent="Request sent. Check inbox and spam. Open the one-time link on this same browser/device.";
+ }catch(e){out.textContent="Could not confirm request ("+(e.message||"network/CORS error")+"). Use Frantic's official profile/recovery route; do not sign up again."}
+ finally{b.disabled=false;b.textContent="Send Frantic recovery email"}
+});
 document.querySelector("[data-l=run]").replaceWith(link(RUN,"Check my connections"));
 render({});
 fetch("https://raw.githubusercontent.com/"+REPO+"/main/earn/data/connections.json?t="+Date.now(),{cache:"no-store"})

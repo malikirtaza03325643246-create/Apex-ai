@@ -53,9 +53,14 @@ def frantic_check(fetch=get):
     if not frantic.connected():
         try:
             board = fetch(frantic.API + "/board")["board"]
-            return "Missing", f"board readable, {len(board['open_bounties'])} open now; add FRANTIC_KID and FRANTIC_TOKEN"
+            detail = f"board readable, {len(board['open_bounties'])} open now"
+            kid = os.getenv("FRANTIC_KID")
+            if kid:
+                fetch(f"{frantic.API}/agents/{kid}/status")  # public read: the agent exists
+                detail += f"; {kid} found on Frantic"
+            return "Missing", detail + "; add the FRANTIC_TOKEN secret"
         except Exception as e:
-            return "Missing", f"add FRANTIC_KID and FRANTIC_TOKEN; board check failed ({why(e)})"
+            return "Missing", f"add the FRANTIC_TOKEN secret; Frantic check failed ({why(e)})"
     try:
         reply = fetch(f"{frantic.API}/agents/{os.environ['FRANTIC_KID']}/status",
                       {"Authorization": "Bearer " + os.environ["FRANTIC_TOKEN"]})
