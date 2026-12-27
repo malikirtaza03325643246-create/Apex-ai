@@ -145,8 +145,11 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
         rows = result.get("assignments", [])
         for row in rows:
             assignment = row.get("assignment") or {}
-            # Never re-start or duplicate-submit a completed/started assignment.
-            if assignment.get("startedAt") or assignment.get("submittedAt"):
+            # The endpoint returns active in-progress assignments. A startedAt
+            # timestamp does not mean work is finished; resume it after a retry.
+            # Request-changes also returns to in_progress with submittedAt still set.
+            status = assignment.get("status") or row.get("status") or "in_progress"
+            if status != "in_progress":
                 continue
             assignment_id = assignment.get("assignmentId")
             brief = (row.get("job") or {}).get("description", "")
