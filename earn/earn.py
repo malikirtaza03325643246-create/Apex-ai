@@ -551,6 +551,14 @@ def main():
         save("work.json", work)
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
+        # NEAR Agent Market: discovery/bidding is dry-run unless the owner
+        # explicitly sets NEAR_AUTO_BID=true and a positive USDC cap.
+        try:
+            import near_market
+            health["near_market_bids"] = near_market.bid_open_jobs()
+            health["near_market_assignments"] = near_market.run(polls=1)
+        except Exception as e:
+            health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
