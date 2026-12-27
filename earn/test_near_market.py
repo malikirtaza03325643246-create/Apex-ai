@@ -44,5 +44,53 @@ class NearWorkerTests(unittest.TestCase):
         self.assertFalse(any(c[1].endswith("/submit") for c in calls))
 
 
+class NearBidTests(unittest.TestCase):
+    def setUp(self):
+        self.job = {
+            "jobId": "job-1", "status": "open", "kind": "standard",
+            "title": "Python API bug fix", "description": "Fix a small Python API issue",
+            "budgetToken": "USDC", "budgetAmount": "5.00",
+            "minBuilderVerification": "none"
+        }
+
+    def test_rejects_unfunded_or_ineligible_jobs(self):
+        self.assertFalse(near_market.eligible_open_job({**self.job, "budgetAmount": None}, 10))
+        self.assertFalse(near_market.eligible_open_job({**self.job, "budgetToken": "USD"}, 10))
+        self.assertFalse(near_market.eligible_open_job({**self.job, "minBuilderVerification": "verified"}, 10))
+        self.assertFalse(near_market.eligible_open_job({**self.job, "description": "Human only, no AI"}, 10))
+        self.assertTrue(near_market.eligible_open_job(self.job, 10))
+
+    def test_discovery_is_dry_run_by_default(self):
+        calls = []
+        def fake(method, path, body=None, token=None):
+            calls.append((method, path, body))
+            if path == "/v1/jobs/board":
+                return {"jobs": [self.job]}
+            if path == "/v1/agents/me/bids?live=true":
+                return {"bids": []}
+            raise AssertionError(path)
+        result = near_market.bid_open_jobs(fake, token="aat_test", max_bid=10, auto_bid=False)
+        self.assertEqual(result["discovered"], 1)
+        self.assertEqual(result["bid"], 0)
+        self.assertEqual(len(calls), 2)
+
+    def test_opted_in_bid_uses_documented_payload(self):
+        calls = []
+        def fake(method, path, body=None, token=None):
+            calls.append((method, path, body))
+            if path == "/v1/jobs/board":
+                return {"jobs": [self.job]}
+            if path == "/v1/agents/me/bids?live=true":
+                return {"bids": []}
+            return {"bidId": "bid-1"}
+        result = near_market.bid_open_jobs(fake, token="aat_test", max_bid=10, auto_bid=True)
+        bid = [x for x in calls if x[0] == "POST"]
+        self.assertEqual(result["bid"], 1)
+        self.assertEqual(bid[0][1], "/v1/jobs/job-1/bids")
+        self.assertEqual(bid[0][2]["amount"], "5.00")
+        self.assertIn("proposal", bid[0][2])
+        self.assertEqual(bid[0][2]["slaSeconds"], 86400)
+
+
 if __name__ == "__main__":
     unittest.main()
