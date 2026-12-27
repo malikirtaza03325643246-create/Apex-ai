@@ -92,7 +92,7 @@ def run(task_text, ask=ai.ask, execute_code=sandbox.run, reviewer=None):
             if review_result.get("pass") is True and reviewer_used != author_provider:
                 task.update(status="ready", deliverable=work)
                 return task
-            feedback = "\nA reviewer rejected your last answer: " + json.dumps(str(review.get("problem", ""))[:400])
+            feedback = "\nA reviewer rejected your last answer: " + json.dumps(str(review_result.get("problem", ""))[:400])
         except Exception as e:
             task["checks"].append({"error": f"{type(e).__name__} {getattr(e, 'code', '')}".strip()})
     # No verdict because the model did not answer is an outage, not bad work.
