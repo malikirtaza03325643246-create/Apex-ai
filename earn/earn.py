@@ -184,7 +184,7 @@ def supervise(state, workers=None, now=None, intervals=None):
             try:
                 last_dt = datetime.fromisoformat(last_success.replace("Z", "+00:00"))
                 if now - last_dt < interval:
-                    w["status"] = f"not due; next scan after {interval}"
+                    w["status"] = f"ok, cached {len(w['leads'])} leads; not due (interval {interval})"
                     continue
             except (TypeError, ValueError):
                 pass
