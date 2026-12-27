@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-27 03:07 UTC. Last successful search: 2026-12-27 03:07 UTC. Scheduled every 30 minutes.
+Page written 2026-12-27 03:21 UTC. Last successful search: 2026-12-27 03:21 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -56,7 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 24 replies/entries
+- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 25 replies/entries
   - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
   <details><summary>Draft application</summary>
 

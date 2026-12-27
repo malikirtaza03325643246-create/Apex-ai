@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-27 03:21 UTC",
+  "rows": {
+    "gemini": {
+      "status": "Verified",
+      "detail": "the service accepted the key"
+    },
+    "groq": {
+      "status": "Missing",
+      "detail": "no GROQ_API_KEY secret yet"
+    },
+    "openrouter": {
+      "status": "Missing",
+      "detail": "no OPENROUTER_API_KEY secret yet"
+    },
+    "cerebras": {
+      "status": "Missing",
+      "detail": "no CEREBRAS_API_KEY secret yet"
+    },
+    "mistral": {
+      "status": "Missing",
+      "detail": "no MISTRAL_API_KEY secret yet"
+    },
+    "local": {
+      "status": "Connected",
+      "detail": "built in; loads only when the others fail"
+    },
+    "wallet": {
+      "status": "Missing",
+      "detail": "no EARN_WALLET secret yet"
+    },
+    "frantic": {
+      "status": "Missing",
+      "detail": "board readable, 0 open now; add FRANTIC_KID and FRANTIC_TOKEN"
+    },
+    "superteam": {
+      "status": "Missing",
+      "detail": "add the SUPERTEAM_PASS secret to enable"
+    },
+    "github": {
+      "status": "Verified",
+      "detail": "this check ran on GitHub Actions"
+    },
+    "frantic_auto": {
+      "status": "Missing",
+      "detail": "off: each submission waits for you"
+    }
+  }
+}
