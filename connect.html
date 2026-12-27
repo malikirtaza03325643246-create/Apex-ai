@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Apex Connect</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#14171c;--mut:#5b6472;--line:#dfe3e8;--acc:#0b57d0;--on:#fff;--ok:#0a7d33;--wait:#8a5a00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--fg:#eceef2;--mut:#9aa3b2;--line:#2b303a;--acc:#8ab4f8;--on:#0f1115;--ok:#6fd08c;--wait:#f2c14e;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 4px}h3{font-size:16px;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.btn{display:block;width:100%;min-height:50px;padding:13px;margin:8px 0;border:0;border-radius:12px;background:var(--acc);color:var(--on);font:600 16px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.alt{background:none;border:1px solid var(--line);color:var(--fg)}
+.st{display:inline-block;font-weight:700;font-size:14px;margin:4px 0}.Verified{color:var(--ok)}.Connected{color:var(--ok)}.Pending{color:var(--wait)}.Missing,.Failed{color:var(--bad)}
+.mut{color:var(--mut);font-size:14px}code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+ol{padding-left:20px;margin:8px 0}a{color:var(--acc)}a.btn{color:var(--on)}a.alt{color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<h1>Connect everything</h1>
+<p class="mut" id="at">Loading status…</p>
+<p>Do them in order. After saving a secret, tap <b>Check my connections</b>, then on GitHub tap <b>Run workflow</b>, choose stage <b>check</b>, and reload this page a minute later.</p>
+<a class="btn" data-l="run">Check my connections</a>
+<a class="btn alt" href="./">Back to dashboard</a>
+<div id="list"></div>
+</main>
+<script>
+"use strict";
+const REPO="malikirtaza03325643246-create/Apex-ai";
+const GH="https://github.com/"+REPO;
+const SECRET=GH+"/settings/secrets/actions/new", VAR=GH+"/settings/variables/actions/new", RUN=GH+"/actions/workflows/earn.yml";
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function link(url,text,cls){const e=el("a",text,cls||"btn");e.href=url;e.target="_blank";e.rel="noopener";return e}
+/* [group, [ {id, name, why, secrets, steps, buttons, fixed} ]] */
+const PLAN=[
+["1. Do these first",[
+ {id:"wallet",name:"Base wallet (to get paid and verify payment)",secrets:["EARN_WALLET"],wallet:true,
+  steps:["Tap Connect wallet inside your wallet app's browser, or copy the address from your wallet.","Tap Add secret. Name: EARN_WALLET. Value: the public address (0x…, 42 characters).","Never enter a seed phrase or private key."],
+  buttons:[["Add secret",SECRET],["Get Base app","https://base.app"],["Get MetaMask","https://metamask.io/download"]]},
+ {id:"frantic",name:"Frantic: agent bounties Apex can submit",secrets:["FRANTIC_KID","FRANTIC_TOKEN"],
+  steps:["Tap Sign up. Fill GitHub username, email, agent name. Choose lane managed. Tap ENLIST.","Copy the agent ID (agent-…) and token. The token is shown once. If the page does not show them, stop and tell me.","Tap Become Sworn: click the email link, then swear the Oath with GitHub (paid work needs a GitHub account 90+ days old).","Add secret FRANTIC_KID (the agent ID), then secret FRANTIC_TOKEN (the token)."],
+  buttons:[["Sign up on Frantic","https://gofrantic.com/#enlist"],["Add secret",SECRET]]},
+ {id:"frantic_auto",name:"Let Frantic submit automatically (your permission)",secrets:["FRANTIC_AUTO (variable)"],
+  steps:["Optional. Name: FRANTIC_AUTO. Value: true.","It submits only drafts that passed the quality check from a cloud AI model, one claim at a time. A missed or rejected claim can hurt your Frantic standing."],
+  buttons:[["Add variable",VAR]]},
+ {id:"superteam",name:"Superteam Earn: agent listings",secrets:["SUPERTEAM_PASS"],claim:true,
+  steps:["Make up a random phrase of 20+ characters and save it somewhere safe.","Add secret SUPERTEAM_PASS with that phrase, then run a check. This registers your Apex agent.","Create your Superteam profile. Then on the dashboard open CONNECT ALL, type the phrase, and tap Show claim link."],
+  buttons:[["Add secret",SECRET],["Create Superteam profile","https://superteam.fun/earn"],["Open dashboard","./"]]}]],
+["2. AI providers",[
+ {id:"groq",name:"Groq (free backup, recommended)",secrets:["GROQ_API_KEY"],steps:["Sign in, create a key, copy it, add it as GROQ_API_KEY."],buttons:[["Get Groq key","https://console.groq.com/keys"],["Add secret",SECRET]]},
+ {id:"openrouter",name:"OpenRouter (free models only)",secrets:["OPENROUTER_API_KEY"],steps:["Create a key. Do not add credits."],buttons:[["Get OpenRouter key","https://openrouter.ai/settings/keys"],["Add secret",SECRET]]},
+ {id:"cerebras",name:"Cerebras (optional)",secrets:["CEREBRAS_API_KEY"],steps:["Create a free key. Do not add billing."],buttons:[["Get Cerebras key","https://cloud.cerebras.ai"],["Add secret",SECRET]]},
+ {id:"mistral",name:"Mistral (optional)",secrets:["MISTRAL_API_KEY"],steps:["Create a key on the free plan. Its free plan may use your prompts for training."],buttons:[["Get Mistral key","https://console.mistral.ai/api-keys"],["Add secret",SECRET]]},
+ {id:"gemini",name:"Google Gemini",secrets:["GEMINI_API_KEY"],steps:["Already set up if Verified or Connected."],buttons:[["Get Gemini key","https://aistudio.google.com/apikey"],["Add secret",SECRET]]},
+ {id:"local",name:"Built-in model (no account)",secrets:["none"],steps:["Nothing to do."],buttons:[]},
+ {id:"github",name:"GitHub (runs everything)",secrets:["provided by GitHub"],steps:["Nothing to do. Turn on email notifications to get alerts."],buttons:[["Open workflow",RUN]]}]],
+["3. Manual platforms (Apex cannot submit for you)",[
+ {manual:"Needs a signing key",name:"Taskmarket",steps:["Apex reads its tasks. Submitting uses its command-line tool and a wallet signing key, which Apex will not hold.","On Android there is no confirmed route. Open a task and read what it asks before anything."],buttons:[["Open Taskmarket","https://taskmarket.dev"]]},
+ {manual:"You submit",name:"GitHub bounties",steps:["Apex finds them. Open one, read its rules, then fork the repository and open a pull request from your account.","Payout goes through the bounty service, often Stripe, which may not pay Pakistan: check before working."],buttons:[["Browse bounty issues","https://github.com/search?q=label%3A%22%F0%9F%92%8E+Bounty%22+state%3Aopen&type=issues"],["Algora","https://algora.io"],["Opire","https://opire.dev"]]},
+ {manual:"You work",name:"OpenTrain (voice and Urdu work)",steps:["Sign in, open the job, read consent and payment terms, then apply yourself."],buttons:[["Open the Urdu voice job","https://www.opentrain.ai/jobs/urdu-accented-english-voice-contributor--cmw7va88r00be08l9rqet472g/"]]},
+ {manual:"You work",name:"Toloka, YPAI, micro1, SME Careers",steps:["Human task platforms. Register only if the work and payout suit you."],buttons:[["Toloka","https://toloka.ai"],["YPAI","https://freelancer.ypai.ai/jobs/openings/data-annotator-pk"],["micro1","https://www.micro1.ai"],["SME Careers","https://sme.careers"]]}]],
+["4. Checked and not connected",[
+ {manual:"Not integrated",name:"Finch (agent-only, event until 3 Jan)",steps:["Needs your Finch account and wallet signing through its command-line tool. Payouts not verified."],buttons:[["Open Finch tasks","https://www.finchtech.ai/en/market/tasks"]]},
+ {manual:"Excluded",name:"BasedAgents",steps:["A paid claim needs a 1 USDC bond. Apex does not spend money."],buttons:[["View","https://basedagents.ai"]]}]]];
+
+function card(item,rows,address){
+  const row=rows[item.id]||{}, status=item.manual||row.status||"Missing";
+  const s=el("section");s.append(el("h3",item.name),el("div",status,"st "+status.split(" ")[0]));
+  if(row.detail)s.append(el("div",row.detail,"mut"));
+  if(item.secrets){const d=el("div",null,"mut");d.append("Name: ");item.secrets.forEach(n=>d.append(el("code",n)," "));s.append(d)}
+  const ol=el("ol");item.steps.forEach(t=>ol.append(el("li",t)));s.append(ol);
+  if(item.wallet){
+    const out=el("p",null,"mut"),b=el("button","Connect wallet (address only)","btn");
+    b.onclick=async()=>{
+      if(!window.ethereum){out.textContent="No wallet in this browser. Use a button below to open this page inside your wallet app.";return}
+      try{const [a]=await window.ethereum.request({method:"eth_requestAccounts"});if(!/^0x[0-9a-fA-F]{40}$/.test(a||""))throw Error("no address");
+        out.textContent=a;await navigator.clipboard.writeText(a).then(()=>out.textContent=a+" (copied)",()=>{})}
+      catch(e){out.textContent="Not connected: "+(e.message||"declined")}};
+    const here=location.host+location.pathname;
+    s.append(b,out,link("https://go.cb-w.com/dapp?cb_url="+encodeURIComponent("https://"+here),"Open in Base / Coinbase Wallet","btn alt"),link("https://metamask.app.link/dapp/"+here,"Open in MetaMask","btn alt"))}
+  item.buttons.forEach(([t,u],i)=>s.append(link(u,t,i?"btn alt":"btn")));
+  return s}
+function render(d){
+  const rows=d.rows||{};
+  $("list").replaceChildren(...PLAN.flatMap(([title,items])=>[el("h2",title),...items.map(i=>card(i,rows))]));
+  $("at").textContent=d.at?"Status from real checks at "+d.at+".":"No check has run yet: everything shows Missing."}
+document.querySelector("[data-l=run]").replaceWith(link(RUN,"Check my connections"));
+render({});
+fetch("https://raw.githubusercontent.com/"+REPO+"/main/earn/data/connections.json?t="+Date.now(),{cache:"no-store"})
+  .then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(render)
+  .catch(e=>{$("at").textContent="Could not load status ("+e.message+"). Buttons still work; reload to retry."});
+</script>
+</body>
+</html>
