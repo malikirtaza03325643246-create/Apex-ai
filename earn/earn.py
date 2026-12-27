@@ -151,7 +151,12 @@ def listings_worker():
             out.append(lead(f"{name} task page", url, "page loads; tasks and eligibility unconfirmed"))
     return out
 
-WORKERS = {"GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
+def frantic_worker(fetch=get_json):
+    import frantic
+    return [dict(lead(x["title"], x["url"], "USDC on Base; needs a Frantic account", usd=x["usd"]),
+                 task=x["task"]) for x in frantic.open_bounties(fetch)]
+
+WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
            "Pakistan listings": listings_worker}
@@ -186,9 +191,9 @@ def rank(leads, ledger, worker_of):
 
 def screen_new(leads, reviews):
     """Ask the AI about leads it has not reviewed. Failure never stops the run."""
-    if not os.getenv("GEMINI_API_KEY"):
-        return "off: no GEMINI_API_KEY secret"
     import ai
+    if not ai.configured():
+        return "off: no AI provider configured"
     todo = [x for x in leads if x["url"] not in reviews]
     try:
         found, model = ai.review(todo)
@@ -199,8 +204,9 @@ def screen_new(leads, reviews):
 
 def execute_tasks(state, ledger, work):
     """Do up to 2 new text tasks per run. Nothing is submitted: that needs your signature."""
-    if not os.getenv("GEMINI_API_KEY"):
-        return "off: no GEMINI_API_KEY secret"
+    import ai
+    if not ai.configured():
+        return "off: no AI provider configured"
     import agents
     done = {e["url"] for e in ledger}
     todo = [x for w in state.values() for x in w["leads"]
@@ -209,14 +215,16 @@ def execute_tasks(state, ledger, work):
     try:
         for x in todo:
             result = agents.deliver(x["task"])
-            work[x["url"]] = {"title": x["title"][:140], "status": "skipped",
+            work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
                               "reason": result["reason"], "file": ""}
             if result["deliverable"]:
                 folder = ROOT / "deliverables"
                 folder.mkdir(exist_ok=True)
                 name = hashlib.sha256(x["url"].encode()).hexdigest()[:12] + ".md"
                 (folder / name).write_text(result["deliverable"])
-                work[x["url"]].update(status="ready for your review and submission", file=name)
+                work[x["url"]].update(status="ready for your review and submission", file=name,
+                                      model=result.get("model", ""),
+                                      sha=hashlib.sha256(result["deliverable"].encode()).hexdigest()[:12])
                 made += 1
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
@@ -229,6 +237,25 @@ def run_superteam(items, ledger):
         return superteam.work(DATA, items, {e["url"] for e in ledger}, execute=agents.deliver)
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
+def run_frantic(state, ledger, work, sent, control):
+    import frantic
+    try:
+        return frantic.auto(state, work, sent, ROOT / "deliverables",
+                            lambda url, receipt: record(ledger, url, "submitted", ref=receipt,
+                                                        proof="claim ID returned by Frantic"))
+    except Exception as e:
+        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
+def save_providers():
+    import ai
+    kept = load("providers.json", {})
+    for name in ["gemini", *ai.CLOUD, "local"]:
+        row = kept.setdefault(name, {"detail": "no real request yet", "ok": None, "at": ""})
+        row["configured"] = name in ai.configured()
+        row.update(ai.health.get(name, {}))
+    save("providers.json", kept)
+    return kept
 
 def load(name, default):
     p = DATA / name
@@ -337,7 +364,8 @@ def dashboard(state, ledger, seen, reviews, ai_status, last_ok, work=None, pause
                 continue
             leads.append({"url": x["url"], "title": x["title"][:140], "note": x["note"], "worker": name,
                           "verdict": r.get("verdict", ""), "reason": r.get("reason", ""),
-                          "draft": r.get("draft", "")})
+                          "draft": r.get("draft", ""), "paid": bool(x.get("task"))})
+    leads.sort(key=lambda x: not x["paid"])
     workers = {n: w["status"] for n, w in state.items()}
     workers["AI reviewer"] = ai_status
     return {"updated": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "last_ok": last_ok,
@@ -400,14 +428,18 @@ def main():
     health = load("health.json", {})
     work, control = load("work.json", {}), load("control.json", {"paused": False})
     agent = load("superteam.json", {})
+    sent = load("frantic.json", {})
     if stage == "selftest":
-        import agents
+        import agents, ai
+        for name, row in ai.probe().items():
+            print(f"Provider {name}: {'works' if row['ok'] else 'FAILED'} ({row['detail']})")
         results = agents.selftest()
         save("selftest.json", {"at": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "tasks": results})
         for t in results:
             print(f"Selftest {t['agent']}: {t['status']} {json.dumps(t['checks'])}")
         snapshot = load("dashboard.json", {})
         snapshot["selftest"] = load("selftest.json", {})
+        snapshot["providers"] = save_providers()
         save("dashboard.json", snapshot)
         blocked = "blocked: model unavailable"
         if results[0]["status"] not in ("ready", blocked) or results[2]["status"] not in ("skipped", blocked):
@@ -422,6 +454,14 @@ def main():
         control["paused"] = stage == "pause"
         save("control.json", control)
         ai_status = "paused" if control["paused"] else "resumed; runs on the next search"
+    elif stage == "approve_submit" and os.getenv("URL", "").strip().startswith("https://gofrantic.com/"):
+        import frantic
+        url = os.getenv("URL", "").strip()
+        receipt = frantic.submit(sent, work, url, os.getenv("REF", "").strip(), ROOT / "deliverables")
+        save("frantic.json", sent)
+        record(ledger, url, "submitted", ref=receipt, proof="claim ID returned by Frantic")
+        save("ledger.json", ledger)
+        ai_status = "not run (submitting only)"
     elif stage == "approve_submit":
         import superteam
         url = os.getenv("URL", "").strip()
@@ -448,6 +488,9 @@ def main():
         # newest first, then anything still waiting for a review
         ai_status = screen_new(new + [x for x in current if x["url"] in seen], reviews)
         health["executor"] = execute_tasks(state, ledger, work)
+        health["frantic"] = run_frantic(state, ledger, work, sent, control)
+        save("frantic.json", sent)
+        save("ledger.json", ledger)
         save("work.json", work)
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
@@ -464,7 +507,8 @@ def main():
             broken.append("AI reviewer")
         health["ai_failed"] = ai_status.startswith("failed")
         save("health.json", health)
-        (ROOT / "alert.md").write_text(alert_text(new, reviews) +
+        # ordinary job listings are not worth a notification; only real paid tasks are
+        (ROOT / "alert.md").write_text(alert_text([x for x in new if x.get("task")], reviews) +
                                        "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken) +
                                        "".join(f"\nWork ready, needs your review and submission: {link(u)}\n" for u in ready) +
                                        "".join(f"\nApproval needed before submitting: {link(u)}\n" for u in waiting))
@@ -477,6 +521,10 @@ def main():
                          health.get("last_ok", "never"), work, control["paused"])
     snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
     snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
+    snapshot["workers"]["Frantic submit"] = health.get("frantic", "not run yet")
+    snapshot["providers"] = save_providers()
+    snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
+                            for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
     snapshot["selftest"] = load("selftest.json", {})
     snapshot["superteam"] = [{"url": u, **x} for u, x in agent.items()][-20:]
     enc = DATA / "superteam.enc"

@@ -76,7 +76,8 @@ def deliver(task_text):
     task = run(task_text)
     if task["status"].startswith("blocked"):
         raise RuntimeError("model unavailable")
-    return {"reason": task["reason"] or task["status"], "deliverable": task["deliverable"]}
+    return {"reason": task["reason"] or task["status"], "deliverable": task["deliverable"],
+            "model": ai.last["provider"]}
 
 SELFTEST = ["Translate into Urdu: 'Your appointment is confirmed for Monday at 10 am.'",
             "Write a Python function slugify(text) that lowercases, keeps letters and digits, and joins words with '-'.",

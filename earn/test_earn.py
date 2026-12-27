@@ -1,3 +1,6 @@
+import hashlib
+import urllib.error
+import frantic
 import unittest.mock
 import os
 import re
@@ -88,15 +91,14 @@ class Reviewer(unittest.TestCase):
         self.assertEqual(list(ai.parse(rows, {"u", "v"})), ["u"])
     def test_retries_after_overload(self):
         calls = []
-        def api(path, body=None):
-            if path.startswith("models?"):
-                return {"models": [{"name": "models/gemini-3-flash", "supportedGenerationMethods": ["generateContent"]}]}
-            calls.append(path)
+        def send(name, prompt):
+            calls.append(name)
             if len(calls) == 1:
                 raise OSError("503")
-            return {"candidates": [{"content": {"parts": [{"text": '[{"url":"https://x.test/a","verdict":"check"}]'}]}}]}
-        found, _ = ai.review([earn.lead("t", "https://x.test/a", "n")], lambda u: "", api, lambda s: None)
-        self.assertEqual(found["https://x.test/a"]["verdict"], "check")
+            return '{"results": [{"url": "https://x.test/a", "verdict": "check"}]}', "m"
+        with mock.patch.object(ai, "configured", lambda: ["gemini"]):
+            found, model = ai.review([earn.lead("t", "https://x.test/a", "n")], lambda u: "", send, lambda s: None)
+        self.assertEqual((found["https://x.test/a"]["verdict"], model), ("check", "gemini"))
     def test_skips_hidden_and_not_alerted(self):
         a = earn.lead("Keep", "https://x.test/a", "n")
         b = earn.lead("Drop", "https://x.test/b", "n")
@@ -151,15 +153,11 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(d["counts"]["applications submitted"], 1)
 
 class Executor(unittest.TestCase):
-    def fake(self, payload):
-        def api(path, body=None):
-            if path.startswith("models?"):
-                return {"models": [{"name": "models/gemini-3-flash", "supportedGenerationMethods": ["generateContent"]}]}
-            return {"candidates": [{"content": {"parts": [{"text": payload}]}}]}
-        return api
     def test_only_doable_work_is_kept(self):
-        yes = ai.execute("t", self.fake('{"doable": true, "reason": "r", "deliverable": "D"}'))
-        no = ai.execute("t", self.fake('{"doable": "yes", "reason": "r", "deliverable": "D"}'))
+        fake = lambda payload: lambda name, prompt: (payload, "m")
+        with mock.patch.object(ai, "configured", lambda: ["gemini"]):
+            yes = ai.execute("t", fake('{"doable": true, "reason": "r", "deliverable": "D"}'))
+            no = ai.execute("t", fake('```json\n{"doable": "yes", "reason": "r", "deliverable": "D"}\n```'))
         self.assertEqual((yes["deliverable"], no["deliverable"]), ("D", ""))
     def test_pause_stops_work_and_resume_restores(self):
         tmp = Path(tempfile.mkdtemp())
@@ -286,6 +284,63 @@ class Sandbox(unittest.TestCase):
         self.assertIs(ok, False, "network must be blocked")
         ok, _ = sandbox.run("", "import os\nassert not any('KEY' in k or 'TOKEN' in k or 'PASS' in k for k in os.environ if k != 'GPG_KEY')")
         self.assertIs(ok, True, "no secrets inside")
+
+class Chain(unittest.TestCase):
+    def setUp(self):
+        ai.cooling.clear(); ai.health.clear()
+    def tearDown(self):
+        ai.cooling.clear(); ai.health.clear()
+    def test_429_falls_back_and_provider_is_not_retried(self):
+        calls = []
+        def send(name, prompt):
+            calls.append(name)
+            if name == "gemini":
+                raise urllib.error.HTTPError("u", 429, "limit", {}, None)
+            return '{"ok": true}', "m"
+        for _ in range(2):
+            self.assertTrue(ai.ask("p", send, lambda s: None, ["gemini", "local"])["ok"])
+        self.assertEqual(calls, ["gemini", "local", "local"])
+        self.assertEqual((ai.health["gemini"]["ok"], ai.last["provider"]), (False, "local"))
+    def test_all_down_raises(self):
+        def send(name, prompt):
+            raise OSError()
+        self.assertRaises(OSError, ai.ask, "p", send, lambda s: None, ["groq", "local"])
+    def test_only_free_openrouter_models(self):
+        prefs = ai.CLOUD["openrouter"][2]
+        self.assertEqual(ai.choose(["a/qwen3", "a/qwen3:free"], prefs), "a/qwen3:free")
+        self.assertRaises(RuntimeError, ai.choose, ["a/qwen3"], prefs)
+
+class Frantic(unittest.TestCase):
+    url = "https://gofrantic.com/bounties/7"
+    def draft(self, model="gemini"):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "d.md").write_text("work")
+        sha = hashlib.sha256(b"work").hexdigest()[:12]
+        return folder, {self.url: {"file": "d.md", "sha": sha, "task": "Bounty 7: x", "model": model}}, sha
+    def post(self, path, body):
+        return {"ok": True, "claim_id": "c1"}
+    keys = {"FRANTIC_KID": "agent-1", "FRANTIC_TOKEN": "t"}
+    def test_only_open_bounties_are_listed(self):
+        rows = {"board": {"bounties": [{"number": 7, "state": "open", "title": "x", "price_usd": 2},
+                                      {"number": 8, "state": "settled", "title": "y"}]}}
+        self.assertEqual([b["url"] for b in frantic.open_bounties(lambda u: rows)], [self.url])
+    def test_submit_needs_account_matching_code_and_never_repeats(self):
+        folder, work, sha = self.draft()
+        with mock.patch.dict(os.environ, {"FRANTIC_KID": "", "FRANTIC_TOKEN": ""}):
+            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, sha, folder, self.post)
+        with mock.patch.dict(os.environ, self.keys):
+            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, "bad", folder, self.post)
+            sent = {}
+            self.assertEqual(frantic.submit(sent, work, self.url, sha, folder, self.post), "c1")
+            self.assertRaises(ValueError, frantic.submit, sent, work, self.url, sha, folder, self.post)
+    def test_auto_only_when_switched_on_and_not_local_drafts(self):
+        state = {"w": {"leads": [{"url": self.url, "task": "Bounty 7: x"}]}}
+        got = []
+        for flag, model in [("", "gemini"), ("true", "local"), ("true", "gemini")]:
+            folder, work, _ = self.draft(model)
+            with mock.patch.dict(os.environ, {**self.keys, "FRANTIC_AUTO": flag}):
+                frantic.auto(state, work, {}, folder, lambda u, r: got.append(model), self.post)
+        self.assertEqual(got, ["gemini"])
 
 class OldScout(unittest.TestCase):
     def test_gemini_model_pattern_matches(self):

@@ -20,6 +20,10 @@ data["deliverables"] = [{"url": "https://x.test/t", "title": "Sample task", "sta
                          "reason": "", "file": "abc.md"}]
 data["leads"].insert(0, {"url": "javascript:alert(1)", "title": "<img src=x onerror=alert(1)>",
                          "note": "n", "worker": "w", "verdict": "", "reason": "", "draft": ""})
+data["leads"].insert(0, {"url": "https://x.test/paid", "title": "Paid bounty", "note": "n", "worker": "w",
+                         "verdict": "", "reason": "", "draft": "", "paid": True})
+data["providers"] = {"local": {"configured": True, "ok": True, "detail": "qwen2.5:3b", "at": "now"}}
+data["receipts"] = [{"url": "https://x.test/paid", "ref": "claim-1", "proof": "test"}]
 
 def serve(route):
     u = route.request.url
@@ -53,6 +57,8 @@ with sync_playwright() as p:
         page.screenshot(path=sys.argv[1])
     assert page.locator("#leads a[href^=javascript], #leads img").count() == 0
     assert "Run workflow" in page.inner_text("main")
+    assert "Paid bounty" in page.inner_text("#paid") and "Paid bounty" not in page.inner_text("#leads")
+    assert "working" in page.inner_text("#providers") and "claim-1" in page.inner_text("#receipts")
     assert page.is_visible("#paused") and "Sample task" in page.inner_text("#deliv")
     assert page.get_attribute("#start", "href").endswith("/actions/workflows/earn.yml")
     page.get_by_role("button", name="CONNECT ALL").tap()

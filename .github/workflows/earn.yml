@@ -24,7 +24,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: cd earn && python -m unittest -q
@@ -40,6 +40,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPERTEAM_PASS: ${{ secrets.SUPERTEAM_PASS }}
           EARN_WALLET: ${{ secrets.EARN_WALLET }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          LOCAL_MODEL: qwen2.5:3b
+          FRANTIC_KID: ${{ secrets.FRANTIC_KID }}
+          FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
+          FRANTIC_AUTO: ${{ vars.FRANTIC_AUTO }}
       - name: Save status
         if: always()
         run: |
