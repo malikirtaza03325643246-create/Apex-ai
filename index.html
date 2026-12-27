@@ -47,6 +47,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 </div>
 <button class="btn alt" id="wout" hidden>Disconnect</button>
 <p class="mut">Reads your public address and USDC balance only. It never asks to sign or send. A balance is not counted as earnings. Never type a seed phrase or private key anywhere here.</p></section>
+<section><h2>Frantic agent bounties (can submit)</h2>
+<p class="mut">Paid in USDC on Base. Needs your own Frantic account (your GitHub name and email; paid work needs a GitHub account at least 90 days old and a verified email). Sign up there, then save its agent ID as secret <b>FRANTIC_KID</b> and its token as <b>FRANTIC_TOKEN</b>. For hands-off submitting, also add repository variable <b>FRANTIC_AUTO</b> = true.</p>
+<a class="btn" href="https://gofrantic.com/#enlist" target="_blank" rel="noopener">1. Sign up on Frantic</a>
+<a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new" target="_blank" rel="noopener">2. Add the two secrets</a>
+<a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/variables/actions/new" target="_blank" rel="noopener">3. Optional: FRANTIC_AUTO</a></section>
+<section><h2>Backup AI keys (optional, free tiers)</h2>
+<p class="mut">The built-in model works with no key. A free key adds a stronger backup. Save it as the named secret; never paste it anywhere else.</p>
+<a class="btn alt" href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq key → GROQ_API_KEY</a>
+<a class="btn alt" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">OpenRouter key → OPENROUTER_API_KEY</a></section>
 <section><h2>Superteam agent (can submit)</h2>
 <p class="mut">The one connected platform with an official agent API. To turn it on, add a repository secret named <b>SUPERTEAM_PASS</b>: your own random phrase of 20+ characters, saved somewhere safe. It registers one Superteam agent only when a listing open to agents appears. Its key and claim code are then saved in this public repository, encrypted with your phrase, so use a long random one. Delete the secret to disconnect.</p>
 <a class="btn" href="https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new" target="_blank" rel="noopener">Add SUPERTEAM_PASS</a>
@@ -57,13 +66,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 </div>
 
 <div id="live">
+<section><h2>AI providers (last real request)</h2><div id="providers"></div></section>
+<section><h2>Submission receipts</h2><div id="receipts"></div></section>
 <section><h2>Progress</h2><div class="grid" id="counts"></div></section>
 <section><h2>Payments</h2><div class="grid" id="money"></div><p class="mut">USD amounts are what you recorded. Only the USDC figure is checked on-chain.</p>
 <a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">Record an application or payment</a></section>
 <section><h2>Superteam: your approval needed</h2><div id="agent"></div></section>
 <section><h2>Completed work awaiting you</h2><div id="deliv"></div></section>
 <section><h2>Submissions and approvals</h2><div id="ledger"></div></section>
-<section><h2>Tasks and leads</h2><div id="leads"></div></section>
+<section><h2>Real paid tasks open now</h2><div id="paid"></div></section>
+<section><h2>Job listings (you would have to apply; not paid tasks)</h2><div id="leads"></div></section>
 <section><h2>Specialist self-test (sample tasks, not paid work)</h2><div id="selftest"></div></section>
 <section><h2>Workers</h2><div id="workers"></div></section>
 </div>
@@ -135,14 +147,19 @@ function render(d){
   stats("counts",d.counts);stats("money",d.totals);accounts(d.ledger);
   fill("ledger",d.ledger.slice().reverse().map(e=>{const r=el("div",null,"row");
     r.append(el("b",e.stage+" · "+(e.proof||"self-reported")),el("div",e.at.slice(0,16).replace("T"," ")+" UTC","mut"),a(e.url,e.url));return r}),"Nothing recorded yet");
-  fill("leads",d.leads.map(x=>{const r=el("div",null,"row");r.append(a(x.url,x.title),el("div",x.worker+" · "+x.note,"mut"));
+  const card=x=>{const r=el("div",null,"row");r.append(a(x.url,x.title),el("div",x.worker+" · "+x.note,"mut"));
     if(x.verdict)r.append(el("div","AI: "+x.verdict+" (unverified). "+x.reason,"mut"));
     if(x.draft){const b=el("button","Use in work desk","btn alt");b.onclick=()=>{$("kind").value="application";
       $("task").value="Improve this application for: "+x.title+"\n\n"+x.draft;$("task").scrollIntoView({behavior:"smooth"})};r.append(b)}
-    return r}),"No open leads right now");
+    return r};
+  fill("paid",d.leads.filter(x=>x.paid).map(card),"No open paid task right now");
+  fill("leads",d.leads.filter(x=>!x.paid).map(card),"No open listings right now");
+  fill("providers",Object.entries(d.providers||{}).map(([n,p])=>el("div",n+": "+(!p.configured?"not set up":p.ok===true?"working · "+p.detail+" · "+p.at:p.ok===false?"error · "+p.detail+" · "+p.at:"ready, not used yet"),"row")),"No data");
+  fill("receipts",(d.receipts||[]).map(x=>{const r=el("div",null,"row");r.append(a(x.url,x.url),el("div",x.ref+" · "+x.proof,"mut"));return r}),"No submission has been made yet");
   $("paused").hidden=!d.paused;
   fill("deliv",(d.deliverables||[]).filter(x=>x.file).map(x=>{const r=el("div",null,"row");
-    r.append(el("b",x.title),el("div",x.status,"mut"),a("https://github.com/"+REPO+"/blob/main/earn/deliverables/"+encodeURIComponent(x.file),"Review the work","btn alt"),a(x.url,"Open task to submit","btn alt"));return r}),"No completed work yet");
+    r.append(el("b",x.title),el("div",x.status,"mut"),a("https://github.com/"+REPO+"/blob/main/earn/deliverables/"+encodeURIComponent(x.file),"Review the work","btn alt"),a(x.url,"Open task to submit","btn alt"));
+    if(x.url.startsWith("https://gofrantic.com/"))r.append(el("div","To submit: workflow stage approve_submit, job link = this task's link, ref = "+x.sha,"mut"));return r}),"No completed work yet");
   const st=d.selftest||{};
   fill("selftest",(st.tasks||[]).map(t=>el("div",t.agent+" agent: "+t.status+" · "+st.at+" · skills: "+(t.skills.join(", ")||"none"),"row")),"Not run yet");
   fill("workers",Object.entries(d.workers).map(([n,s])=>el("div",n+": "+s,"row")),"No worker data");
