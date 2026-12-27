@@ -21,7 +21,7 @@ ROLES = {
 }
 ROUTES = [
     ("coding", r"\b(code|python|function|script|bug|api|regex|javascript|solidity|debug)\b"),
-    ("translation", r"\b(translat|locali[sz]|urdu|punjabi|hindi)\b"),
+    ("translation", r"\b(translat\w*|locali[sz]\w*|urdu|punjabi|hindi)\b"),
     ("transcription", r"\b(transcri|subtitl|caption|proofread transcript)\b"),
     ("spreadsheet", r"\b(spreadsheet|excel|workbook|formula|pivot table)\b"),
     ("support", r"\b(customer support|customer service|support reply|helpdesk)\b"),
