@@ -69,11 +69,30 @@ class Workers(unittest.TestCase):
         good = lambda: [earn.lead("t", "https://x.test/1", "n")] * 2
         state = {}
         for _ in range(4):
-            earn.supervise(state, {"bad": bad, "good": good})
+            earn.supervise(state, {"bad": bad, "good": good}, now=NOW,
+                           intervals={"bad": earn.timedelta(0), "good": earn.timedelta(0)})
         self.assertTrue(state["bad"]["status"].startswith("retrying next run"))
         self.assertEqual(state["bad"]["fails"], 4)
         self.assertEqual(state["good"]["status"], "ok, 1 leads")
         self.assertEqual(len(state["good"]["leads"]), 1)
+
+    def test_source_polling_intervals_are_enforced(self):
+        calls = []
+        work = lambda: calls.append("scan") or [earn.lead("t", "https://x.test/1", "n")]
+        state = {}
+        earn.supervise(state, {"slow": work}, now=NOW, intervals={"slow": earn.timedelta(hours=6)})
+        earn.supervise(state, {"slow": work}, now=NOW + earn.timedelta(minutes=30),
+                       intervals={"slow": earn.timedelta(hours=6)})
+        self.assertEqual(len(calls), 1)
+        self.assertIn("not due", state["slow"]["status"])
+
+    def test_dashboard_does_not_label_unfunded_task_briefs_as_paid(self):
+        task = earn.lead("Task", "https://x.test/task", "reward unconfirmed")
+        task["task"] = "Task instructions"
+        data = earn.dashboard({"Taskmarket Base": {"status": "ok", "leads": [task]}},
+                               [], {}, {}, "off", "now")
+        self.assertFalse(data["leads"][0]["paid"])
+        self.assertTrue(data["leads"][0]["has_task_brief"])
     def test_history_changes_rank(self):
         a, b = earn.lead("a", "https://x.test/a", ""), earn.lead("b", "https://x.test/b", "")
         ledger = earn.record([], "https://x.test/old", "approved", "5", worker="B")
@@ -243,16 +262,18 @@ class Orchestrator(unittest.TestCase):
         return ask
     good = {"doable": True, "deliverable": "def f(): pass", "python_check": "import solution"}
     def test_routes(self):
-        self.assertEqual([agents.route(t) for t in ["Fix this python bug", "Analyze the csv", "Translate this"]],
-                         ["coding", "data", "writing"])
+        self.assertEqual([agents.route(t) for t in ["Fix this python bug", "Analyze the csv", "Translate this",
+                                                       "Write an Excel formula", "Draft a customer support reply"]],
+                         ["coding", "data", "translation", "spreadsheet", "support"])
     def test_code_failure_retries_then_passes_qa(self):
         runs = iter([(False, "boom"), (True, "")])
-        task = agents.run("python function", self.answers(self.good, self.good, {"pass": True}),
-                          lambda s, c: next(runs))
+        task = agents.run("python function", self.answers(self.good, self.good),
+                          lambda s, c: next(runs), lambda prompt, author: ({"pass": True}, "reviewer"))
         self.assertEqual((task["status"], task["attempts"]), ("ready", 2))
     def test_rejected_work_is_not_returned(self):
         no = {"pass": False, "problem": "x"}
-        task = agents.run("write a note", self.answers(self.good, no, self.good, no))
+        task = agents.run("write a note", self.answers(self.good, self.good),
+                          reviewer=lambda prompt, author: (no, "reviewer"))
         self.assertEqual((task["status"], task["deliverable"]), ("failed checks", ""))
     def test_recovers_from_model_error_and_skips_human_work(self):
         task = agents.run("write", self.answers(OSError(), {"doable": False, "reason": "needs account"}))

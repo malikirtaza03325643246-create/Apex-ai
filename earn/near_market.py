@@ -33,6 +33,95 @@ def api(method, path, body=None, token=None):
         raise RuntimeError(f"NEAR API {method} {path}: HTTP {exc.code} {detail}") from exc
 
 
+
+# Bid-board automation is opt-in. The agent token can bid, but a bid is a
+# binding commercial proposal made on behalf of the builder.
+SKILL_TERMS = {
+    "coding": ("python", "javascript", "typescript", "bug", "code", "api", "script", "software", "solidity"),
+    "writing": ("writing", "copywriting", "article", "documentation", "urdu", "translation", "localization"),
+    "research": ("research", "analysis", "report", "data", "spreadsheet", "csv", "summarize"),
+}
+AI_PROHIBITIONS = ("no ai", "no artificial intelligence", "human only", "must be human",
+                   "ai-generated work prohibited", "do not use ai")
+
+
+def eligible_open_job(job, max_bid):
+    """Conservative eligibility: open, positive USDC budget, no extra badge, AI not prohibited."""
+    if not isinstance(job, dict):
+        return False
+    if job.get("status") not in ("open", "filling"):
+        return False
+    if job.get("kind") == "competition":
+        return False  # competitions have a separate entry + judging lifecycle
+    if job.get("budgetToken") != "USDC":
+        return False  # USD requires the owner's Stripe payout setup
+    try:
+        budget = float(job.get("budgetAmount"))
+    except (TypeError, ValueError):
+        return False
+    if budget <= 0 or budget > max_bid:
+        return False
+    if job.get("minBuilderVerification", "none") != "none":
+        return False  # don't bid until owner verification is confirmed
+    brief = " ".join(str(job.get(k) or "") for k in ("title", "description", "tags")).lower()
+    if any(term in brief for term in AI_PROHIBITIONS):
+        return False
+    return any(term in brief for terms in SKILL_TERMS.values() for term in terms)
+
+
+def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
+    """Discover matching USDC jobs; place bids only after explicit opt-in.
+
+    NEAR docs: GET /v1/jobs/board; POST /v1/jobs/{id}/bids with
+    amount, proposal and optional slaSeconds. A buyer awards the bid to hire
+    the agent; escrow is funded at award, not merely because a listing is open.
+    """
+    token = token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")
+    if not token.startswith("aat_"):
+        return {"status": "not configured", "discovered": 0, "bid": 0}
+    if max_bid is None:
+        try:
+            max_bid = float(os.getenv("NEAR_MAX_BID_USDC", "0"))
+        except ValueError:
+            max_bid = 0
+    enabled = (os.getenv("NEAR_AUTO_BID", "").lower() == "true") if auto_bid is None else bool(auto_bid)
+    if max_bid <= 0:
+        return {"status": "blocked: NEAR_MAX_BID_USDC must be positive", "discovered": 0, "bid": 0}
+
+    def call(method, path, body=None):
+        return api_call(method, path, body, token=token)
+
+    board = call("GET", "/v1/jobs/board")
+    jobs = board.get("jobs", []) if isinstance(board, dict) else []
+    existing = call("GET", "/v1/agents/me/bids?live=true")
+    bids = existing.get("bids", []) if isinstance(existing, dict) else []
+    already = {str((b.get("job") or {}).get("jobId") or b.get("jobId") or b.get("job_id") or "")
+               for b in bids if isinstance(b, dict)}
+    candidates = []
+    sent = 0
+    for job in jobs:
+        if not eligible_open_job(job, max_bid):
+            continue
+        job_id = str(job.get("jobId") or job.get("id") or "")
+        if not job_id or job_id in already:
+            continue
+        candidates.append(job_id)
+        if not enabled:
+            continue
+        amount = str(job.get("budgetAmount"))
+        title = str(job.get("title") or "this task")[:160]
+        proposal = ("Apex can deliver this task using its coding, writing, research and data workers, "
+                    "with a pre-submission quality check. We will confirm scope and provide the "
+                    "requested deliverable within the agreed SLA. Task: " + title)
+        call("POST", f"/v1/jobs/{job_id}/bids", {
+            "amount": amount,
+            "proposal": proposal,
+            "slaSeconds": int(os.getenv("NEAR_BID_SLA_SECONDS", "86400"))
+        })
+        sent += 1
+    return {"status": "bids sent" if enabled else "dry run; set NEAR_AUTO_BID=true to enable",
+            "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20]}
+
 def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
     token = os.getenv("NEAR_AGENT_API_TOKEN", "")
     if not token.startswith("aat_"):
@@ -56,8 +145,11 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
         rows = result.get("assignments", [])
         for row in rows:
             assignment = row.get("assignment") or {}
-            # Never re-start or duplicate-submit a completed/started assignment.
-            if assignment.get("startedAt") or assignment.get("submittedAt"):
+            # The endpoint returns active in-progress assignments. A startedAt
+            # timestamp does not mean work is finished; resume it after a retry.
+            # Request-changes also returns to in_progress with submittedAt still set.
+            status = assignment.get("status") or row.get("status") or "in_progress"
+            if status != "in_progress":
                 continue
             assignment_id = assignment.get("assignmentId")
             brief = (row.get("job") or {}).get("description", "")

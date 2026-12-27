@@ -161,17 +161,39 @@ WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
            "Pakistan listings": listings_worker}
 
-def supervise(state, workers=None):
-    """Run every independent worker on every scheduled pass.
-    A failing source never pauses healthy sources; keep its last good leads and retry
-    it on the next pass instead of putting it into a cooldown."""
+POLL_INTERVALS = {
+    "Frantic bounties": timedelta(hours=1),
+    "GitHub bounties": timedelta(minutes=30),
+    "Remotive jobs": timedelta(hours=6),       # Remotive advises at most 4 requests/day.
+    "Remote OK jobs": timedelta(hours=1),      # conservative cache-friendly polling.
+    "Jobicy jobs": timedelta(hours=1),         # Jobicy says no more than once/hour.
+    "Himalayas jobs": timedelta(hours=2),      # browse feed is cached for up to 2 hours.
+    "Taskmarket Base": timedelta(minutes=30),
+    "Pakistan listings": timedelta(hours=24),
+}
+
+def supervise(state, workers=None, now=None, intervals=None):
+    """Run each source only when due; isolate failures and retain last good leads."""
+    now = now or datetime.now(timezone.utc)
+    intervals = intervals or POLL_INTERVALS
     for name, work in (workers or WORKERS).items():
         w = state.setdefault(name, {"fails": 0, "leads": [], "status": ""})
+        interval = intervals.get(name, timedelta(minutes=30))
+        last_success = w.get("last_success")
+        if last_success:
+            try:
+                last_dt = datetime.fromisoformat(last_success.replace("Z", "+00:00"))
+                if now - last_dt < interval:
+                    w["status"] = f"ok, cached {len(w['leads'])} leads; not due (interval {interval})"
+                    continue
+            except (TypeError, ValueError):
+                pass
         try:
             found = work()
             unique = list({x["url"]: x for x in found
                            if not RISK.search(x["title"] + " " + x["note"])}.values())
-            w.update(fails=0, leads=unique[:40], status=f"ok, {len(unique)} leads")
+            w.update(fails=0, leads=unique[:40], status=f"ok, {len(unique)} leads",
+                     last_success=now.isoformat())
         except Exception as e:
             w["fails"] = w.get("fails", 0) + 1
             detail = f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
@@ -390,7 +412,9 @@ def dashboard(state, ledger, seen, reviews, ai_status, last_ok, work=None, pause
                 continue
             leads.append({"url": x["url"], "title": x["title"][:140], "note": x["note"], "worker": name,
                           "verdict": r.get("verdict", ""), "reason": r.get("reason", ""),
-                          "draft": r.get("draft", ""), "paid": bool(x.get("task"))})
+                          "draft": r.get("draft", ""),
+                          "paid": name == "Frantic bounties" and bool(x.get("usd") and x["usd"] > 0),
+                          "has_task_brief": bool(x.get("task"))})
     leads.sort(key=lambda x: not x["paid"])
     workers = {n: w["status"] for n, w in state.items()}
     workers["AI reviewer"] = ai_status
@@ -527,6 +551,14 @@ def main():
         save("work.json", work)
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
+        # NEAR Agent Market: discovery/bidding is dry-run unless the owner
+        # explicitly sets NEAR_AUTO_BID=true and a positive USDC cap.
+        try:
+            import near_market
+            health["near_market_bids"] = near_market.bid_open_jobs()
+            health["near_market_assignments"] = near_market.run(polls=1)
+        except Exception as e:
+            health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
@@ -556,6 +588,8 @@ def main():
     snapshot["workers"]["Task executor"] = health.get("executor", "not run yet")
     snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
     snapshot["workers"]["Frantic submit"] = health.get("frantic", "not run yet")
+    snapshot["workers"]["NEAR board"] = health.get("near_market_bids", "not run yet")
+    snapshot["workers"]["NEAR assignments"] = health.get("near_market_assignments", "not run yet")
     snapshot["providers"] = save_providers()
     snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
                             for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
