@@ -174,7 +174,8 @@ def supervise(state, workers=None):
             w.update(fails=0, leads=unique[:40], status=f"ok, {len(unique)} leads")
         except Exception as e:
             w["fails"] = w.get("fails", 0) + 1
-            w["status"] = f"retrying next run; {w['fails']} consecutive failures ({type(e).__name__})"
+            detail = f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
+            w["status"] = f"retrying next run; {w['fails']} consecutive failures ({detail})"
     return state
 
 def rank(leads, ledger, worker_of):

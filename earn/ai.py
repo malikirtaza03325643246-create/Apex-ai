@@ -138,6 +138,7 @@ def parse_json(text):
     return json.JSONDecoder().raw_decode(text[start:])[0]
 
 cooling = set()  # providers over their limit, skipped for the rest of this run
+strikes = {}     # consecutive failures this run
 health = {}      # name -> last real result, shown on the dashboard
 last = {"provider": ""}
 
@@ -151,12 +152,15 @@ def attempt_one(name, prompt_text, send):
         answer = parse_json(text)
     except Exception as e:
         code = getattr(e, "code", "")
-        if code in (401, 402, 403, 429):  # limit or bad key: retrying now cannot help
+        strikes[name] = strikes.get(name, 0) + 1
+        # limit or bad key: retrying now cannot help. Outages get two chances.
+        if code in (401, 402, 403, 429) or (strikes[name] >= 2 and name != "local"):
             cooling.add(name)
         note(name, False, f"{type(e).__name__} {code}".strip())
         print(f"{name} failed after {time.monotonic() - started:.0f}s: {type(e).__name__} {code}")
         raise
     note(name, True, model)
+    strikes.pop(name, None)
     last["provider"] = name
     return answer
 

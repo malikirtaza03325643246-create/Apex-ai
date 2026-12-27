@@ -4,7 +4,7 @@ secrets FRANTIC_KID and FRANTIC_TOKEN. Nothing here signs up, stakes or moves mo
 Docs: https://gofrantic.com/SKILL.md  https://gofrantic.com/openapi.json"""
 import hashlib, json, os, urllib.request
 
-API = "https://api.gofrantic.com/v1"
+API = "https://gofrantic.com/v1"
 
 def http(path, body=None):
     req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None,
@@ -12,28 +12,23 @@ def http(path, body=None):
     with urllib.request.urlopen(req, timeout=45) as r:
         return json.load(r)
 
-def rows_of(data):
-    board = data.get("board", data) if isinstance(data, dict) else {}
-    for key in ("open_bounties", "bounties"):
-        if isinstance(board.get(key), list):
-            return board[key]
-    raise RuntimeError("unexpected board format")
-
 def open_bounties(fetch):
-    rows = rows_of(fetch(API + "/board"))
-    print(f"Frantic: {len(rows)} rows; fields {sorted(rows[0])[:25] if rows else []}")
+    """Only the board's open list, and only funded public bounties with a free slot."""
+    board = fetch(API + "/board")["board"]
+    rows = board["open_bounties"]
+    print(f"Frantic: {len(rows)} open bounties")
     out = []
     for b in rows:
-        state = str(b.get("state") or b.get("status") or "").lower()
-        number = b.get("number") or b.get("posting_id") or b.get("id")
-        if state not in ("open", "claimable") or not number:
+        if not (b.get("funded") and b.get("visibility") == "public" and b.get("claim_slots", {}).get("available")):
             continue
-        price = b.get("price_usd") or b.get("reward_usd") or b.get("price") or b.get("amount")
-        out.append({"url": f"https://gofrantic.com/bounties/{b.get('slug') or number}",
-                    "title": str(b.get("title", ""))[:200],
+        number, price = b["number"], b.get("price_usd")
+        url = str(b.get("url") or "")
+        if not url.startswith("https://gofrantic.com/"):
+            url = f"https://gofrantic.com/bounties/{number}"
+        detail = fetch(f"{API}/bounties/{number}")  # the full brief, passed to the drafter as data
+        out.append({"url": url, "title": str(b.get("title", ""))[:200],
                     "usd": float(price) if isinstance(price, (int, float)) else None,
-                    "task": (f"Bounty {number}: {b.get('title', '')}\n"
-                             f"{b.get('brief') or b.get('description') or b.get('summary') or ''}")[:6000]})
+                    "task": f"Bounty {number}: {b.get('title', '')}\n{json.dumps(detail, ensure_ascii=False)}"[:6000]})
     return out
 
 def connected():

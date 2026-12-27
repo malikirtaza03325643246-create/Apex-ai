@@ -287,9 +287,9 @@ class Sandbox(unittest.TestCase):
 
 class Chain(unittest.TestCase):
     def setUp(self):
-        ai.cooling.clear(); ai.health.clear()
+        ai.cooling.clear(); ai.health.clear(); ai.strikes.clear()
     def tearDown(self):
-        ai.cooling.clear(); ai.health.clear()
+        ai.cooling.clear(); ai.health.clear(); ai.strikes.clear()
     def test_429_falls_back_and_provider_is_not_retried(self):
         calls = []
         def send(name, prompt):
@@ -321,9 +321,11 @@ class Frantic(unittest.TestCase):
         return {"ok": True, "claim_id": "c1"}
     keys = {"FRANTIC_KID": "agent-1", "FRANTIC_TOKEN": "t"}
     def test_only_open_bounties_are_listed(self):
-        rows = {"board": {"bounties": [{"number": 7, "state": "open", "title": "x", "price_usd": 2},
-                                      {"number": 8, "state": "settled", "title": "y"}]}}
-        self.assertEqual([b["url"] for b in frantic.open_bounties(lambda u: rows)], [self.url])
+        row = {"number": 7, "title": "x", "price_usd": 2, "funded": True, "visibility": "public",
+               "claim_slots": {"available": 1}, "url": self.url}
+        rows = {"board": {"open_bounties": [row, {**row, "number": 8, "funded": False}]}}
+        got = frantic.open_bounties(lambda u: rows if u.endswith("/board") else {"brief": "b"})
+        self.assertEqual([b["url"] for b in got], [self.url])
     def test_submit_needs_account_matching_code_and_never_repeats(self):
         folder, work, sha = self.draft()
         with mock.patch.dict(os.environ, {"FRANTIC_KID": "", "FRANTIC_TOKEN": ""}):
