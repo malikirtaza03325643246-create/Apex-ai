@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-26 23:37 UTC",
-  "last_ok": "2026-12-26 23:37 UTC",
+  "updated": "2026-12-27 02:48 UTC",
+  "last_ok": "2026-12-27 02:48 UTC",
   "counts": {
     "opportunities discovered": 19,
     "AI-screened as apply/check (not verified eligible)": 10,
@@ -29,15 +29,6 @@
   ],
   "leads": [
     {
-      "url": "https://taskmarket.dev/tasks/0xf9be53c3df993909911340e8e3c6706ff40a9ac26acbfffa463ad285208a0045",
-      "title": "Audit a Base mainnet contract or token using Tereno MCP Free Daily Check or work.discovery (0 USDC required).",
-      "note": "Base; reward units and fees unconfirmed",
-      "worker": "Taskmarket Base",
-      "verdict": "apply",
-      "reason": "Open global bounty task on Base requiring zero spend. Clear steps provided to perform contract security verification.",
-      "draft": "I am ready to perform the pre-action security verification using Tereno's free API tools. I will analyze your target Base mainnet contract, retrieve the verdict, reason codes, and receipt URL, and write a concise 3-5 line technical assessment regarding agent interaction safety. I have experience in [PLACEHOLDER FOR SMART CONTRACT AUDITING / WEB3 ANALYSIS]."
-    },
-    {
       "url": "https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e",
       "title": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).",
       "note": "Base; reward units and fees unconfirmed",
@@ -63,15 +54,6 @@
       "verdict": "apply",
       "reason": "Remote Urdu Language Specialist contract position based in Pakistan paying $8–$65/hr.",
       "draft": "I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content."
-    },
-    {
-      "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
-      "title": "micro1 Urdu Transcription",
-      "note": "page loads; open status unconfirmed",
-      "worker": "Pakistan listings",
-      "verdict": "check",
-      "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
-      "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps."
     },
     {
       "url": "https://adwadatasolutions.com/contribute/pakistan",
@@ -105,12 +87,12 @@
     "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, 0 leads",
     "Remote OK jobs": "ok, 0 leads",
-    "Taskmarket Base": "ok, 2 leads",
-    "Pakistan listings": "ok, 8 leads",
+    "Taskmarket Base": "ok, 1 leads",
+    "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
-    "AI reviewer": "ok, reviewed 2 (gemini-3.6-flash)",
-    "Task executor": "ok, 0 completed of 2 tried",
+    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable"
   },
   "paused": false,

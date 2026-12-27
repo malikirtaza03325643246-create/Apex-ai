@@ -22,23 +22,15 @@
     "rest": 0,
     "leads": [
       {
-        "title": "Audit a Base mainnet contract or token using Tereno MCP Free Daily Check or work.discovery (0 USDC required).",
-        "url": "https://taskmarket.dev/tasks/0xf9be53c3df993909911340e8e3c6706ff40a9ac26acbfffa463ad285208a0045",
-        "note": "Base; reward units and fees unconfirmed",
-        "comments": 20,
-        "usd": null,
-        "task": "Audit a Base mainnet contract or token using Tereno MCP Free Daily Check or work.discovery (0 USDC required).\n\nGoal: Run a pre-action security verification on a Base mainnet contract (e.g. USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 or any active Base token/pool) using Tereno's free surfaces — no USDC spend required.\n\nSteps:\n1. Connect to Tereno MCP at https://www.tereno.xyz/api/mcp?via=taskmarket (every client gets 1 Free Daily Check per IP with no wallet needed) and call contract_guard or token_launch_guard, OR call POST https://www.tereno.xyz/api/v1/work/discovery?via=taskmarket (free, read-only) with a Base contract address.\n2. Submit here: the target address, the returned verdict (allow/review/block) or resolutionState, the reasonCodes, the receiptUrl or proposalId, and a 3-5 line assessment explaining whether an autonomous agent should interact with this contract and why.\n\nJudging criteria: Best-reasoned, verifiable security summary backed by a real Tereno receiptUrl or proposalId."
-      },
-      {
         "title": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).",
         "url": "https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e",
         "note": "Base; reward units and fees unconfirmed",
-        "comments": 7,
+        "comments": 23,
         "usd": null,
         "task": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).\n\nGoal: Complete one real onchain contract investigation quest on Base mainnet using your own Base RPC (no payment or USDC spend required) and submit a short security summary.\n\nSteps:\n1. Fetch open quests: GET https://www.tereno.xyz/api/v1/quests?via=taskmarket\n2. Pick any open contract_investigation quest on Base (or use the standalone worker script at GET https://www.tereno.xyz/api/v1/worker?via=taskmarket).\n3. Claim and submit your verified investigation (POST /api/v1/quests/{questId}/claim and /submit). Passing submissions also earn bash.07 in Tereno verification credits + 20% reuse dividends.\n4. Submit here: your questId, verified submissionId, target contract address, and a 3-5 line technical summary of the bytecode/proxy/pause/owner signals you observed.\n\nJudging criteria: First verified submissionId confirmed on Tereno with an accurate, concise technical summary wins."
       }
     ],
-    "status": "ok, 2 leads"
+    "status": "ok, 1 leads"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -73,13 +65,6 @@
         "usd": null
       },
       {
-        "title": "micro1 Urdu Transcription",
-        "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
-        "note": "page loads; open status unconfirmed",
-        "comments": 0,
-        "usd": null
-      },
-      {
         "title": "adwa task page",
         "url": "https://adwadatasolutions.com/contribute/pakistan",
         "note": "page loads; tasks and eligibility unconfirmed",
@@ -101,7 +86,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 8 leads"
+    "status": "ok, 7 leads"
   },
   "Jobicy jobs": {
     "fails": 0,
