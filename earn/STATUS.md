@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-28 08:49 UTC. Last successful search: 2026-12-28 08:49 UTC. Scheduled every 30 minutes.
+Page written 2026-12-28 20:05 UTC. Last successful search: 2026-12-28 20:05 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -15,15 +15,15 @@ Check email and accounts for replies to recorded applications, and record the re
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, cached 7 leads; not due (interval 1 day, 0:00:00) |
+| Taskmarket Base | ok, 1 leads |
+| Pakistan listings | ok, 7 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
 | Frantic bounties | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | ok, reviewed 0 (local) |
 
 ## Progress
-- opportunities discovered: 19
+- opportunities discovered: 20
 - AI-screened as apply/check (not verified eligible): 10
 - application drafts prepared: 10
 - applications submitted: 1
@@ -56,7 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- none
+- [Execute a Guarded Base ERC-20 Swap preparation for hot Base token AERO  0x940181a94a35a456](https://taskmarket.dev/tasks/0x15647e1815347744984f0087673154ecaf2dfa28acab41dbb275c41c655d86dc) · Base; reward units and fees unconfirmed · 8 replies/entries
 
 ### Pakistan listings
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed

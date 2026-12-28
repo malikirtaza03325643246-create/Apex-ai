@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-28 08:49 UTC",
-  "last_ok": "2026-12-28 08:49 UTC",
+  "updated": "2026-12-28 20:05 UTC",
+  "last_ok": "2026-12-28 20:05 UTC",
   "counts": {
-    "opportunities discovered": 19,
+    "opportunities discovered": 20,
     "AI-screened as apply/check (not verified eligible)": 10,
     "application drafts prepared": 10,
     "applications submitted": 1,
@@ -28,6 +28,17 @@
     }
   ],
   "leads": [
+    {
+      "url": "https://taskmarket.dev/tasks/0x15647e1815347744984f0087673154ecaf2dfa28acab41dbb275c41c655d86dc",
+      "title": "Execute a Guarded Base ERC-20 Swap preparation for hot Base token AERO (0x940181a94a35a4569e4529a3cdfb74e38fd98631) via Tereno swap.execute ",
+      "note": "Base; reward units and fees unconfirmed",
+      "worker": "Taskmarket Base",
+      "verdict": "",
+      "reason": "",
+      "draft": "",
+      "paid": false,
+      "has_task_brief": true
+    },
     {
       "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
       "title": "OpenTrain Urdu AI Trainer",
@@ -88,13 +99,13 @@
     "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, 0 leads",
     "Remote OK jobs": "ok, 0 leads",
-    "Taskmarket Base": "ok, 0 leads",
-    "Pakistan listings": "ok, cached 7 leads; not due (interval 1 day, 0:00:00)",
+    "Taskmarket Base": "ok, 1 leads",
+    "Pakistan listings": "ok, 7 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
     "Frantic bounties": "ok, 0 leads",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
-    "Task executor": "idle: no eligible task",
+    "AI reviewer": "ok, reviewed 0 (local)",
+    "Task executor": "ok, 0 completed of 1 tried",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
     "NEAR board": {
@@ -126,13 +137,21 @@
       "status": "skipped",
       "reason": "This task requires live web/RPC lookups, on-chain actions on Base mainnet, and external API authentication/submissions, which cannot be executed.",
       "file": ""
+    },
+    {
+      "url": "https://taskmarket.dev/tasks/0x15647e1815347744984f0087673154ecaf2dfa28acab41dbb275c41c655d86dc",
+      "title": "Execute a Guarded Base ERC-20 Swap preparation for hot Base token AERO (0x940181a94a35a4569e4529a3cdfb74e38fd98631) via Tereno swap.execute ",
+      "status": "skipped",
+      "task": "Execute a Guarded Base ERC-20 Swap preparation for hot Base token AERO (0x940181a94a35a4569e4529a3cdfb74e38fd98631) via Tereno swap.execute (x402 USDC on Base; positive net margin: $0.06 bounty vs $0.",
+      "reason": "The task involves executing a guarded base ERC-20 swap, which requires on-chain actions, posting, and on-chain lookups. These actions cannot be done via a text-based interface or code without posting,",
+      "file": ""
     }
   ],
   "providers": {
     "gemini": {
-      "detail": "HTTPError 429",
+      "detail": "HTTPError 503",
       "ok": false,
-      "at": "2026-12-27 03:08 UTC",
+      "at": "2026-12-28 20:03 UTC",
       "configured": true
     },
     "groq": {
@@ -162,7 +181,7 @@
     "local": {
       "detail": "qwen2.5:3b",
       "ok": true,
-      "at": "2026-12-27 03:10 UTC",
+      "at": "2026-12-28 20:05 UTC",
       "configured": true
     }
   },
