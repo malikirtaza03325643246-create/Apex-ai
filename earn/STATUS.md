@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-28 01:35 UTC. Last successful search: 2026-12-28 01:35 UTC. Scheduled every 30 minutes.
+Page written 2026-12-28 08:49 UTC. Last successful search: 2026-12-28 08:49 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -15,7 +15,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 1 leads |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 7 leads; not due (interval 1 day, 0:00:00) |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
@@ -56,14 +56,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Solve 1 open Base contract investigation quest on Tereno Grifos  0 USDC required .](https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e) · Base; reward units and fees unconfirmed · 46 replies/entries
-  - AI: **apply**. Open global bounty requiring no deposit. Direct task instructions to investigate Base cont
-  <details><summary>Draft application</summary>
-
-  ```
-  I can complete the Base contract investigation quest on Tereno Grifos. I will examine the target bytecode, proxy status, pause controls, and ownership signals using an RPC node, submit the verified quest claim, and provide the quest ID and concise technical summary. I bring skills in [PLACEHOLDER FOR BLOCKCHAIN INVESTIGATION / SMART CONTRACT AUDITING].
-  ```
-  </details>
+- none
 
 ### Pakistan listings
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed

@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-28 01:35 UTC",
-  "last_ok": "2026-12-28 01:35 UTC",
+  "updated": "2026-12-28 08:49 UTC",
+  "last_ok": "2026-12-28 08:49 UTC",
   "counts": {
     "opportunities discovered": 19,
     "AI-screened as apply/check (not verified eligible)": 10,
@@ -28,17 +28,6 @@
     }
   ],
   "leads": [
-    {
-      "url": "https://taskmarket.dev/tasks/0x2d138b7686847fd515a218f305756c8ce05844828ea2eae3ab049e2e66ff590e",
-      "title": "Solve 1 open Base contract investigation quest on Tereno Grifos (0 USDC required).",
-      "note": "Base; reward units and fees unconfirmed",
-      "worker": "Taskmarket Base",
-      "verdict": "apply",
-      "reason": "Open global bounty requiring no deposit. Direct task instructions to investigate Base contract quests and submit technical summary.",
-      "draft": "I can complete the Base contract investigation quest on Tereno Grifos. I will examine the target bytecode, proxy status, pause controls, and ownership signals using an RPC node, submit the verified quest claim, and provide the quest ID and concise technical summary. I bring skills in [PLACEHOLDER FOR BLOCKCHAIN INVESTIGATION / SMART CONTRACT AUDITING].",
-      "paid": false,
-      "has_task_brief": true
-    },
     {
       "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
       "title": "OpenTrain Urdu AI Trainer",
@@ -99,7 +88,7 @@
     "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, 0 leads",
     "Remote OK jobs": "ok, 0 leads",
-    "Taskmarket Base": "ok, 1 leads",
+    "Taskmarket Base": "ok, 0 leads",
     "Pakistan listings": "ok, cached 7 leads; not due (interval 1 day, 0:00:00)",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
