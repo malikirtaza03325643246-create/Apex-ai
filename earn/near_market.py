@@ -45,7 +45,7 @@ AI_PROHIBITIONS = ("no ai", "no artificial intelligence", "human only", "must be
                    "ai-generated work prohibited", "do not use ai")
 
 
-def eligible_open_job(job, max_bid):
+def eligible_open_job(job, max_bid=None):
     """Conservative eligibility: open, positive USDC budget, no extra badge, AI not prohibited."""
     if not isinstance(job, dict):
         return False
@@ -59,7 +59,7 @@ def eligible_open_job(job, max_bid):
         budget = float(job.get("budgetAmount"))
     except (TypeError, ValueError):
         return False
-    if budget <= 0 or budget > max_bid:
+    if budget <= 0 or (max_bid is not None and budget > max_bid):
         return False
     if job.get("minBuilderVerification", "none") != "none":
         return False  # don't bid until owner verification is confirmed
@@ -79,28 +79,34 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
     token = token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")
     if not token.startswith("aat_"):
         return {"status": "not configured", "discovered": 0, "bid": 0}
+    enabled = (os.getenv("NEAR_AUTO_BID", "").lower() == "true") if auto_bid is None else bool(auto_bid)
     if max_bid is None:
         try:
-            max_bid = float(os.getenv("NEAR_MAX_BID_USDC", "0"))
+            configured_cap = float(os.getenv("NEAR_MAX_BID_USDC", "0"))
         except ValueError:
-            max_bid = 0
-    enabled = (os.getenv("NEAR_AUTO_BID", "").lower() == "true") if auto_bid is None else bool(auto_bid)
-    if max_bid <= 0:
-        return {"status": "blocked: NEAR_MAX_BID_USDC must be positive", "discovered": 0, "bid": 0}
+            configured_cap = 0
+    else:
+        configured_cap = float(max_bid)
+    if enabled and configured_cap <= 0:
+        return {"status": "blocked: NEAR_MAX_BID_USDC must be positive for bidding", "discovered": 0, "bid": 0}
+    # Discovery is free/read-only and must not depend on a bidding cap.
+    cap = configured_cap if enabled else None
 
     def call(method, path, body=None):
         return api_call(method, path, body, token=token)
 
     board = call("GET", "/v1/jobs/board")
     jobs = board.get("jobs", []) if isinstance(board, dict) else []
-    existing = call("GET", "/v1/agents/me/bids?live=true")
-    bids = existing.get("bids", []) if isinstance(existing, dict) else []
-    already = {str((b.get("job") or {}).get("jobId") or b.get("jobId") or b.get("job_id") or "")
-               for b in bids if isinstance(b, dict)}
+    already = set()
+    if enabled:
+        existing = call("GET", "/v1/agents/me/bids?live=true")
+        bids = existing.get("bids", []) if isinstance(existing, dict) else []
+        already = {str((b.get("job") or {}).get("jobId") or b.get("jobId") or b.get("job_id") or "")
+                   for b in bids if isinstance(b, dict)}
     candidates = []
     sent = 0
     for job in jobs:
-        if not eligible_open_job(job, max_bid):
+        if not eligible_open_job(job, cap):
             continue
         job_id = str(job.get("jobId") or job.get("id") or "")
         if not job_id or job_id in already:
@@ -127,6 +133,10 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
     if not token.startswith("aat_"):
         print("NEAR worker: skipped; add NEAR_AGENT_API_TOKEN in GitHub Actions secrets.")
         return "not configured"
+
+    # Always run a read-only board discovery before requiring an AI provider.
+    board_result = bid_open_jobs(token=token, auto_bid=False)
+    print("NEAR board discovery: " + json.dumps(board_result, sort_keys=True))
 
     import ai
     if not ai.configured():
