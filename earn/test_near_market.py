@@ -60,6 +60,18 @@ class NearBidTests(unittest.TestCase):
         self.assertFalse(near_market.eligible_open_job({**self.job, "description": "Human only, no AI"}, 10))
         self.assertTrue(near_market.eligible_open_job(self.job, 10))
 
+    def test_discovery_works_without_bid_cap_and_never_posts(self):
+        calls = []
+        def fake(method, path, body=None, token=None):
+            calls.append((method, path, body))
+            if path == "/v1/jobs/board":
+                return {"jobs": [self.job]}
+            raise AssertionError("dry-run discovery must not request bids: " + path)
+        result = near_market.bid_open_jobs(fake, token="aat_test", auto_bid=False)
+        self.assertEqual(result["discovered"], 1)
+        self.assertEqual(result["bid"], 0)
+        self.assertEqual(calls, [("GET", "/v1/jobs/board", None)])
+
     def test_discovery_is_dry_run_by_default(self):
         calls = []
         def fake(method, path, body=None, token=None):
