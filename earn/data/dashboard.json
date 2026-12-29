@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-29 10:44 UTC",
-  "last_ok": "2026-12-29 10:44 UTC",
+  "updated": "2026-12-29 19:27 UTC",
+  "last_ok": "2026-12-29 19:27 UTC",
   "counts": {
     "opportunities discovered": 28,
     "AI-screened as apply/check (not verified eligible)": 10,
@@ -98,11 +98,11 @@
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
     "NEAR board": {
-      "status": "blocked: NEAR_MAX_BID_USDC must be positive",
+      "status": "not configured",
       "discovered": 0,
       "bid": 0
     },
-    "NEAR assignments": "no new assignments"
+    "NEAR assignments": "not configured"
   },
   "paused": false,
   "deliverables": [
