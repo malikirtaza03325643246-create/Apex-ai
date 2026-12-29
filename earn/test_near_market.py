@@ -84,7 +84,7 @@ class NearBidTests(unittest.TestCase):
         result = near_market.bid_open_jobs(fake, token="aat_test", max_bid=10, auto_bid=False)
         self.assertEqual(result["discovered"], 1)
         self.assertEqual(result["bid"], 0)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls, [("GET", "/v1/jobs/board", None)])
 
     def test_opted_in_bid_uses_documented_payload(self):
         calls = []
