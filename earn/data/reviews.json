@@ -53,5 +53,45 @@
     "verdict": "apply",
     "reason": "Open global bounty requiring no deposit. Direct task instructions to investigate Base contract quests and submit technical summary.",
     "draft": "I can complete the Base contract investigation quest on Tereno Grifos. I will examine the target bytecode, proxy status, pause controls, and ownership signals using an RPC node, submit the verified quest claim, and provide the quest ID and concise technical summary. I bring skills in [PLACEHOLDER FOR BLOCKCHAIN INVESTIGATION / SMART CONTRACT AUDITING]."
+  },
+  "https://taskmarket.dev/tasks/0x6eab6fe0316d7fae5011f20fb28983fb31de677e58063616a9d3e33520737ceb": {
+    "verdict": "skip",
+    "reason": "Requires deposit, purchase or purchase of services",
+    "draft": ""
+  },
+  "https://taskmarket.dev/tasks/0xa739fae36bee18bd675c7007625309ae37f7d25394f1e5e90d5b94df81eaeb6b": {
+    "verdict": "skip",
+    "reason": "Requires deposit, purchase or purchase of services",
+    "draft": ""
+  },
+  "https://taskmarket.dev/tasks/0xce331fa2a0f8af3f80b922bb8442fc048819bba26bb02ff846ce12b184c5ef3f": {
+    "verdict": "skip",
+    "reason": "Requires deposit, purchase or purchase of services",
+    "draft": ""
+  },
+  "https://himalayas.app/companies/deccan-ai/jobs/ai-safety-evaluator-portuguese-mexico?utm_source=api": {
+    "verdict": "skip",
+    "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
+    "draft": ""
+  },
+  "https://himalayas.app/companies/deccan-ai/jobs/ai-safety-evaluator-spanish-mexico?utm_source=api": {
+    "verdict": "skip",
+    "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
+    "draft": ""
+  },
+  "https://himalayas.app/companies/deccan-ai/jobs/ai-safety-evaluator-taiwan-mandarin?utm_source=api": {
+    "verdict": "skip",
+    "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
+    "draft": ""
+  },
+  "https://himalayas.app/companies/deccan-ai/jobs/ai-safety-evaluator-japanese?utm_source=api": {
+    "verdict": "skip",
+    "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
+    "draft": ""
+  },
+  "https://himalayas.app/companies/deccan-ai/jobs/ai-safety-evaluator-indonesian?utm_source=api": {
+    "verdict": "skip",
+    "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
+    "draft": ""
   }
 }

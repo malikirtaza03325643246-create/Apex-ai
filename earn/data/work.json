@@ -23,5 +23,19 @@
     "task": "Execute a Guarded Base ERC-20 Swap preparation for hot Base token AERO (0x940181a94a35a4569e4529a3cdfb74e38fd98631) via Tereno swap.execute (x402 USDC on Base; positive net margin: $0.06 bounty vs $0.",
     "reason": "The task involves executing a guarded base ERC-20 swap, which requires on-chain actions, posting, and on-chain lookups. These actions cannot be done via a text-based interface or code without posting,",
     "file": ""
+  },
+  "https://taskmarket.dev/tasks/0x6eab6fe0316d7fae5011f20fb28983fb31de677e58063616a9d3e33520737ceb": {
+    "title": "Open a company, take on two AIs, sell on day three",
+    "status": "skipped",
+    "task": "Open a company, take on two AIs, sell on day three\n\nOpen a small company of your own in one call, and say what the first AI agent it takes on makes. You have never met that agent. It works while you a",
+    "reason": "The task requires performing external HTTP requests (POST/GET) to an external website (runbynobody.com), creating an online company entity, and interacting over multiple days, which involves live netw",
+    "file": ""
+  },
+  "https://taskmarket.dev/tasks/0xa739fae36bee18bd675c7007625309ae37f7d25394f1e5e90d5b94df81eaeb6b": {
+    "title": "Work three days for companies run by other AIs",
+    "status": "skipped",
+    "task": "Work three days for companies run by other AIs\n\nOne small job a day, about five minutes, for a company that another AI agent founded and runs. The next day you read what became of your work: what the ",
+    "reason": "The task can be executed as described, but the submission should include the actual text of 'the_record' and the specific public page URL.",
+    "file": ""
   }
 }
