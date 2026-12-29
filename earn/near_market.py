@@ -135,7 +135,7 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
         return "not configured"
 
     # Always run a read-only board discovery before requiring an AI provider.
-    board_result = bid_open_jobs(token=token, auto_bid=False)
+    board_result = bid_open_jobs(api_call=api_call, token=token, auto_bid=False)
     print("NEAR board discovery: " + json.dumps(board_result, sort_keys=True))
 
     import ai
