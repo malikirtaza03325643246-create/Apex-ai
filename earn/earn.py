@@ -827,6 +827,8 @@ def main():
         control["paused"] = stage == "pause"
         save("control.json", control)
         ai_status = "paused" if control["paused"] else "resumed; runs on the next search"
+    elif stage == "approve_submit" and os.getenv("URL", "").strip().startswith("https://gofrantic.com/") and os.getenv("APEX_FRANTIC_PAKISTAN_VERIFIED", "").lower() != "true":
+        raise SystemExit("Submission blocked: Frantic Pakistan payout eligibility is not independently verified.")
     elif stage == "approve_submit" and os.getenv("URL", "").strip().startswith("https://gofrantic.com/"):
         import frantic
         url = os.getenv("URL", "").strip()
@@ -835,6 +837,8 @@ def main():
         record(ledger, url, "submitted", ref=receipt, proof="claim ID returned by Frantic")
         save("ledger.json", ledger)
         ai_status = "not run (submitting only)"
+    elif stage == "approve_submit" and os.getenv("APEX_SUPERTEAM_PAKISTAN_VERIFIED", "").lower() != "true":
+        raise SystemExit("Submission blocked: Superteam Pakistan payout eligibility is not independently verified.")
     elif stage == "approve_submit":
         import superteam
         url = os.getenv("URL", "").strip()
