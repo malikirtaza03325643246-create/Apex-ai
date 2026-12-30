@@ -69,8 +69,8 @@ HUMAN_ACTIONS = ("voice recording", "record your voice", "phone call", "video ca
                  "kyc", "captcha", "manual data entry", "human test", "live interview",
                  "attend a meeting", "visit a location", "ship an item")
 # The workers cannot browse, so a brief that needs live information would be invented.
-NEEDS_LIVE = re.compile(r"\\b(brows\\w*|latest|real[- ]time|live data|live login|"
-                        r"paid api key required|data provider|internal research|election|marketplaces?)\\b", re.I)
+NEEDS_LIVE = re.compile(r"\b(brows\w*|latest|real[- ]time|live data|live login|
+                        r"paid api key required|data provider|internal research|election|marketplaces?)\b", re.I)
 MIN_BID_USDC = 1.0  # smaller jobs are not worth a binding promise
 MAX_NEW_BIDS_PER_RUN = 3
 MAX_LIVE_BIDS = 10
