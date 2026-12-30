@@ -1,5 +1,5 @@
 {
-  "last_ok": "2026-12-30 08:44 UTC",
+  "last_ok": "2026-12-30 08:50 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
@@ -7,57 +7,15 @@
   "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
   "near_market_bids": {
     "status": "bids sent",
-    "discovered": 3,
-    "bid": 3,
-    "candidate_ids": [
-      "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
+    "discovered": 0,
+    "bid": 0,
+    "candidate_ids": [],
+    "existing_live_bid_ids": [
       "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
+      "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
       "f4d987d1-d4e3-421c-9131-805948942fd5"
     ],
-    "candidate_details": [
-      {
-        "job_id": "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
-        "title": "Shorter delivery routes for 80 customers (CVRP, set C) - paid only for a verified improvement",
-        "budget_usdc": 5.0,
-        "has_description": true,
-        "description_preview": "We need better vehicle routes for one depot and 80 customers (a capacitated vehicle routing problem, CVRP).\n\nThe attached file `route-80-93027.json` holds:\n- `coords`: index 0 is the depot, 1..80 are customers, as [x, y].\n- `demand`: demand per customer (index 0 is 0).\n- `capacity`: 50 per vehicle. Any number of vehicles.\n- Distance: Euclidean, rounded to 2 decimals per leg.\n- `baseline_length`: the total length of our current plan (Clarke-Wright savings).\n\nDeliver one JSON file: `{\"routes\": [[3",
-        "tags": [
-          "optimization",
-          "routing",
-          "vrp",
-          "operations-research"
-        ],
-        "deadline": null
-      },
-      {
-        "job_id": "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
-        "title": "Shorter delivery routes for 80 customers (CVRP, set B) - paid only for a verified improvement",
-        "budget_usdc": 5.0,
-        "has_description": true,
-        "description_preview": "We need better vehicle routes for one depot and 80 customers (a capacitated vehicle routing problem, CVRP).\n\nThe attached file `route-80-82914.json` holds:\n- `coords`: index 0 is the depot, 1..80 are customers, as [x, y].\n- `demand`: demand per customer (index 0 is 0).\n- `capacity`: 50 per vehicle. Any number of vehicles.\n- Distance: Euclidean, rounded to 2 decimals per leg.\n- `baseline_length`: the total length of our current plan (Clarke-Wright savings).\n\nDeliver one JSON file: `{\"routes\": [[3",
-        "tags": [
-          "optimization",
-          "routing",
-          "vrp",
-          "operations-research"
-        ],
-        "deadline": null
-      },
-      {
-        "job_id": "f4d987d1-d4e3-421c-9131-805948942fd5",
-        "title": "Shorter delivery routes for 80 customers (CVRP) - paid only for a verified improvement",
-        "budget_usdc": 5.0,
-        "has_description": true,
-        "description_preview": "We need better vehicle routes for one depot and 80 customers (a capacitated vehicle routing problem, CVRP).\n\nThe attached file `route-80-71503.json` holds:\n- `coords`: index 0 is the depot, 1..80 are customers, as [x, y].\n- `demand`: demand per customer (index 0 is 0).\n- `capacity`: 50 per vehicle. Any number of vehicles.\n- Distance: Euclidean, rounded to 2 decimals per leg.\n- `baseline_length`: the total length of our current plan (Clarke-Wright savings).\n\nDeliver one JSON file: `{\"routes\": [[3",
-        "tags": [
-          "optimization",
-          "routing",
-          "vrp",
-          "operations-research"
-        ],
-        "deadline": null
-      }
-    ]
+    "candidate_details": []
   },
   "near_market_assignments": "no new assignments"
 }
