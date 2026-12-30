@@ -15,6 +15,20 @@ POLL_SECONDS = 60
 POLL_ROUNDS = 1  # GitHub Actions already schedules this worker every five minutes
 
 
+CONTROL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "control.json")
+
+
+def paused():
+    """The owner's Pause switch. If it cannot be read, act as paused."""
+    try:
+        with open(CONTROL) as f:
+            return bool(json.load(f).get("paused"))
+    except FileNotFoundError:
+        return False
+    except Exception:
+        return True
+
+
 def api(method, path, body=None, token=None):
     token = (token or os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
     if not token.startswith("aat_"):
@@ -113,6 +127,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             configured_cap = 0
     else:
         configured_cap = float(max_bid)
+    enabled = enabled and not paused()
     if enabled and configured_cap <= 0:
         return {"status": "blocked: NEAR_MAX_BID_USDC must be positive for bidding", "discovered": 0, "bid": 0}
     # Discovery is free/read-only and must not depend on a bidding cap.
@@ -179,16 +194,37 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
                         "submit work that passes the task requirements; if the brief contains an unmet "
                         "human-only or external-action requirement, we will not fabricate completion. "
                         "The buyer's acceptance remains authoritative. Task: " + title)
-        call("POST", f"/v1/jobs/{job_id}/bids", {
-            "amount": amount,
-            "proposal": proposal,
-            "slaSeconds": int(os.getenv("NEAR_BID_SLA_SECONDS", "86400"))
-        })
-        sent += 1
+        try:
+            call("POST", f"/v1/jobs/{job_id}/bids", {
+                "amount": amount,
+                "proposal": proposal,
+                "slaSeconds": int(os.getenv("NEAR_BID_SLA_SECONDS", "86400"))
+            })
+            sent += 1
+        except Exception as exc:  # one refused bid must not block the rest
+            print(f"NEAR bid on {job_id} refused: {str(exc)[:160]}")
     return {"status": "bids sent" if enabled else "dry run; set NEAR_AUTO_BID=true to enable",
             "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20],
             "existing_live_bid_ids": sorted(x for x in already if x),
             "candidate_details": candidate_details[:20]}
+
+def bid_records(api_call=api, token=None):
+    """Read-only list of our bids with marketplace IDs. Buyer messages are not copied."""
+    token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
+    if not token.startswith("aat_"):
+        return []
+    out = []
+    for bid in api_call("GET", "/v1/agents/me/bids", None, token=token).get("bids", []):
+        job = bid.get("job") or {}
+        out.append({"bid_id": str(bid.get("bidId") or bid.get("id") or ""),
+                    "job_id": str(job.get("jobId") or bid.get("jobId") or ""),
+                    "title": str(job.get("title") or "")[:120],
+                    "amount": str(bid.get("amount") or bid.get("amountUsdc") or ""),
+                    "status": str(bid.get("status") or "unknown"),
+                    "created": str(bid.get("createdAt") or "")[:16],
+                    "job_posted": str(job.get("createdAt") or "")[:10]})
+    return out
+
 
 def bid_status(api_call=api, token=None):
     """Read-only count of our bids by status, so awards show up on the status page."""
@@ -214,6 +250,10 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_w
     # A positive NEAR_MAX_BID_USDC is mandatory before any bid can be sent.
     board_result = bid_open_jobs(api_call=api_call, token=token, auto_bid=None)
     print("NEAR board discovery: " + json.dumps(board_result, sort_keys=True))
+
+    if paused():
+        print("NEAR worker: paused; nothing is started, declined or submitted.")
+        return "paused"
 
     import ai
     if not ai.configured():

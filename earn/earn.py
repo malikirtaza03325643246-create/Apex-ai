@@ -192,7 +192,7 @@ def run_moltjobs(health, ledger, moltjobs=None):
         for item in done:
             if not any(e["url"] == item["url"] and e["stage"] == "submitted" for e in ledger):
                 record(ledger, item["url"], "submitted", "0", "0", item.get("submission_id", item["job_id"]),
-                       "MoltJobs", "USDC", "MoltJobs API accepted submission; artifact saved in repository")
+                       "MoltJobs", "USDC", "MoltJobs API accepted submission; artifact fingerprint in the platform record")
     except Exception as e:
         health["moltjobs_deliveries"] = failed(e)
     try:
@@ -610,6 +610,11 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     lines += ["", "## Workers", "| Worker | Last run |", "|---|---|"]
     lines += [f"| {n} | {w['status']} |" for n, w in state.items()]
     lines += [f"| AI reviewer | {ai_status} |"]
+    near = load("near_bids.json", {})
+    lines += ["", "## NEAR bids (from the marketplace API; a bid is not an award)",
+              f"Checked {near.get('checked', 'never')}.", "| Bid ID | Job | USDC | Status |", "|---|---|---|---|"]
+    lines += [f"| {clean(b['bid_id'])} | {clean(b['title'] or b['job_id']).replace('|', '/')} | {clean(b['amount'])} | {clean(b['status'])} |"
+              for b in near.get("bids", [])] or ["| - | none recorded | - | - |"]
     lines += ["", "## Progress"]
     lines += [f"- {k}: {v}" for k, v in counts(state, ledger, seen, reviews).items()]
     lines += ["", "## Money (USD is self-reported; only the USDC line is checked on-chain)"]
@@ -725,6 +730,8 @@ def main():
             import near_market
             health["near_market_bids"] = near_market.bid_open_jobs()
             health["near_market_bid_status"] = near_market.bid_status()
+            save("near_bids.json", {"checked": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
+                                    "bids": near_market.bid_records()})
         except Exception as e:
             health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         run_moltjobs(health, ledger)

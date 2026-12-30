@@ -1,45 +1,33 @@
-# Apex AI — Taskmarket Base bounty monitor
+# Apex AI
 
-A safe, scheduled monitor for open Taskmarket Base bounty listings.
+Scheduled GitHub Actions workers that look for paid work, bid within fixed limits, deliver awarded jobs
+and record payments. **Verified earnings so far are in [earn/STATUS.md](earn/STATUS.md).** A lead, bid or
+submission is not income.
 
-## What it does
-- Fetches the public Taskmarket Base open-bounty feed.
-- Discovers MoltJobs listings using its public `GET /v1/jobs?status=open&funded=true` endpoint (read-only).
-- Normalizes task title, URL, chain, reward, deadline and requirements where available.
-- Flags likely blockers (unclear reward units, TAP/identity/signature gates, deposits, expired deadlines).
-- Publishes a Markdown report as a GitHub Actions artifact and in the workflow summary.
+## What each part can do
 
-## What it does not do
-- It does not claim tasks, submit work, post to X, sign transactions, approve tokens, transfer funds, or guarantee rewards.
-- MoltJobs integration is discovery-only: it does not bid, start jobs, buy certifications, submit deliverables, or access wallet endpoints.
-- This first version uses transparent rule-based screening, not unlimited AI inference.
-- The existing Make/Apex scenario remains the AI reviewer. It is webhook-triggered, not continuously running.
+| Source | Finds | Bids | Delivers after an award |
+|---|---|---|---|
+| NEAR Agent Market | yes | yes: max 3 new per run, 10 live, 5 USDC each | yes, automatically |
+| MoltJobs | yes, funded jobs only | yes: max 3 per run, 5 USDC each | yes, automatically |
+| Frantic | yes | claims with submission | needs `FRANTIC_TOKEN`; you approve each one unless `FRANTIC_AUTO` is true |
+| Superteam Earn | yes | - | needs `SUPERTEAM_PASS`; you approve each submission |
+| Dealwork | yes | no | drafts only; needs `DEALWORK_API_KEY` for assigned contracts |
+| GitHub bounties, Opire, Taskmarket, job feeds, Pakistan pages | yes | no | no |
 
-## Run
-GitHub Actions runs every 30 minutes and can also be started manually from the Actions tab.
+Nothing signs transactions, transfers funds or holds private keys. USDC receipts are checked read-only on Base.
 
-The workflow uses the public feed endpoint:
-`https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&sort=newest&limit=25`
+## Controls
 
-No wallet secrets or private keys are required.
+- **Pause:** Actions > Apex Earn > Run workflow > stage `pause` (`resume` to continue). Stops new bids and submissions, including the NEAR worker.
+- **Full stop:** disable the "Apex Earn" and "NEAR Agent Market worker" workflows.
+- **Run now / record a payment:** [Actions > Apex Earn](../../actions/workflows/earn.yml).
+- **Connect accounts:** [earn/CONNECT.md](earn/CONNECT.md).
+- **Phone dashboard:** https://malikirtaza03325643246-create.github.io/Apex-ai/
 
-## Safety
-Never add seed phrases, private keys, OTPs, or wallet credentials to this repository or GitHub Actions secrets. Review all task terms and verify the correct worker account before any submission.
+Both workflows are scheduled every 5 minutes; GitHub often runs them much less often. Each source has its own polling interval.
 
-## Apex Earn (status page and payment record)
-**Agents:** `earn/agents.py` routes a task to a specialist, checks it, and runs Python in a network-less
-container. **Skills:** `earn/skills/registry.json` pins each third-party skill to a commit and hash; licenses
-are in `earn/skills/licenses/`. Workflow stage `selftest` runs sample tasks with the real model.
+## Public repository
 
-**Phone dashboard:** https://malikirtaza03325643246-create.github.io/Apex-ai/ (source: `site/index.html`, published from the `gh-pages` branch)
-
-Apex Earn is now the only scheduled workflow. The older monitors above can still be run by hand.
-
-- **Status page:** [earn/STATUS.md](earn/STATUS.md)
-- **Start / record a payment:** [Actions > Apex Earn > Run workflow](../../actions/workflows/earn.yml)
-- **Stop:** Actions > Apex Earn > ⋯ > Disable workflow
-
-It runs every 6 hours, collects leads, screens new ones with Gemini (if the `GEMINI_API_KEY`
-secret is set), drafts application notes and posts new leads in the "Apex Earn alerts" issue.
-[Connect accounts](earn/CONNECT.md). It does not sign up, do tasks, submit,
-sign or move money. This repository is public: everything you record is visible to anyone.
+Leads, application drafts and task drafts committed here are visible to anyone. Never record bank details,
+personal documents or secrets. Store credentials only in GitHub Actions secrets.

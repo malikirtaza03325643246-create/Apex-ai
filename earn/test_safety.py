@@ -69,6 +69,30 @@ class Near(unittest.TestCase):
         api = lambda method, path, body=None, token=None: {"bids": [{"status": "pending"}, {"status": "pending"}]}
         self.assertEqual(near_market.bid_status(api, "aat_x"), "2 pending")
 
+class Pause(unittest.TestCase):
+    def test_pause_stops_bids_and_submissions(self):
+        sent = []
+        def api(method, path, body=None, token=None):
+            if method == "POST":
+                sent.append(path)
+            if path == "/v1/jobs/board":
+                return {"jobs": [{"jobId": "j", "status": "open", "budgetToken": "USDC", "budgetAmount": "5",
+                                  "title": "Write an article", "description": "A writing task with enough detail"}]}
+            return {}
+        with mock.patch.object(near_market, "paused", lambda: True), \
+             mock.patch.dict(os.environ, {"NEAR_AGENT_API_TOKEN": "aat_x"}):
+            near_market.bid_open_jobs(api_call=api, max_bid=5, auto_bid=True)
+            self.assertEqual(near_market.run(api_call=api, polls=1), "paused")
+        self.assertEqual(sent, [])
+
+class BidRecords(unittest.TestCase):
+    def test_ids_and_amounts_without_messages(self):
+        api = lambda m, p, b=None, token=None: {"bids": [{"bidId": "b1", "amount": "5", "status": "pending",
+                                                        "message": "private", "job": {"jobId": "j", "title": "T"}}]}
+        row = near_market.bid_records(api, "aat_x")[0]
+        self.assertEqual((row["bid_id"], row["amount"], row["status"]), ("b1", "5", "pending"))
+        self.assertNotIn("private", json.dumps(row))
+
 class Opire(unittest.TestCase):
     def test_only_open_unclaimed_bounties(self):
         row = {"url": "https://github.com/o/r/issues/1", "title": "Fix", "pendingPrice": {"unit": "USD_CENT", "value": 5000}}
