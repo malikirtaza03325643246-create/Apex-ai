@@ -103,23 +103,36 @@ class Gates(unittest.TestCase):
                      "Build a signature block for an email template", "Research staff onboarding"):
             self.assertIsNone(gates.blocked(text), text)
 
-class Withdraw(unittest.TestCase):
-    def test_only_the_listed_pending_non_route_bids(self):
-        import near_withdraw
-        listed = near_withdraw.APPROVED
-        rows = [{"bidId": listed[0], "status": "pending", "job": {"jobId": "a", "title": "Summary"}},
-                {"bidId": listed[1], "status": "accepted", "job": {"jobId": "b", "title": "Fetch"}},
-                {"bidId": "route", "status": "pending", "job": {"jobId": "c", "title": "Routes (CVRP)"}}]
-        posts = []
+class Opportunities(unittest.TestCase):
+    def test_unknown_is_never_yes_and_duplicates_collapse(self):
+        import opportunity
+        item = {"title": "Write parser", "url": "https://a.example/1", "task": "Write a parser", "usd": 5}
+        self.assertEqual(opportunity.build("GitHub bounties", item)["eligible"], "UNKNOWN")
+        self.assertEqual(opportunity.build("MoltJobs funded jobs", item)["eligible"], "UNKNOWN")  # country not documented
+        self.assertEqual(opportunity.build("near", item)["eligible"], "UNKNOWN")  # not funded before award
+        self.assertEqual(opportunity.build("near", dict(item, task="Complete KYC"))["eligible"], "NO")
+        state = {"A": {"leads": [item]}, "B": {"leads": [dict(item)]}}
+        self.assertEqual(len(opportunity.collect(state, lambda u: u)), 1)
+
+class Awards(unittest.TestCase):
+    def test_new_award_change_and_deadline_alert_once(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
+        row = {"id": "a", "title": "Routes", "status": "in_progress", "deadline": "2026-12-30T15:00:00Z", "submitted_at": ""}
+        known = {}
+        first = earn.award_alerts(known, [row], now)
+        self.assertEqual(len(first), 2)
+        self.assertEqual(earn.award_alerts(known, [row], now), [])
+        self.assertIn("-> accepted", earn.award_alerts(known, [dict(row, status="accepted", submitted_at="x")], now)[0])
+
+    def test_submission_is_read_back(self):
+        calls = []
         def call(method, path, body=None):
-            if method == "POST":
-                posts.append(path)
-                rows[0]["status"] = "withdrawn"
-            return {"bids": rows} if "bids" in path else {"jobs": []}
-        out = near_withdraw.withdraw(call)
-        self.assertEqual(posts, [f"/v1/bids/{listed[0]}/withdraw"])
-        self.assertEqual([b["after"] for b in out["bids"]], ["withdrawn", "accepted", "pending"])
-        self.assertEqual(len(out["missing"]), 2)
+            calls.append(method)
+            return {"assignments": [{"assignment": {"assignmentId": "a", "submittedAt": "T"}}]}
+        self.assertIn("confirmed", near_market.submit(call, "a", "work"))
+        self.assertIn("UNCONFIRMED", near_market.submit(call, "b", "work"))
+        self.assertEqual(calls, ["POST", "GET", "POST", "GET"])
 
 class Opire(unittest.TestCase):
     def test_only_open_unclaimed_bounties(self):

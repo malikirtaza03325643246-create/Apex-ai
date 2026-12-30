@@ -3,6 +3,7 @@ It never submits work, signs up anywhere or touches money."""
 import hashlib, json, os, re, sys, urllib.parse, urllib.request
 import gates
 import money
+import opportunity
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -528,6 +529,29 @@ def clean(text):
 def link(url):
     return urllib.parse.quote(url, safe=":/?&=%#-._~")
 
+def award_alerts(known, current, now):
+    """Merge the latest assignments into the history. Returns alert lines for new awards,
+    status changes and deadlines closer than 6 hours."""
+    lines = []
+    for row in current:
+        old = known.get(row["id"], {})
+        name = clean(row["title"] or row["id"])
+        if not old:
+            lines.append(f"AWARDED on NEAR: {name} (status {row['status']})")
+        elif old.get("status") != row["status"]:
+            lines.append(f"NEAR job {name}: status {old.get('status')} -> {row['status']}")
+        entry = {**old, **row, "seen": f"{now:%Y-%m-%d %H:%M} UTC"}
+        if row["deadline"] and not row["submitted_at"] and not old.get("warned"):
+            try:
+                left = datetime.fromisoformat(row["deadline"].replace("Z", "+00:00")) - now
+                if left < timedelta(hours=6):
+                    lines.append(f"DEADLINE: {name} is due {row['deadline']} and is not submitted")
+                    entry["warned"] = True
+            except ValueError:
+                pass
+        known[row["id"]] = entry
+    return lines
+
 def alert_text(leads, reviews):
     lines = [f"- [{clean(x['title'])}]({link(x['url'])}) ({reviews.get(x['url'], {}).get('verdict', 'unscreened')})"
              for x in leads if reviews.get(x["url"], {}).get("verdict") != "skip"]
@@ -621,6 +645,17 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
               f"Checked {near.get('checked', 'never')}.", "| Bid ID | Job | USDC | Status |", "|---|---|---|---|"]
     lines += [f"| {clean(b['bid_id'])} | {clean(b['title'] or b['job_id']).replace('|', '/')} | {clean(b['amount'])} | {clean(b['status'])} |"
               for b in near.get("bids", [])] or ["| - | none recorded | - | - |"]
+    held = load("near_assignments.json", {})
+    lines += ["", "## NEAR awards"] + ([f"- {clean(a['title'] or i)} · {clean(a['status'])}"
+              + (f" · held {clean(a['amount'])}" if a.get("amount") else "")
+              + (f" · auto-accepts {clean(a['auto_accept_at'])}" if a.get("auto_accept_at") else "")
+              + (f" · due {clean(a['deadline'])}" if a["deadline"] else "")
+              + (f" · submitted {clean(a['submitted_at'])}" if a["submitted_at"] else "")
+              for i, a in held.items()] or ["- none"])
+    totals_by = opportunity.summary(load("opportunities.json", []))
+    lines += ["", "## Eligibility of listed opportunities",
+              "YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.",
+              f"- YES: {totals_by['YES']} · NO: {totals_by['NO']} · UNKNOWN: {totals_by['UNKNOWN']}"]
     lines += ["", "## Progress"]
     lines += [f"- {k}: {v}" for k, v in counts(state, ledger, seen, reviews).items()]
     lines += ["", "## Money (USD is self-reported; only the USDC line is checked on-chain)"]
@@ -651,6 +686,7 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     return "\n".join(lines) + "\n"
 
 def main():
+    awards = []
     ledger, state, seen = load("ledger.json", []), load("workers.json", {}), load("seen.json", {})
     reviews = load("reviews.json", {})
     stage = os.getenv("STAGE") or "search"
@@ -738,6 +774,10 @@ def main():
             health["near_market_bid_status"] = near_market.bid_status()
             save("near_bids.json", {"checked": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
                                     "bids": near_market.bid_records()})
+            history = load("near_assignments.json", {})
+            awards = award_alerts(history, near_market.assignment_records(), datetime.now(timezone.utc))
+            save("near_assignments.json", history)
+            health["near_checked"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
         except Exception as e:
             health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         run_moltjobs(health, ledger)
@@ -756,7 +796,8 @@ def main():
         health["ai_failed"] = ai_status.startswith("failed")
         save("health.json", health)
         # ordinary job listings are not worth a notification; only real paid tasks are
-        (ROOT / "alert.md").write_text(alert_text([x for x in new if x.get("task")], reviews) +
+        save("opportunities.json", opportunity.collect(state, canonical_url))
+        (ROOT / "alert.md").write_text("".join(f"{line}\n" for line in awards) + alert_text([x for x in new if x.get("task")], reviews) +
                                        "".join(f"\nFailing: {n}. Check the Actions log.\n" for n in broken) +
                                        "".join(f"\nWork ready, needs your review and submission: {link(u)}\n" for u in ready) +
                                        "".join(f"\nApproval needed before submitting: {link(u)}\n" for u in waiting))

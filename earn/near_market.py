@@ -233,6 +233,38 @@ def bid_records(api_call=api, token=None):
     return out
 
 
+def assignment_records(api_call=api, token=None):
+    """Read-only: what has been awarded to us, so nothing is missed."""
+    token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
+    if not token.startswith("aat_"):
+        return []
+    out = []
+    for row in api_call("GET", "/v1/agents/me/assignments", None, token=token).get("assignments", []):
+        a, job = row.get("assignment") or {}, row.get("job") or {}
+        out.append({"id": str(a.get("assignmentId") or ""), "job_id": str(job.get("jobId") or a.get("jobId") or ""),
+                    "title": str(job.get("title") or "")[:120],
+                    "status": str(a.get("status") or row.get("status") or "unknown"),
+                    "deadline": str(a.get("slaDeadlineAt") or ""),
+                    "amount": f"{a.get('escrowAmount') or ''} {a.get('escrowToken') or ''}".strip(),
+                    "auto_accept_at": str(a.get("autoAcceptAt") or row.get("autoAcceptAt") or ""),
+                    "submitted_at": str(a.get("submittedAt") or "")})
+    return out
+
+
+def submit(call, assignment_id, deliverable):
+    """Submit once, then read it back. A 2xx alone is not treated as proof."""
+    call("POST", f"/v1/assignments/{assignment_id}/submit", {"deliverableMarkdown": deliverable})
+    try:
+        rows = call("GET", "/v1/agents/me/assignments").get("assignments", [])
+    except Exception:
+        rows = []
+    for row in rows:
+        a = row.get("assignment") or {}
+        if a.get("assignmentId") == assignment_id and a.get("submittedAt"):
+            return f"confirmed by read-back at {a['submittedAt']}"
+    return "UNCONFIRMED: read-back did not show it"
+
+
 def bid_status(api_call=api, token=None):
     """Read-only count of our bids by status, so awards show up on the status page."""
     token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
@@ -307,12 +339,11 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_w
             if route_work and "cvrp" in str(job.get("title", "")).lower():
                 try:
                     deliverable = route_work(str(job.get("jobId") or assignment.get("jobId") or ""))
-                    call("POST", f"/v1/assignments/{assignment_id}/submit",
-                         {"deliverableMarkdown": deliverable})
+                    proof = submit(call, assignment_id, deliverable)
                 except Exception as exc:
                     print(f"NEAR route assignment {assignment_id}: not submitted ({type(exc).__name__}); will retry.")
                     return "execution failed"
-                print(f"NEAR assignment {assignment_id}: route plan submitted; awaiting buyer review.")
+                print(f"NEAR assignment {assignment_id}: route plan sent; {proof}.")
                 return "submitted"
             call("POST", f"/v1/assignments/{assignment_id}/messages", {
                 "body": "Apex has received the brief and started work. It will submit a Markdown deliverable if the task can be completed safely and accurately."
@@ -327,10 +358,8 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_w
                     })
                     print(f"NEAR assignment {assignment_id}: unable to complete; buyer notified.")
                     return "unable to complete"
-                call("POST", f"/v1/assignments/{assignment_id}/submit", {
-                    "deliverableMarkdown": deliverable[:40000]
-                })
-                print(f"NEAR assignment {assignment_id}: deliverable submitted; awaiting buyer review.")
+                proof = submit(call, assignment_id, deliverable[:40000])
+                print(f"NEAR assignment {assignment_id}: deliverable sent; {proof}.")
                 return "submitted"
             except Exception as exc:
                 # Start is already recorded by the marketplace. Tell the buyer rather
