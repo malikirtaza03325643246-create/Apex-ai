@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30 18:18 UTC",
+  "updated": "2026-12-30 18:41 UTC",
   "last_ok": "2026-12-30 18:18 UTC",
   "counts": {
     "opportunities discovered": 52,
@@ -219,7 +219,7 @@
     "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "AI reviewer": "resumed; runs on the next search",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",

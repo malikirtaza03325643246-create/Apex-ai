@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 18:18 UTC. Last successful search: 2026-12-30 18:18 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 18:41 UTC. Last successful search: 2026-12-30 18:18 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -25,7 +25,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | resumed; runs on the next search |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
 Checked 2026-12-30 18:18 UTC.
