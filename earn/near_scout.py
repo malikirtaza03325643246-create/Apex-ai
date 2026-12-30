@@ -28,6 +28,24 @@ def measure(data, seconds):
     base = float(data["baseline_length"])
     return {"baseline": base, "ours": total, "improvement_percent": round(100 * (base - total) / base, 2)}
 
+MIN_PERCENT = 2.0  # the route buyer pays only at or above this improvement
+
+def get(path):
+    return api("GET", path)
+
+def deliverable(job_id, seconds=150):
+    """The submission for an awarded route job. Raises rather than submit a plan that would not pay."""
+    data = instance(job_id, get, download)
+    if not data:
+        raise RuntimeError("no route file")
+    routes, total = cvrp.solve(data["coords"], data["demand"], data["capacity"], seconds)
+    percent = 100 * (data["baseline_length"] - total) / data["baseline_length"]
+    if not cvrp.check(routes, data["demand"], data["capacity"]) or percent < MIN_PERCENT:
+        raise RuntimeError("plan below the payment threshold")
+    return (f"Total length **{total}** against your baseline {data['baseline_length']} "
+            f"({percent:.2f}% shorter). {len(routes)} routes; every customer once; no route over capacity.\n\n"
+            "```json\n" + json.dumps({"routes": routes}, separators=(",", ":")) + "\n```\n")
+
 def download(path):
     import urllib.request
     req = urllib.request.Request(BASE + path, headers={
@@ -53,4 +71,4 @@ if __name__ == "__main__":
     if not os.getenv("NEAR_AGENT_API_TOKEN", "").strip().startswith("aat_"):
         print("NEAR scout: skipped; no NEAR_AGENT_API_TOKEN")
     else:
-        scout(lambda path: api("GET", path), download)
+        scout(get, download)

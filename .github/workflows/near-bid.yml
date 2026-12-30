@@ -1,0 +1,16 @@
+name: NEAR approved bids
+on:
+  push:
+    branches: [main]
+    paths: ["earn/near_approved_bids.json"]
+permissions:
+  contents: read
+jobs:
+  bid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python earn/near_bid.py
+        env:
+          NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}

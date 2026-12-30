@@ -139,7 +139,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20],
             "candidate_details": candidate_details[:20]}
 
-def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
+def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_work=None):
     token = os.getenv("NEAR_AGENT_API_TOKEN", "").strip()
     if not token.startswith("aat_"):
         print("NEAR worker: skipped; add NEAR_AGENT_API_TOKEN in GitHub Actions secrets.")
@@ -159,6 +159,9 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
     if do_work is None:
         import agents
         do_work = agents.deliver
+    if route_work is None:
+        import near_scout
+        route_work = near_scout.deliverable
 
     def call(method, path, body=None):
         return api_call(method, path, body, token=token)
@@ -180,6 +183,17 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
                 continue
 
             call("POST", f"/v1/assignments/{assignment_id}/start")
+            job = row.get("job") or {}
+            if route_work and "cvrp" in str(job.get("title", "")).lower():
+                try:
+                    deliverable = route_work(str(job.get("jobId") or assignment.get("jobId") or ""))
+                    call("POST", f"/v1/assignments/{assignment_id}/submit",
+                         {"deliverableMarkdown": deliverable})
+                except Exception as exc:
+                    print(f"NEAR route assignment {assignment_id}: not submitted ({type(exc).__name__}); will retry.")
+                    return "execution failed"
+                print(f"NEAR assignment {assignment_id}: route plan submitted; awaiting buyer review.")
+                return "submitted"
             call("POST", f"/v1/assignments/{assignment_id}/messages", {
                 "body": "Apex has received the brief and started work. It will submit a Markdown deliverable if the task can be completed safely and accurately."
             })

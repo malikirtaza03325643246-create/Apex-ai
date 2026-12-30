@@ -2,7 +2,7 @@ name: NEAR Agent Market worker
 on:
   push:
     branches: [main]
-    paths: ["earn/near_market.py", "earn/test_near_market.py", ".github/workflows/near-market.yml"]
+    paths: ["earn/near_market.py", "earn/near_scout.py", "earn/cvrp.py", "earn/test_near_market.py", ".github/workflows/near-market.yml"]
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
