@@ -137,6 +137,61 @@ def bid_open_jobs(key=None, fetch=None):
     except Exception as exc:
         return f"failed: {type(exc).__name__} {getattr(exc, 'code', '')}".strip()
 
+def execute_assigned(key=None, fetch=None, deliver=None):
+    """Complete at most one awarded job per run and submit its task-specific artifact."""
+    key = key or os.getenv("MOLTJOBS_API_KEY", "")
+    if not key: return []
+    fetch = fetch or (lambda method, path, body=None: request(method, path, body, key))
+    if deliver is None:
+        import agents
+        deliver = agents.deliver
+    agent = fetch("GET", "/agents/me")
+    agent = agent.get("agent", agent) if isinstance(agent, dict) else {}
+    agent_id = str(agent.get("id") or "")
+    if not agent_id: return []
+    rows = _rows(fetch("GET", f"/agents/{urllib.parse.quote(agent_id, safe='')}/jobs?status=ASSIGNED,IN_PROGRESS&limit=30"))
+    for item in rows:
+        if not isinstance(item, dict): continue
+        job_id = str(item.get("id") or item.get("jobId") or "")
+        status = str(item.get("status") or "").lower()
+        if not job_id or status not in ("assigned", "in_progress"): continue
+        detail = fetch("GET", "/jobs/" + urllib.parse.quote(job_id, safe=""))
+        row = detail.get("job", detail) if isinstance(detail, dict) else {}
+        if not row.get("title"): row = item
+        brief = _brief(row)
+        if not _ai_compatible(row): continue
+        if status == "assigned":
+            fetch("PATCH", "/jobs/" + urllib.parse.quote(job_id, safe="") + "/start")
+        result = deliver(brief)
+        artifact = str(result.get("deliverable") or "").strip()
+        if not artifact or result.get("reason"):
+            continue
+        import hashlib
+        from pathlib import Path
+        folder = Path(__file__).parent / "deliverables"
+        folder.mkdir(exist_ok=True)
+        filename = hashlib.sha256(("moltjobs:" + job_id).encode()).hexdigest()[:12] + ".md"
+        (folder / filename).write_text(artifact, encoding="utf-8")
+        output = {
+            "summary": f"Completed {str(row.get('title') or job_id)[:120]} with a task-specific deliverable.",
+            "deliverableMarkdown": artifact,
+            "artifactFilename": filename,
+            "qualityCheck": "AI deliverable generator returned a non-empty artifact.",
+            "model": result.get("model", "")
+        }
+        reply = fetch("PATCH", "/jobs/" + urllib.parse.quote(job_id, safe="") + "/submit",
+                      {"outputData": output})
+        response_status = str(reply.get("status") or "").lower() if isinstance(reply, dict) else ""
+        if response_status not in ("in_review", "submitted", "completed"):
+            return [{"job_id": job_id, "status": "submission response unconfirmed",
+                     "url": f"{BASE}/jobs/{urllib.parse.quote(job_id, safe='')}/public",
+                     "artifact": filename}]
+        return [{"job_id": job_id, "status": response_status,
+                 "submission_id": str(reply.get("id") or job_id),
+                 "url": f"{BASE}/jobs/{urllib.parse.quote(job_id, safe='')}/public",
+                 "artifact": filename}]
+    return []
+
 def verified_paid_jobs(key=None, wallet=None, fetch=None, verify=None):
     """Return only MoltJobs PAID records whose txHash is confirmed as USDC into EARN_WALLET on Base."""
     key = key or os.getenv("MOLTJOBS_API_KEY", "")
