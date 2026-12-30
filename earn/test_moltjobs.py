@@ -35,7 +35,7 @@ class MoltJobsTests(unittest.TestCase):
             if path.startswith("/jobs/"):
                 return next(x for x in rows if x["id"] == path.split("/")[-1])
             raise AssertionError(path)
-        result = moltjobs.bid_open_jobs(key="mj_live_test", fetch=fetch)
+        result = moltjobs.bid_open_jobs(key="mj_live_test", fetch=fetch, auto_bid=True)
         self.assertIn("3 bids placed", result)
         self.assertEqual(len(posts), 3)
         self.assertEqual([p[1]["amountUsdc"] for p in posts], ["4.00", "5.00", "3.00"])
