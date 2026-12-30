@@ -93,6 +93,16 @@ class BidRecords(unittest.TestCase):
         self.assertEqual((row["bid_id"], row["amount"], row["status"]), ("b1", "5", "pending"))
         self.assertNotIn("private", json.dumps(row))
 
+class Gates(unittest.TestCase):
+    def test_hard_blocks_and_ordinary_work(self):
+        import gates
+        for text in ("Send a deposit to start", "Staking required", "Complete KYC first", "Join a phone call",
+                     "Post it from your own X account", "No AI please, human-only", "Share your private key"):
+            self.assertIsNotNone(gates.blocked(text), text)
+        for text in ("Write a Python parser with tests", "Translate this article into Urdu",
+                     "Build a signature block for an email template", "Research staff onboarding"):
+            self.assertIsNone(gates.blocked(text), text)
+
 class Opire(unittest.TestCase):
     def test_only_open_unclaimed_bounties(self):
         row = {"url": "https://github.com/o/r/issues/1", "title": "Fix", "pendingPrice": {"unit": "USD_CENT", "value": 5000}}

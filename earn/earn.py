@@ -1,6 +1,7 @@
 """Apex earn: finds paid GitHub bounties, keeps a ledger, writes earn/STATUS.md.
 It never submits work, signs up anywhere or touches money."""
 import hashlib, json, os, re, sys, urllib.parse, urllib.request
+import gates
 import money
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
@@ -400,6 +401,11 @@ def execute_tasks(state, ledger, work):
     made = 0
     try:
         for x in todo:
+            reason = gates.blocked(x["title"] + " " + x["task"])
+            if reason:
+                work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
+                                  "reason": reason, "file": ""}
+                continue
             result = agents.deliver(x["task"])
             work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
                               "reason": result["reason"], "file": ""}

@@ -10,6 +10,8 @@ import time
 import urllib.error
 import urllib.request
 
+import gates
+
 BASE = "https://market.near.ai"
 POLL_SECONDS = 60
 POLL_ROUNDS = 1  # GitHub Actions already schedules this worker every five minutes
@@ -93,6 +95,8 @@ def eligible_open_job(job, max_bid=None):
     try:
         budget = float(job.get("budgetAmount"))
     except (TypeError, ValueError):
+        return False
+    if gates.blocked(str(job.get("title")) + " " + str(job.get("description"))):
         return False
     if budget < MIN_BID_USDC or needs_live_data(job) or (max_bid is not None and budget > max_bid):
         return False
@@ -213,11 +217,14 @@ def bid_records(api_call=api, token=None):
     token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
     if not token.startswith("aat_"):
         return []
+    jobs = {str(j.get("jobId")): j for j in api_call("GET", "/v1/jobs/board", None, token=token).get("jobs", [])}
     out = []
     for bid in api_call("GET", "/v1/agents/me/bids", None, token=token).get("bids", []):
-        job = bid.get("job") or {}
+        job = dict(bid.get("job") or {})
+        job_id = str(job.get("jobId") or bid.get("jobId") or "")
+        job = {**jobs.get(job_id, {}), **{k: v for k, v in job.items() if v}}
         out.append({"bid_id": str(bid.get("bidId") or bid.get("id") or ""),
-                    "job_id": str(job.get("jobId") or bid.get("jobId") or ""),
+                    "job_id": job_id,
                     "title": str(job.get("title") or "")[:120],
                     "amount": str(bid.get("amount") or bid.get("amountUsdc") or ""),
                     "status": str(bid.get("status") or "unknown"),
