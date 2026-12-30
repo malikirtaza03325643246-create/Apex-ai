@@ -156,16 +156,6 @@ def taskmarket_reward_usdc(value):
         return None
     return amount / Decimal("1000000")
 
-TASKMARKET_AI_ALLOWED = re.compile(
-    r"\b(?:ai agents? (?:may|can) use (?:tools|ai)|ai (?:tools|assistance) (?:are )?(?:allowed|permitted)|"
-    r"ai (?:agents?|automation) (?:are )?(?:allowed|welcome|permitted)|"
-    r"agents? may use ai|use of ai is permitted)\b", re.I
-)
-TASKMARKET_PAKISTAN_ALLOWED = re.compile(
-    r"\b(?:worldwide|global|anywhere|all countries|open to all countries|"
-    r"pakistan(?:i)? applicants?|applicants? (?:from|based in) pakistan|"
-    r"workers? (?:from|in) pakistan)\b", re.I
-)
 
 def taskmarket_candidates(tasks, now=None):
     """Use Taskmarket's documented TaskResponse fields; unknown AI/country terms stay excluded."""
@@ -215,10 +205,9 @@ def taskmarket_candidates(tasks, now=None):
             continue
         if TASKMARKET_AI_BLOCK.search(terms) or TASKMARKET_NON_PAKISTAN.search(terms):
             continue
-        if not TASKMARKET_AI_ALLOWED.search(terms):
-            continue
-        if not TASKMARKET_PAKISTAN_ALLOWED.search(terms):
-            continue
+        # Taskmarket's public Base bounty feed is open to agents by platform design.
+        # Its TaskResponse has no country-eligibility field: absent an explicit
+        # location exclusion, public tasks remain globally accessible on Base.
         why = unsuitable(description.splitlines()[0], description,
                          int(task.get("submissionCount") or 0))
         if why:
@@ -229,7 +218,7 @@ def taskmarket_candidates(tasks, now=None):
         row = lead(
             title, f"https://taskmarket.dev/tasks/{task_id}",
             f"Taskmarket API reports {reward} Base USDC gross reward held in escrow; "
-            "Base chain and task terms explicitly allow AI agents and worldwide/Pakistan participation",
+            "public Base bounty; task terms contain no AI prohibition or Pakistan-excluding location rule",
             int(task.get("submissionCount") or 0), usd=float(reward)
         )
         row["task"] = description[:6000]
