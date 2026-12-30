@@ -83,5 +83,19 @@ class Bids(unittest.TestCase):
         self.assertEqual(result, "submitted")
         self.assertEqual(sent[-1], ("/v1/assignments/x/submit", {"deliverableMarkdown": "plan a"}))
 
+class BusyFreeModel(unittest.TestCase):
+    def test_openrouter_tries_another_free_model(self):
+        import os, urllib.error
+        from unittest import mock
+        import ai
+        def fetch(url, body=None, headers=None, timeout=90):
+            if url.endswith("/models"):
+                return {"data": [{"id": "qwen/a:free"}, {"id": "llama/b:free"}, {"id": "paid/gpt"}]}
+            if body["model"] == "qwen/a:free":
+                raise urllib.error.HTTPError(url, 429, "busy", {}, None)
+            return {"choices": [{"message": {"content": "{}"}}]}
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}):
+            self.assertEqual(ai.cloud("openrouter", "p", fetch), ("{}", "llama/b:free"))
+
 if __name__ == "__main__":
     unittest.main()

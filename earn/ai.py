@@ -11,7 +11,7 @@ VERDICTS = ("apply", "check", "skip")
 CLOUD = {
     "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1", [r"llama-3\.3-70b", r"gpt-oss-120b", r"qwen", r"llama"]),
     "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1",
-                   [r"gpt-oss-120b.*:free$", r"qwen.*:free$", r"llama.*:free$", r":free$"]),  # free models only
+                   [r"gpt-oss-120b.*:free$", r"qwen.*:free$", r"llama.*:free$", r"gemma.*:free$", r":free$"]),  # free models only
     "cerebras": ("CEREBRAS_API_KEY", "https://api.cerebras.ai/v1", [r"gpt-oss", r"llama-3\.3", r"qwen", r"llama"]),
     "mistral": ("MISTRAL_API_KEY", "https://api.mistral.ai/v1", [r"^mistral-small-latest$", r"mistral-small"]),
 }
@@ -93,10 +93,18 @@ def choose(ids, preferences):
 def cloud(name, prompt_text, fetch=request):
     secret, base, preferences = CLOUD[name]
     auth = {"Authorization": "Bearer " + os.environ[secret]}
-    model = choose([m["id"] for m in fetch(base + "/models", None, auth)["data"]], preferences)
-    reply = fetch(base + "/chat/completions", {"model": model, "temperature": 0.2, "max_tokens": 4000,
-                  "messages": [{"role": "user", "content": prompt_text}]}, auth)
-    return reply["choices"][0]["message"]["content"], model
+    ids = [m["id"] for m in fetch(base + "/models", None, auth)["data"]]
+    for attempt in range(4):
+        model = choose(ids, preferences)
+        try:
+            reply = fetch(base + "/chat/completions", {"model": model, "temperature": 0.2, "max_tokens": 4000,
+                          "messages": [{"role": "user", "content": prompt_text}]}, auth)
+            return reply["choices"][0]["message"]["content"], model
+        except Exception as e:
+            # A busy free model says 429 or 5xx while others still answer.
+            if name != "openrouter" or attempt == 3 or getattr(e, "code", 0) not in (404, 429, 502, 503):
+                raise
+            ids = [i for i in ids if i != model]
 
 def start_local(model, run=subprocess.run, fetch=request, sleep=time.sleep):
     """Start the model server on first need. The container gets no secrets."""
