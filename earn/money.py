@@ -24,6 +24,11 @@ def usdc_received(tx, wallet, call=rpc):
     receipt = call("eth_getTransactionReceipt", [tx])
     if not receipt or receipt.get("status") != "0x1":
         raise ValueError("transaction not found or failed")
+    block_number = int(receipt.get("blockNumber", "0x0"), 16)
+    latest_block = int(call("eth_blockNumber", []), 16)
+    confirmations = latest_block - block_number + 1
+    if block_number <= 0 or confirmations < 12:
+        raise ValueError(f"payment not sufficiently confirmed on Base: {confirmations} confirmations; need 12")
     to = "0x" + wallet[2:].lower().rjust(64, "0")
     units = sum(int(l["data"], 16) for l in receipt["logs"]
                 if l["address"].lower() == USDC and len(l["topics"]) == 3
