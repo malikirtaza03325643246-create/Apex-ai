@@ -103,6 +103,11 @@ class Taskmarket(unittest.TestCase):
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
 
+    def test_taskmarket_worker_uses_updated_candidate_signature(self):
+        got = earn.taskmarket_worker(fetch_tasks=lambda: [self.task()])
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
+
     def test_taskmarket_flags_are_used_only_after_strict_worker_validation(self):
         import opportunity
         item = {"url": "https://taskmarket.dev/tasks/1", "title": "Build parser",
