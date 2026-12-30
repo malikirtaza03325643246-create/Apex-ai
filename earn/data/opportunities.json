@@ -60,12 +60,12 @@
     "funded": "UNKNOWN",
     "pakistan": "UNKNOWN",
     "ai_allowed": "UNKNOWN",
-    "human_action": "UNKNOWN",
-    "blocker": "",
+    "human_action": "YES",
+    "blocker": "requires phone, video, identity, or physical action",
     "payout": "",
     "submission": "",
     "funding_evidence": "",
-    "eligible": "UNKNOWN"
+    "eligible": "NO"
   },
   {
     "source": "Pakistan listings",
