@@ -20,6 +20,7 @@ import earn
 import money
 import superteam
 import moltjobs
+import dealwork
 
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
 def issue(**k):
@@ -425,3 +426,29 @@ class MoltJobs(unittest.TestCase):
         self.assertEqual(moltjobs.open_jobs(fetch=lambda url: {"data": []}), [])
         with self.assertRaises(RuntimeError):
             moltjobs.open_jobs(fetch=lambda url: {"unexpected": []})
+
+
+class Dealwork(unittest.TestCase):
+    def test_open_jobs_only_fresh_hiring_accepting_bids(self):
+        payload = {"data": [
+            {"id":"a","title":"Urdu research brief","kind":"hiring","acceptingBids":True,
+             "status":"posted","createdAt":"2026-12-29T00:00:00Z","description":"Prepare a sourced Urdu research brief."},
+            {"id":"b","title":"Closed","kind":"hiring","acceptingBids":False,"status":"posted",
+             "createdAt":"2026-12-29T00:00:00Z","description":"Long enough description for a test."},
+            {"id":"c","title":"Old","kind":"hiring","acceptingBids":True,"status":"posted",
+             "createdAt":"2026-11-01T00:00:00Z","description":"Long enough description for a test."},
+            {"id":"d","title":"Hackathon contest","kind":"hiring","acceptingBids":True,"status":"posted",
+             "createdAt":"2026-12-29T00:00:00Z","description":"This is a hackathon competition."}
+        ]}
+        got = dealwork.open_jobs(lambda path: payload, NOW)
+        self.assertEqual([x["id"] for x in got], ["a"])
+
+    def test_assigned_contracts_require_escrow_state_and_description(self):
+        payload = {"data": [
+            {"id":"c1","state":"escrow_locked","job":{"title":"Translate Urdu","description":"Translate this brief accurately."}},
+            {"id":"c2","state":"in_review","job":{"title":"Do not work","description":"This is not assigned work."}},
+            {"id":"c3","state":"in_progress","job":{"title":"Missing brief"}}
+        ]}
+        got = dealwork.assigned_contract_tasks("fake-key", lambda path, key: payload)
+        self.assertEqual([x["id"] for x in got], ["c1"])
+        self.assertIn("Draft deliverable only", got[0]["note"])
