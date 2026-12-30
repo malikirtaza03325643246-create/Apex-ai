@@ -3,7 +3,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "Remotive jobs": {
@@ -25,7 +25,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "Taskmarket Base": {
@@ -33,7 +33,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "last_success": "2026-12-30T14:49:44.508450+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -131,7 +131,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "Himalayas jobs": {
@@ -144,19 +144,19 @@
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2026-12-30T14:40:18.752753+00:00"
   },
   "We Work Remotely jobs": {
