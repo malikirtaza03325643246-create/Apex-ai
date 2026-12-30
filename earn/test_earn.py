@@ -99,6 +99,15 @@ class Taskmarket(unittest.TestCase):
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
 
+    def test_taskmarket_flags_are_used_only_after_strict_worker_validation(self):
+        import opportunity
+        item = {"url": "https://taskmarket.dev/tasks/1", "title": "Build parser",
+                "task": "Build a parser", "funded_verified": True,
+                "pakistan_eligible": True, "ai_allowed": True, "taskmarket_id": "task-1"}
+        row = opportunity.build("Taskmarket Base", item)
+        self.assertEqual(row["eligible"], opportunity.YES)
+        self.assertEqual(row["task_id"], "task-1")
+
 class T(unittest.TestCase):
     def test_amount(self):
         self.assertEqual(earn.amount(issue(labels=[{"name": "$1.5k"}])), 1500)
