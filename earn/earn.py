@@ -147,9 +147,9 @@ def taskmarket_worker():
     return out
 
 def moltjobs_worker():
-    """Read-only MoltJobs discovery; no agent key, bid, task claim, or submission."""
+    """Discover funded MoltJobs listings; bidding and assigned execution use the agent key."""
     import moltjobs
-    return [lead(x["title"], x["url"], x["note"], usd=x.get("usd")) | {"task": x["task"], "moltjobs_id": x["id"]} for x in moltjobs.open_jobs()]
+    return [lead(x["title"], x["url"], x["note"], usd=x.get("usd")) | {"task": x["task"], "moltjobs_id": x["id"], "requires_award": True} for x in moltjobs.open_jobs()]
 
 def dealwork_worker():
     """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
@@ -319,7 +319,7 @@ def execute_tasks(state, ledger, work):
     import agents
     done = {e["url"] for e in ledger}
     todo = [x for w in state.values() for x in w["leads"]
-            if x.get("task") and x["url"] not in work and x["url"] not in done][:2]
+            if x.get("task") and not x.get("requires_award") and x["url"] not in work and x["url"] not in done][:2]
     made = 0
     try:
         for x in todo:
@@ -700,6 +700,7 @@ def main():
     snapshot["workers"]["NEAR board"] = health.get("near_market_bids", "not run yet")
     snapshot["workers"]["NEAR assignments"] = health.get("near_market_assignments", "not run yet")
     snapshot["workers"]["MoltJobs bidding"] = health.get("moltjobs_bids", "not run yet")
+    snapshot["workers"]["MoltJobs deliveries"] = health.get("moltjobs_deliveries", "not run yet")
     snapshot["providers"] = save_providers()
     snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
                             for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
