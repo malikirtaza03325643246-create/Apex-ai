@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 00:23 UTC. Last successful search: 2026-12-30 00:23 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 03:28 UTC. Last successful search: 2026-12-30 03:28 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -13,14 +13,14 @@ Check email and accounts for replies to recorded applications, and record the re
 | Worker | Last run |
 |---|---|
 | GitHub bounties | ok, 0 leads |
-| Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
+| Remotive jobs | ok, 0 leads |
 | Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, 8 leads |
+| Pakistan listings | ok, cached 8 leads; not due (interval 1 day, 0:00:00) |
 | Jobicy jobs | ok, 0 leads |
-| Himalayas jobs | ok, 1 leads |
+| Himalayas jobs | ok, 0 leads |
 | Frantic bounties | ok, 0 leads |
-| AI reviewer | ok, reviewed 1 (gemini) |
+| AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## Progress
 - opportunities discovered: 29
@@ -112,14 +112,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Himalayas jobs
-- [Language Alignment & Resource Partner  Amharic  - Freelance AI Trainer Project](https://himalayas.app/companies/inv/jobs/language-alignment-resource-partner-amharic-freelance-ai-trainer-project?utm_source=api) · via Himalayas, Worldwide
-  - AI: **check**. Worldwide role requiring Amharic fluency; need to check specific language prerequisites, e
-  <details><summary>Draft application</summary>
-
-  ```
-  Dear Hiring Team,  I am writing to express my interest in the Amharic Language Alignment & Resource Partner freelance project. I have [INSERT PROFICIENCY LEVEL IN AMHARIC] along with experience in [INSERT RELEVANT LINGUISTIC OR AI TRAINING BACKGROUND]. I would appreciate more details regarding the verification process, project scope, and payment arrangements for contractors based in Pakistan.  Thank you for considering my application.  Best regards, [YOUR NAME]
-  ```
-  </details>
+- none
 
 ### Frantic bounties
 - none

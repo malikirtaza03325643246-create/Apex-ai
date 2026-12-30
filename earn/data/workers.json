@@ -4,28 +4,28 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-29T19:27:40.450121+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Remote OK jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -88,7 +88,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 8 leads",
+    "status": "ok, cached 8 leads; not due (interval 1 day, 0:00:00)",
     "last_success": "2026-12-30T00:23:10.967542+00:00"
   },
   "Jobicy jobs": {
@@ -96,27 +96,19 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
-    "leads": [
-      {
-        "title": "Language Alignment & Resource Partner (Amharic) - Freelance AI Trainer Project",
-        "url": "https://himalayas.app/companies/inv/jobs/language-alignment-resource-partner-amharic-freelance-ai-trainer-project?utm_source=api",
-        "note": "via Himalayas, Worldwide",
-        "comments": 0,
-        "usd": null
-      }
-    ],
-    "status": "ok, 1 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "leads": [],
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T00:23:10.967542+00:00"
+    "last_success": "2026-12-30T03:27:56.098439+00:00"
   }
 }
