@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30 09:15 UTC",
+  "at": "2026-12-30 11:32 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -22,12 +22,12 @@
       "detail": "no MISTRAL_API_KEY secret yet"
     },
     "local": {
-      "status": "Connected",
-      "detail": "built in; loads only when the others fail"
+      "status": "Verified",
+      "detail": "qwen2.5:3b"
     },
     "wallet": {
-      "status": "Missing",
-      "detail": "no EARN_WALLET secret yet"
+      "status": "Verified",
+      "detail": "address format ok, Base network reachable (ownership is not checked)"
     },
     "frantic": {
       "status": "Missing",

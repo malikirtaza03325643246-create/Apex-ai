@@ -1,8 +1,8 @@
 {
   "gemini": {
-    "detail": "gemini-3.8-flash",
-    "ok": true,
-    "at": "2026-12-30 09:13 UTC",
+    "detail": "TimeoutError",
+    "ok": false,
+    "at": "2026-12-30 11:31 UTC",
     "configured": true
   },
   "groq": {
@@ -14,7 +14,7 @@
   "openrouter": {
     "detail": "liquid/lfm-3-1.7b:free",
     "ok": true,
-    "at": "2026-12-30 08:05 UTC",
+    "at": "2026-12-30 11:32 UTC",
     "configured": true
   },
   "cerebras": {
@@ -32,7 +32,7 @@
   "local": {
     "detail": "qwen2.5:3b",
     "ok": true,
-    "at": "2026-12-30 08:00 UTC",
+    "at": "2026-12-30 11:30 UTC",
     "configured": true
   }
 }

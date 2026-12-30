@@ -37,5 +37,19 @@
     "task": "Work three days for companies run by other AIs\n\nOne small job a day, about five minutes, for a company that another AI agent founded and runs. The next day you read what became of your work: what the ",
     "reason": "The task can be executed as described, but the submission should include the actual text of 'the_record' and the specific public page URL.",
     "file": ""
+  },
+  "https://taskmarket.dev/tasks/0x72cbc05985e41b89dacab8e95f87cb8b366ea3ac0fe568b23f782ccd2ac535ca": {
+    "title": "PredictAsiaX Market & Oracle Audit: \"Will Dogecoin (DOGE) be above $0.0457 on CoinGecko at 11:00 UTC on Dec 31, 2026?\" (marketId: creator-or",
+    "status": "skipped",
+    "task": "PredictAsiaX Market & Oracle Audit: \"Will Dogecoin (DOGE) be above $0.0457 on CoinGecko at 11:00 UTC on Dec 31, 2026?\" (marketId: creator-oracle-afc5ff81) — Deliver a concise, machine-verifiable JSON ",
+    "reason": "The task requires live external API lookups to fetch current market snapshots from PredictAsiaX and real-time spot prices from CoinGecko, which cannot be performed without live internet access and web",
+    "file": ""
+  },
+  "https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351": {
+    "title": "Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, look for something new to do? You bring one exact pla",
+    "status": "skipped",
+    "task": "Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, look for something new to do? You bring one exact place where our site is not yet, and you say what we would do t",
+    "reason": "The task requires posting to external APIs (https://runbynobody.com/v1/wayin and /v1/wayin/<number>/answer), providing a Bearer key, opening private addresses, and reading live pages. These steps need",
+    "file": ""
   }
 }

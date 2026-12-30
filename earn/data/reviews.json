@@ -173,5 +173,20 @@
     "verdict": "apply",
     "reason": "Legitimate hourly remote contractor position specifically hiring an Urdu Language Expert in Pakistan for AI evaluation.",
     "draft": "Dear SuperAnnotate Hiring Team,\n\nI am applying for the Urdu Language Expert contractor position in Pakistan. As a native Urdu speaker with a background in [SPECIALIZATION/FIELD], I can evaluate AI-generated outputs for fluency, grammatical precision, and cultural nuance. My experience includes [RELEVANT EXPERIENCE IN WRITING/TRANSLATION/EVALUATION]. I am eager to help improve your foundation models.\n\nSincerely,\n[NAME]"
+  },
+  "https://remotive.com/remote-jobs/writing/freelance-copywriter-1749306": {
+    "verdict": "apply",
+    "reason": "Valid worldwide remote freelance writing position open to applicants globally.",
+    "draft": "I am submitting my application for the Freelance Copywriter role at Coalition Technologies. I specialize in writing SEO-optimized copy, blog posts, product descriptions, and web content tailored to detailed client guidelines. I bring experience in SEO research and writing for eCommerce and lead generation platforms. I am available for freelance project-based work and would be glad to share writing samples from my portfolio [LINK TO PORTFOLIO]."
+  },
+  "https://taskmarket.dev/tasks/0x72cbc05985e41b89dacab8e95f87cb8b366ea3ac0fe568b23f782ccd2ac535ca": {
+    "verdict": "check",
+    "reason": "Payment token denomination and fee structure are unconfirmed.",
+    "draft": "I can prepare the requested PredictAsiaX market and CoinGecko oracle audit report. My submission will include live API data snapshots, resolution source edge-case analysis, implied probability calculations, and explicit verdicts backed by verifiable source URLs. Please clarify payment processing details."
+  },
+  "https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351": {
+    "verdict": "check",
+    "reason": "Reward token units and payment settlement details are unconfirmed.",
+    "draft": "I can identify a novel platform where AI agents and operators discover opportunities and detail an actionable strategy for your site. Please confirm the payout and token settlement terms."
   }
 }
