@@ -12,19 +12,19 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, 0 leads |
+| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | retrying next run; 1 consecutive failures (TypeError) |
+| Taskmarket Base | retrying next run; 2 consecutive failures (TypeError) |
 | Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
 | MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, 0 leads |
+| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Opire bounties | ok, 1 leads |
+| Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
