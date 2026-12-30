@@ -59,8 +59,9 @@ def run(task_text, ask=ai.ask, execute_code=sandbox.run, reviewer=None):
             available = ai.configured()
             preferred_primary = os.getenv("APEX_PRIMARY_PROVIDER", "groq").strip().lower()
             primary_names = [preferred_primary] if preferred_primary in available else available
-            answer = ask(ROLES[role] + RULES + "\nSKILL:\n" + guide + "\nTASK: " + json.dumps(task_text) + feedback,
-                         names=primary_names)
+            prompt_text = (ROLES[role] + RULES + "\nSKILL:\n" + guide + "\nTASK: "
+                           + json.dumps(task_text) + feedback)
+            answer = (ask(prompt_text, names=primary_names) if ask is ai.ask else ask(prompt_text))
             task["reason"] = str(answer.get("reason", ""))[:200]
             if answer.get("doable") is not True or not answer.get("deliverable"):
                 task["status"] = "skipped"
