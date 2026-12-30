@@ -241,7 +241,8 @@ class Payments(unittest.TestCase):
     def chain(self, to, status="0x1", token=money.USDC):
         log = {"address": token, "data": hex(2_500_000),
                "topics": [money.TRANSFER, "0x" + "c" * 64, "0x" + to.rjust(64, "0")]}
-        return lambda m, p: "0x2105" if m == "eth_chainId" else {"status": status, "logs": [log]}
+        return lambda m, p: ("0x2105" if m == "eth_chainId" else "0x2110" if m == "eth_blockNumber" else
+                             {"status": status, "blockNumber": "0x2100", "logs": [log]})
     def test_verified_amount(self):
         self.assertEqual(money.usdc_received(self.tx, self.wallet, self.chain("a" * 40)), Decimal("2.5"))
     def test_rejects_wrong_wallet_token_failure_and_keys(self):
