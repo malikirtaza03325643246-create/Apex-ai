@@ -52,10 +52,10 @@ jobs:
           DEALWORK_API_KEY: ${{ secrets.DEALWORK_API_KEY }}
           MOLTJOBS_API_KEY: ${{ secrets.MOLTJOBS_API_KEY }}
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
-          # User-approved capped bidding: max 3 new bids/run, max 5 USDC each.
+          # User-approved capped bidding: max 3 new bids/run, max 15 USDC each.
           NEAR_AUTO_BID: 'true'
-          NEAR_MAX_BID_USDC: '5'
-          NEAR_BID_SLA_SECONDS: '86400'
+          NEAR_MAX_BID_USDC: '15'
+          NEAR_BID_SLA_SECONDS: '43200'
       - name: Save status
         if: always()
         run: |
