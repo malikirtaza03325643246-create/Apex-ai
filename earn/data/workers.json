@@ -201,6 +201,7 @@
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "refresh due after source expansion"
+    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "last_success": "2026-12-30T09:08:26.084572+00:00"
   }
 }
