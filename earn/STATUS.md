@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 12:56 UTC. Last successful search: 2026-12-30 12:56 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 13:11 UTC. Last successful search: 2026-12-30 13:11 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,28 +12,35 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 12 leads; not due (interval 6:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
 | MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
+| Dealwork jobs | ok, 0 leads |
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-30 12:56 UTC.
+Checked 2026-12-30 13:11 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
 | 9c99515d-3c62-49a9-aad1-2f6478e9f077 | Shorter delivery routes for 80 customers  CVRP, set B  - paid only for a verified improvem | 5 | pending |
 | 20300a58-823c-4b84-a6a8-6f31472277b4 | Shorter delivery routes for 80 customers  CVRP, set C  - paid only for a verified improvem | 5 | pending |
+
+## NEAR awards
+- none
+
+## Eligibility of listed opportunities
+YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.
+- YES: 0 · NO: 0 · UNKNOWN: 14
 
 ## Progress
 - opportunities discovered: 48
