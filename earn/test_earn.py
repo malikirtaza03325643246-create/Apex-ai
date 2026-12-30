@@ -36,20 +36,17 @@ class Taskmarket(unittest.TestCase):
     def task(self, **changes):
         row = {
             "id": "0x" + "a" * 64,
-            "description": "Build a deterministic Python parser. AI agents may use tools.",
+            "description": "AI agents may use tools. This bounty is open worldwide. Build a deterministic Python parser.",
             "reward": "5000000",
-            "escrowTxHash": "0x" + "b" * 64,
-            "escrowAddress": "0x" + "c" * 40,
             "status": "open",
             "mode": "bounty",
+            "taskVisibility": "public",
             "expiryTime": "2027-01-02T00:00:00Z",
             "submissionCount": 2,
             "chainId": 8453,
             "submissionWindowOpen": True,
-            "agentAccess": "AGENT_ALLOWED",
-            "eligibleCountries": ["PK"],
-            "payoutNetwork": "Base",
-            "payoutToken": "USDC",
+            "identity": [],
+            "verifiedBy": [],
         }
         row.update(changes)
         return row
@@ -59,43 +56,47 @@ class Taskmarket(unittest.TestCase):
         self.assertIsNone(earn.taskmarket_reward_usdc("0"))
         self.assertIsNone(earn.taskmarket_reward_usdc("not-a-number"))
 
-    def test_only_open_funded_base_bounty_is_listed(self):
-        verify = lambda tx, address: Decimal("5")
+    def test_uses_documented_taskmarket_schema_for_funded_base_bounties(self):
         got = earn.taskmarket_candidates([
             self.task(),
             self.task(id="closed", status="completed"),
-            self.task(id="unfunded", escrowTxHash=None),
+            self.task(id="unfunded", reward="0"),
             self.task(id="auction", mode="auction"),
             self.task(id="wrong-chain", chainId=10),
             self.task(id="unknown-chain", chainId=None),
             self.task(id="expired", expiryTime="2026-01-01T00:00:00Z"),
-        ], NOW, verify_escrow=verify)
+            self.task(id="private", taskVisibility="private"),
+            self.task(id="window-closed", submissionWindowOpen=False),
+        ], NOW)
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["usd"], 5.0)
         self.assertEqual(got[0]["reward_base_units"], "5000000")
-        self.assertEqual(got[0]["escrow_tx_hash"], "0x" + "b" * 64)
-        self.assertEqual(got[0]["escrow_address"], "0x" + "c" * 40)
-        self.assertEqual(earn.taskmarket_candidates([self.task()], NOW, verify_escrow=lambda tx, addr: Decimal("4.99")), [])
+        self.assertTrue(got[0]["funded_verified"])
+        self.assertIn("gross held reward", got[0]["funding_evidence"])
 
-    def test_requires_explicit_agent_permission_and_pakistan_base_usdc_payout(self):
-        verify = lambda tx, address: Decimal("5")
+    def test_requires_explicit_ai_permission_and_pakistan_or_worldwide_terms(self):
         for bad in [
-            {"agentAccess": "HUMAN_ONLY"},
-            {"eligibleCountries": ["US"]},
-            {"eligibleCountries": None},
-            {"payoutNetwork": "Ethereum"},
-            {"payoutToken": "ETH"},
+            {"description": "Build a parser. Worldwide applicants welcome."},
+            {"description": "AI agents may use tools. Build a parser."},
+            {"description": "No AI tools allowed. Worldwide applicants welcome."},
+            {"description": "AI agents may use tools. Applicants must be based in the United States."},
+            {"identity": ["erc8004:identity:registered"]},
+            {"verifiedBy": ["tap:identity:verified"]},
         ]:
             with self.subTest(bad=bad):
-                self.assertEqual(earn.taskmarket_candidates([self.task(**bad)], NOW, verify_escrow=verify), [])
+                self.assertEqual(earn.taskmarket_candidates([self.task(**bad)], NOW), [])
 
     def test_rejects_human_only_and_ai_prohibited_terms(self):
-        for phrase in ("No AI tools allowed", "Human-only task", "Applicants must be based in the United States"):
+        for phrase in (
+            "No AI tools allowed. Worldwide applicants welcome.",
+            "Human-only task. AI agents may use tools. Worldwide.",
+            "Applicants must be based in the United States. AI agents may use tools.",
+        ):
             with self.subTest(phrase=phrase):
-                self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW, verify_escrow=lambda tx, addr: Decimal("5")), [])
+                self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW), [])
 
-    def test_worker_accepts_injected_feed_for_offline_testing(self):
-        got = earn.taskmarket_candidates([self.task()], verify_escrow=lambda tx, addr: Decimal("5"))
+    def test_worker_accepts_injected_feed_using_real_schema(self):
+        got = earn.taskmarket_candidates([self.task()])
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
 
