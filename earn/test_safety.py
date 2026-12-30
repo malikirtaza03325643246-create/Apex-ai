@@ -63,7 +63,7 @@ class Near(unittest.TestCase):
             return {}
         with mock.patch.dict(os.environ, {"NEAR_AGENT_API_TOKEN": "aat_x", "GEMINI_API_KEY": "g"}):
             out = near_market.run(api_call=api, do_work=lambda b: self.fail("model used"), route_work=lambda j: "", polls=1)
-        self.assertEqual((out, sent), ("declined", ["/v1/jobs/j1/decline"]))
+        self.assertEqual((out, sent), ("declined", ["/v1/assignments/a1/decline"]))
 
     def test_bid_status_is_counted(self):
         api = lambda method, path, body=None, token=None: {"bids": [{"status": "pending"}, {"status": "pending"}]}
@@ -102,6 +102,24 @@ class Gates(unittest.TestCase):
         for text in ("Write a Python parser with tests", "Translate this article into Urdu",
                      "Build a signature block for an email template", "Research staff onboarding"):
             self.assertIsNone(gates.blocked(text), text)
+
+class Withdraw(unittest.TestCase):
+    def test_only_the_listed_pending_non_route_bids(self):
+        import near_withdraw
+        listed = near_withdraw.APPROVED
+        rows = [{"bidId": listed[0], "status": "pending", "job": {"jobId": "a", "title": "Summary"}},
+                {"bidId": listed[1], "status": "accepted", "job": {"jobId": "b", "title": "Fetch"}},
+                {"bidId": "route", "status": "pending", "job": {"jobId": "c", "title": "Routes (CVRP)"}}]
+        posts = []
+        def call(method, path, body=None):
+            if method == "POST":
+                posts.append(path)
+                rows[0]["status"] = "withdrawn"
+            return {"bids": rows} if "bids" in path else {"jobs": []}
+        out = near_withdraw.withdraw(call)
+        self.assertEqual(posts, [f"/v1/bids/{listed[0]}/withdraw"])
+        self.assertEqual([b["after"] for b in out["bids"]], ["withdrawn", "accepted", "pending"])
+        self.assertEqual(len(out["missing"]), 2)
 
 class Opire(unittest.TestCase):
     def test_only_open_unclaimed_bounties(self):

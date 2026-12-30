@@ -295,10 +295,12 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_w
 
             job = row.get("job") or {}
             job_id = str(job.get("jobId") or assignment.get("jobId") or "")
-            if needs_live_data(job) and job_id:
+            if needs_live_data(job):
                 # Declining before the start refunds the buyer; a made-up answer would not.
-                call("POST", f"/v1/jobs/{job_id}/decline", {
-                    "reason": "This needs live information that our worker cannot access, so we will not submit guesses."})
+                # "rejected" within an hour of the hire does not count against the success rate.
+                call("POST", f"/v1/assignments/{assignment_id}/decline", {
+                    "reason": "rejected",
+                    "detail": "This needs live information that our worker cannot access, so we will not submit guesses."})
                 print(f"NEAR assignment {assignment_id}: declined; needs live data.")
                 return "declined"
             call("POST", f"/v1/assignments/{assignment_id}/start")
