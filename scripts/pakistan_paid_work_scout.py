@@ -42,7 +42,7 @@ def classify(plain):
         r"recording contributor|selfie video|take a selfie|identity verification|"
         r"government id|written consent|own original text|original writing|"
         r"native[- ]level.{0,50}(judg|writer|speaker)", low))
-    ai_no = bool(re.search(r"do not use ai|no ai tools|without ai|ai tools? (?:are )?not allowed", low))
+    ai_no = bool(re.search(r"do not use ai|no ai tools|without ai|ai tools? (?:are )?not allowed|upload.{0,80}ai tools|including ai tools", low))
     payout = []
     for term in ("bank transfer", "mobile wallet", "jazzcash", "easypaisa", "raast",
                  "wise", "payoneer", "paypal", "usdc"):
