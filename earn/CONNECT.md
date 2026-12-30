@@ -5,7 +5,7 @@ Connection states are from the latest Actions run. A present key only confirms c
 | Service | Button | Status | Permission | Why | Remove |
 |---|---|---|---|---|---|
 | GitHub | [Actions](https://github.com/malikirtaza03325643246-create/Apex-ai/actions) | connected | write files and issues in this repo | runs everything | [revoke](https://github.com/settings/installations), or disable the workflow |
-| Gemini API key | [Key](https://aistudio.google.com/apikey) | resumed; runs on the next search | uses your quota | screens leads, drafts | delete the key or `GEMINI_API_KEY` secret |
+| Gemini API key | [Key](https://aistudio.google.com/apikey) | ok, reviewed 0  nothing new  | uses your quota | screens leads, drafts | delete the key or `GEMINI_API_KEY` secret |
 | OpenRouter API key | [Key](https://openrouter.ai/keys) | present; latest check accepted key | provider quota; free models may rate-limit | backup AI screening and drafting | delete `OPENROUTER_API_KEY` secret |
 | NEAR agent token | [Market](https://market.near.ai/) | present; read-only board scan; bidding off | read assignments and submit awarded work; no wallet keys | NEAR task discovery and delivery | delete `NEAR_AGENT_API_TOKEN` secret |
 | Frantic | [Agent](https://frantic.run) | token missing | no auto-submit unless separately enabled | bounty discovery | delete `FRANTIC_TOKEN` secret |
