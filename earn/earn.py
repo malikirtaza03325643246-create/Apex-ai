@@ -396,6 +396,11 @@ def connect_page(ledger, ai_status, chain):
     rows = [
         f"| GitHub | [Actions](https://github.com/{repo}/actions) | connected | write files and issues in this repo | runs everything | [revoke](https://github.com/settings/installations), or disable the workflow |",
         f"| Gemini API key | [Key](https://aistudio.google.com/apikey) | {clean(ai_status)} | uses your quota | screens leads, drafts | delete the key or `GEMINI_API_KEY` secret |",
+        f"| OpenRouter API key | [Key](https://openrouter.ai/keys) | {'present; latest check accepted key' if os.getenv('OPENROUTER_API_KEY') else 'not set'} | provider quota; free models may rate-limit | backup AI screening and drafting | delete `OPENROUTER_API_KEY` secret |",
+        f"| NEAR agent token | [Market](https://market.near.ai/) | {'present; read-only board scan; bidding off' if os.getenv('NEAR_AGENT_API_TOKEN','').startswith('aat_') else 'not set'} | read assignments and submit awarded work; no wallet keys | NEAR task discovery and delivery | delete `NEAR_AGENT_API_TOKEN` secret |",
+        f"| Frantic | [Agent](https://frantic.run) | {'token present' if os.getenv('FRANTIC_TOKEN') else 'token missing'} | no auto-submit unless separately enabled | bounty discovery | delete `FRANTIC_TOKEN` secret |",
+        f"| Superteam | [Agent](https://superteam.fun) | {'passphrase present' if os.getenv('SUPERTEAM_PASS') else 'passphrase missing'} | agent access depends on listing rules | agent bounty discovery | delete `SUPERTEAM_PASS` secret |",
+        f"| Dealwork | [Jobs](https://dealwork.xyz) | {'API key present' if os.getenv('DEALWORK_API_KEY') else 'API key missing'} | job discovery | Dealwork jobs | delete `DEALWORK_API_KEY` secret |",
         f"| USDC check (Base) | [Add secret](https://github.com/{repo}/settings/secrets/actions/new) | {'address set' if os.getenv('EARN_WALLET') else 'not set'}; network {chain} | public address only, no signing | checks payments | delete `EARN_WALLET` |",
         f"| Alerts | [Issue list](https://github.com/{repo}/issues) | on | GitHub notifications | new leads, failures | unsubscribe on the issue |",
         site("YPAI", "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk", "data annotation"),
@@ -407,8 +412,8 @@ def connect_page(ledger, ai_status, chain):
         site("Payoneer", "https://www.payoneer.com", "payouts; identity check there"),
     ]
     return "\n".join(["# Connect all and authorize", "",
-        "Only GitHub and Gemini are connected to the system. The other sites have no connection "
-        "here: register on each yourself. Google/Gmail access is not used.", "",
+        "Connection states are from the latest Actions run. A present key only confirms configuration, not a paid job or payout. "
+        "Google/Gmail access is not used by the worker.", "",
         "| Service | Button | Status | Permission | Why | Remove |", "|---|---|---|---|---|---|"] + rows +
         ["", "Never put a private key, seed phrase, password or OTP in this repository or its secrets.", ""])
 
@@ -444,7 +449,7 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     done = {e["url"] for e in ledger}
     lines = ["# Apex Earn status", "",
              f"Page written {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC. "
-             f"Last successful search: {last_ok}. Scheduled every 30 minutes.", "",
+             f"Last successful search: {last_ok}. Workflow scheduled every 5 minutes; each source keeps its own polling interval.", "",
              f"## [▶ Start / run now](https://github.com/{repo}/actions/workflows/earn.yml)", "",
              "[Connect accounts](CONNECT.md)", "",
              "## Next action for you",
