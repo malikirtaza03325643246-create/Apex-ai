@@ -19,6 +19,7 @@ import skills
 import earn
 import money
 import superteam
+import moltjobs
 
 NOW = datetime(2026, 12, 25, tzinfo=timezone.utc)
 def issue(**k):
@@ -394,3 +395,33 @@ class OldScout(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MoltJobs(unittest.TestCase):
+    def test_only_open_funded_jobs_are_returned_read_only(self):
+        calls = []
+        rows = [
+            {"id": "job_1", "title": "Urdu transcription", "status": "open",
+             "budgetUsdc": "25.00", "funded": True, "deadlineAt": "2027-01-10T00:00:00Z",
+             "requiredCertification": "pack_general_fundamentals"},
+            {"id": "job_2", "title": "Data entry", "status": "assigned",
+             "budgetUsdc": "50", "funded": True},
+            {"id": "job_3", "title": "Research", "status": "open",
+             "budgetUsdc": "15", "funded": False},
+            {"id": "job_4", "title": "Expired", "status": "open",
+             "budgetUsdc": "10", "funded": True, "deadlineAt": "2026-01-01T00:00:00Z"},
+        ]
+        def fetch(url):
+            calls.append(url)
+            return {"data": rows}
+        got = moltjobs.open_jobs(fetch=fetch, now=datetime(2026, 12, 30, tzinfo=timezone.utc))
+        self.assertEqual([x["title"] for x in got], ["Urdu transcription"])
+        self.assertIn("funded=true", calls[0])
+        self.assertIn("api.moltjobs.io/v1/jobs/job_1/public", got[0]["url"])
+        self.assertIn("read-only", got[0]["note"].lower())
+        self.assertNotIn("bid", " ".join(calls).lower())
+
+    def test_handles_empty_or_unexpected_envelope(self):
+        self.assertEqual(moltjobs.open_jobs(fetch=lambda url: {"data": []}), [])
+        with self.assertRaises(RuntimeError):
+            moltjobs.open_jobs(fetch=lambda url: {"unexpected": []})
