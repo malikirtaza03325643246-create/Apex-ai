@@ -30,5 +30,20 @@ def withdraw(call):
                       "after": b["status"], "result": results.get(i, "kept")} for i, b in after.items()],
             "missing": {i: r for i, r in results.items() if i not in after}}
 
+def verify(call):
+    """Read-only: every bid the API still knows about, and any assignments."""
+    out = {"checked": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S} UTC"}
+    for label, path in (("live_bids", "/v1/agents/me/bids?live=true"), ("all_bids", "/v1/agents/me/bids?live=false"),
+                        ("assignments", "/v1/agents/me/assignments")):
+        try:
+            found = call("GET", path)
+            rows = found.get("bids", found.get("assignments", []))
+            out[label] = [[str(r.get("bidId") or (r.get("assignment") or {}).get("assignmentId")),
+                           str(r.get("status") or (r.get("assignment") or {}).get("status"))] for r in rows]
+        except Exception as exc:
+            out[label] = f"UNVERIFIED: {str(exc)[:160]}"
+    return out
+
 if __name__ == "__main__":
+    print("VERIFY " + json.dumps(verify(lambda m, p, b=None: api(m, p, b))))
     print("PROOF " + json.dumps(withdraw(lambda m, p, b=None: api(m, p, b))))

@@ -2,7 +2,7 @@ name: NEAR withdraw approved bids
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/near-withdraw.yml"]
+    paths: [".github/workflows/near-withdraw.yml", "earn/near_withdraw.py"]
 permissions:
   contents: read
 jobs:
