@@ -8,15 +8,40 @@ from datetime import datetime, timezone
 
 FEED_URL = os.getenv(
     "TASK_FEED_URL",
-    "https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&sort=newest&limit=25",
+    "https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&sort=reward_desc&limit=50",
 )
 
 def fetch():
-    req = urllib.request.Request(FEED_URL, headers={"User-Agent": "Apex-AI-readonly-monitor/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        if response.status != 200:
-            raise RuntimeError(f"Feed returned HTTP {response.status}")
-        return json.loads(response.read().decode("utf-8"))
+    """Read up to five reward-ranked pages; never claims or submits anything."""
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    parts = urlsplit(FEED_URL)
+    params = dict(parse_qsl(parts.query, keep_blank_values=True))
+    params.setdefault("chainId", "8453")
+    params.setdefault("status", "open")
+    params.setdefault("mode", "bounty")
+    params.setdefault("sort", "reward_desc")
+    params.setdefault("limit", "50")
+    collected, cursor = [], None
+    for _ in range(5):
+        page_params = dict(params)
+        if cursor:
+            page_params["cursor"] = cursor
+        else:
+            page_params.pop("cursor", None)
+        url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(page_params), ""))
+        req = urllib.request.Request(url, headers={"User-Agent": "Apex-AI-readonly-monitor/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as response:
+            if response.status != 200:
+                raise RuntimeError(f"Feed returned HTTP {response.status}")
+            payload = json.loads(response.read().decode("utf-8"))
+        rows = find_tasks(payload)
+        collected.extend(rows)
+        envelope = payload if isinstance(payload, dict) else {}
+        nested = envelope.get("data") if isinstance(envelope.get("data"), dict) else {}
+        cursor = envelope.get("nextCursor") or nested.get("nextCursor")
+        if not cursor or not rows:
+            break
+    return {"tasks": collected}
 
 def find_tasks(payload):
     if isinstance(payload, list):
