@@ -32,6 +32,52 @@ def issue(**k):
 def fetcher(stars):
     return lambda p: {"items": [issue()]} if p.startswith("/search") else {"stargazers_count": stars}
 
+class Taskmarket(unittest.TestCase):
+    def task(self, **changes):
+        row = {
+            "id": "0x" + "a" * 64,
+            "description": "Build a deterministic Python parser. AI agents may use tools.",
+            "reward": "5000000",
+            "escrowTxHash": "0x" + "b" * 64,
+            "status": "open",
+            "mode": "bounty",
+            "expiryTime": "2027-01-02T00:00:00Z",
+            "submissionCount": 2,
+            "chainId": 8453,
+            "submissionWindowOpen": True,
+        }
+        row.update(changes)
+        return row
+
+    def test_reward_uses_six_decimal_base_units(self):
+        self.assertEqual(earn.taskmarket_reward_usdc("5000000"), Decimal("5"))
+        self.assertIsNone(earn.taskmarket_reward_usdc("0"))
+        self.assertIsNone(earn.taskmarket_reward_usdc("not-a-number"))
+
+    def test_only_open_funded_base_bounty_is_listed(self):
+        got = earn.taskmarket_candidates([
+            self.task(),
+            self.task(id="closed", status="completed"),
+            self.task(id="unfunded", escrowTxHash=None),
+            self.task(id="auction", mode="auction"),
+            self.task(id="wrong-chain", chainId=10),
+            self.task(id="expired", expiryTime="2026-01-01T00:00:00Z"),
+        ], NOW)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["usd"], 5.0)
+        self.assertEqual(got[0]["reward_base_units"], "5000000")
+        self.assertEqual(got[0]["escrow_tx_hash"], "0x" + "b" * 64)
+
+    def test_rejects_human_only_and_ai_prohibited_terms(self):
+        for phrase in ("No AI tools allowed", "Human-only task", "Applicants must be based in the United States"):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW), [])
+
+    def test_worker_accepts_injected_feed_for_offline_testing(self):
+        got = earn.taskmarket_worker(lambda: [self.task()])
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
+
 class T(unittest.TestCase):
     def test_amount(self):
         self.assertEqual(earn.amount(issue(labels=[{"name": "$1.5k"}])), 1500)
