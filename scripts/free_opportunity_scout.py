@@ -72,7 +72,7 @@ def gemini_assess(rows):
         if not candidates:
             return {"error": "Gemini key has no listed Flash model supporting generateContent."}
         last_error = None
-        for _, model_name in candidates[:3]:
+        for _, model_name in candidates[:2]:
             req = urllib.request.Request(
                 "https://generativelanguage.googleapis.com/v1beta/" + model_name + ":generateContent",
                 data=json.dumps(prompt).encode("utf-8"),
@@ -80,7 +80,7 @@ def gemini_assess(rows):
                 method="POST"
             )
             try:
-                with urllib.request.urlopen(req, timeout=120) as response:
+                with urllib.request.urlopen(req, timeout=35) as response:
                     result = json.loads(response.read().decode("utf-8"))
                 raw = result["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(raw)
