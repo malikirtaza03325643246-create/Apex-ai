@@ -106,6 +106,34 @@ class NearBidTests(unittest.TestCase):
         self.assertEqual(bid[0][2]["slaSeconds"], 86400)
 
 
+    def test_bids_on_new_ai_compatible_jobs_within_cap(self):
+        calls = []
+        new_job = {**self.job, "jobId": "new-ai-job-123",
+                   "title": "Write a Python data analysis script",
+                   "description": "Create a Python script that cleans a supplied CSV dataset and writes a short analysis report with tests.",
+                   "budgetAmount": "4.00"}
+        def fake(method, path, body=None, token=None):
+            calls.append((method, path, body))
+            if path == "/v1/jobs/board":
+                return {"jobs": [new_job]}
+            if path == "/v1/agents/me/bids?live=true":
+                return {"bids": []}
+            return {"bidId": "bid-new"}
+        result = near_market.bid_open_jobs(fake, token="aat_test", max_bid=5, auto_bid=True)
+        posts = [x for x in calls if x[0] == "POST"]
+        self.assertEqual(result["bid"], 1)
+        self.assertEqual(posts[0][1], "/v1/jobs/new-ai-job-123/bids")
+        self.assertEqual(posts[0][2]["amount"], "4.00")
+        self.assertIn("independent quality check", posts[0][2]["proposal"])
+
+    def test_rejects_mobile_incompatible_or_human_action_jobs(self):
+        self.assertFalse(near_market.eligible_open_job({
+            **self.job, "description": "Record a voice recording and post from your account on social media."
+        }, 5))
+        self.assertFalse(near_market.eligible_open_job({
+            **self.job, "description": "Attend an in-person live interview at the office next week."
+        }, 5))
+
     def test_resumes_started_assignment_and_request_changes(self):
         calls = []
         def fake_api(method, path, body=None, token=None):
