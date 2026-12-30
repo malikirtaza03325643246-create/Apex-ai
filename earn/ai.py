@@ -162,7 +162,7 @@ def attempt_one(name, prompt_text, send):
         code = getattr(e, "code", "")
         strikes[name] = strikes.get(name, 0) + 1
         # limit or bad key: retrying now cannot help. Outages get two chances.
-        if code in (401, 402, 403, 429) or (strikes[name] >= 2 and name != "local"):
+        if code in (401, 402, 403, 429, 500, 502, 503, 504) or (strikes[name] >= 2 and name != "local"):
             cooling.add(name)
         note(name, False, f"{type(e).__name__} {code}".strip())
         print(f"{name} failed after {time.monotonic() - started:.0f}s: {type(e).__name__} {code}")
