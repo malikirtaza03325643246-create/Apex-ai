@@ -17,7 +17,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T07:31:49.786473+00:00"
   },
   "Taskmarket Base": {
@@ -95,7 +95,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T07:31:49.786473+00:00"
   },
   "Himalayas jobs": {
@@ -108,7 +108,7 @@
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T07:31:49.786473+00:00"
   },
   "MoltJobs funded jobs": {
@@ -185,7 +185,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 10 leads",
+    "status": "ok, cached 10 leads; not due (interval 1:00:00)",
     "last_success": "2026-12-30T07:31:49.786473+00:00"
   },
   "Dealwork jobs": {
