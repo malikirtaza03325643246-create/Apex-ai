@@ -475,6 +475,8 @@ class MoltJobs(unittest.TestCase):
         rows = [
             {"id": "job_1", "title": "Urdu transcription", "status": "open",
              "budgetUsdc": "25.00", "funded": True, "deadlineAt": "2027-01-10T00:00:00Z",
+             "description": "Analyze a supplied text dataset and prepare a reproducible summary report with clear validation checks.",
+             "acceptanceCriteria": "Return a report, source code, and quality-check notes.",
              "requiredCertification": "pack_general_fundamentals"},
             {"id": "job_2", "title": "Data entry", "status": "assigned",
              "budgetUsdc": "50", "funded": True},
@@ -490,7 +492,7 @@ class MoltJobs(unittest.TestCase):
         self.assertEqual([x["title"] for x in got], ["Urdu transcription"])
         self.assertIn("funded=true", calls[0])
         self.assertIn("api.moltjobs.io/v1/jobs/job_1/public", got[0]["url"])
-        self.assertIn("read-only", got[0]["note"].lower())
+        self.assertIn("funded", got[0]["note"].lower())
         self.assertNotIn("bid", " ".join(calls).lower())
 
     def test_handles_empty_or_unexpected_envelope(self):
