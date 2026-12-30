@@ -60,8 +60,36 @@
         "usd": null
       },
       {
-        "title": "micro1 Urdu Transcription",
-        "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
+        "title": "Saytica Urdu Contributor Program",
+        "url": "https://saytica.io/careers",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "NexOrbit Pakistan Data Annotation",
+        "url": "https://nexorbit.me/data-annotation-jobs-pakistan/",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "Corpshore Jwuma Pakistan AI Data Work",
+        "url": "https://platform.corpshore.ai/pakistan",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "Saywin Urdu Transcription Editor",
+        "url": "https://www.mustakbil.com/jobs/job/1439235",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "SuperAnnotate Urdu Language Expert",
+        "url": "https://cdn.careers.sh/en/company/superannotate/jobs/576925",
         "note": "page loads; open status unconfirmed",
         "comments": 0,
         "usd": null
@@ -88,7 +116,8 @@
         "usd": null
       }
     ],
-    "status": "refresh due after source expansion"
+    "status": "ok, 12 leads",
+    "last_success": "2026-12-30T09:12:36.480715+00:00"
   },
   "Jobicy jobs": {
     "fails": 0,
@@ -196,7 +225,8 @@
   "We Work Remotely jobs": {
     "fails": 0,
     "leads": [],
-    "status": "refresh due after source expansion"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T09:12:36.480715+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,

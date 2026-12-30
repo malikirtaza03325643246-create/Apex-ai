@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-30 09:11 UTC",
-  "last_ok": "2026-12-30 09:11 UTC",
+  "updated": "2026-12-30 09:13 UTC",
+  "last_ok": "2026-12-30 09:13 UTC",
   "counts": {
-    "opportunities discovered": 39,
-    "AI-screened as apply/check (not verified eligible)": 21,
-    "application drafts prepared": 21,
+    "opportunities discovered": 44,
+    "AI-screened as apply/check (not verified eligible)": 26,
+    "application drafts prepared": 26,
     "applications submitted": 1,
     "accepted": 0,
     "tasks completed": 0,
@@ -51,13 +51,57 @@
       "has_task_brief": false
     },
     {
-      "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
-      "title": "micro1 Urdu Transcription",
+      "url": "https://saytica.io/careers",
+      "title": "Saytica Urdu Contributor Program",
+      "note": "page loads; open status unconfirmed",
+      "worker": "Pakistan listings",
+      "verdict": "apply",
+      "reason": "Remote freelance Urdu OCR role paying locale-fair rates, suitable for Urdu speakers living in Pakistan.",
+      "draft": "Hi Saytica Team,\n\nI am interested in joining your contributor program as a remote Urdu OCR Specialist. I am based in Pakistan and fluent in Urdu, with strong skills in reading handwritten and printed Urdu script. I have [NUMBER] years of experience in [RELEVANT SKILLS/DATA ANNOTATION] and am comfortable using digital annotation tools. I look forward to contributing to your datasets.\n\nBest regards,\n[NAME]",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
+      "url": "https://nexorbit.me/data-annotation-jobs-pakistan/",
+      "title": "NexOrbit Pakistan Data Annotation",
       "note": "page loads; open status unconfirmed",
       "worker": "Pakistan listings",
       "verdict": "check",
-      "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
-      "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.",
+      "reason": "Data annotation platform hiring in Pakistan, but specific project pay rates are provided only after testing.",
+      "draft": "Dear NexOrbit Team,\n\nI am applying for your remote data annotation and transcription positions in Pakistan. I have access to a reliable computer and high-speed internet, alongside fluency in Urdu and English. My background includes [RELEVANT EXPERIENCE/SKILLS]. I am ready to complete the initial screening test and review the project terms.\n\nSincerely,\n[NAME]",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
+      "url": "https://platform.corpshore.ai/pakistan",
+      "title": "Corpshore Jwuma Pakistan AI Data Work",
+      "note": "page loads; open status unconfirmed",
+      "worker": "Pakistan listings",
+      "verdict": "check",
+      "reason": "AI contributor platform open to Pakistan, but specific open listings and payment rates are not detailed on this page.",
+      "draft": "Dear Jwuma / Corpshore Team,\n\nI am writing to express my interest in joining your AI data contributor team in Pakistan. I offer skills in [RELEVANT SKILLS, E.G., URDU LANGUAGE/DATA ANNOTATION] and have [NUMBER] years of background in [FIELD]. I would welcome the opportunity to learn more about current open listings and compensation terms.\n\nBest regards,\n[NAME]",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
+      "url": "https://www.mustakbil.com/jobs/job/1439235",
+      "title": "Saywin Urdu Transcription Editor",
+      "note": "page loads; open status unconfirmed",
+      "worker": "Pakistan listings",
+      "verdict": "apply",
+      "reason": "Verified remote freelance Urdu audio transcription editor role open to Pakistan with specified monthly compensation.",
+      "draft": "Dear Hiring Team at Saywin,\n\nI am applying for the Urdu Audio Transcription Editor role. As a native Urdu speaker based in Pakistan, I have strong proficiency in Urdu script, audio comprehension, and everyday vocabulary. I possess [NUMBER] years of background in [AUDIO TRANSCRIPTION/EDITING] and have the required desktop setup and Urdu keyboard layout ready. I look forward to contributing to your transcription team.\n\nSincerely,\n[NAME]",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
+      "url": "https://cdn.careers.sh/en/company/superannotate/jobs/576925",
+      "title": "SuperAnnotate Urdu Language Expert",
+      "note": "page loads; open status unconfirmed",
+      "worker": "Pakistan listings",
+      "verdict": "apply",
+      "reason": "Legitimate hourly remote contractor position specifically hiring an Urdu Language Expert in Pakistan for AI evaluation.",
+      "draft": "Dear SuperAnnotate Hiring Team,\n\nI am applying for the Urdu Language Expert contractor position in Pakistan. As a native Urdu speaker with a background in [SPECIALIZATION/FIELD], I can evaluate AI-generated outputs for fluency, grammatical precision, and cultural nuance. My experience includes [RELEVANT EXPERIENCE IN WRITING/TRANSLATION/EVALUATION]. I am eager to help improve your foundation models.\n\nSincerely,\n[NAME]",
       "paid": false,
       "has_task_brief": false
     },
@@ -210,15 +254,15 @@
     "Remotive jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
     "Taskmarket Base": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "Pakistan listings": "ok, cached 8 leads; not due (interval 1 day, 0:00:00)",
+    "Pakistan listings": "ok, 12 leads",
     "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
     "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
     "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
     "MoltJobs funded jobs": "ok, cached 10 leads; not due (interval 1:00:00)",
     "Dealwork jobs": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "We Work Remotely jobs": "ok, 0 leads",
     "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "AI reviewer": "ok, reviewed 5 (gemini)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
@@ -286,9 +330,9 @@
   ],
   "providers": {
     "gemini": {
-      "detail": "gemini-3.6-flash",
+      "detail": "gemini-3.8-flash",
       "ok": true,
-      "at": "2026-12-30 08:08 UTC",
+      "at": "2026-12-30 09:13 UTC",
       "configured": true
     },
     "groq": {
