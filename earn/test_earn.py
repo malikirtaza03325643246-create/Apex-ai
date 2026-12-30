@@ -64,8 +64,11 @@ class Workers(unittest.TestCase):
         rows = {"jobs": [
             {"title": "Urdu Transcription", "candidate_required_location": "Worldwide", "url": "https://x.test/a"},
             {"title": "Urdu Transcription", "candidate_required_location": "USA only", "url": "https://x.test/b"},
+            {"title": "Content Moderator", "candidate_required_location": "Anywhere", "url": "https://x.test/d"},
+            {"title": "Research Assistant", "candidate_required_location": "Pakistan", "url": "https://x.test/e"},
             {"title": "Chef", "candidate_required_location": "Worldwide", "url": "https://x.test/c"}]}
-        self.assertEqual([j["url"] for j in earn.remotive_worker(lambda u: rows)], ["https://x.test/a"])
+        self.assertEqual([j["url"] for j in earn.remotive_worker(lambda u: rows)],
+                         ["https://x.test/a", "https://x.test/d", "https://x.test/e"])
 
     def test_worker_registry_keeps_all_expanded_sources(self):
         expected = {"Frantic bounties", "GitHub bounties", "Remotive jobs", "Remote OK jobs",
