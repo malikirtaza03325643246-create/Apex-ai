@@ -531,7 +531,7 @@ def link(url):
 
 def award_alerts(known, current, now):
     """Merge the latest assignments into the history. Returns alert lines for new awards,
-    status changes and deadlines closer than 6 hours."""
+    status changes and deadlines closer than 12 hours."""
     lines = []
     for row in current:
         old = known.get(row["id"], {})
@@ -544,7 +544,7 @@ def award_alerts(known, current, now):
         if row["deadline"] and not row["submitted_at"] and not old.get("warned"):
             try:
                 left = datetime.fromisoformat(row["deadline"].replace("Z", "+00:00")) - now
-                if left < timedelta(hours=6):
+                if left < timedelta(hours=12):  # scheduled runs can be 8 hours apart
                     lines.append(f"DEADLINE: {name} is due {row['deadline']} and is not submitted")
                     entry["warned"] = True
             except ValueError:

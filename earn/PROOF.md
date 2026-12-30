@@ -17,3 +17,10 @@ Only live API responses, workflow runs and chain receipts belong here.
 - Read-back: commit 969daa1, run https://github.com/malikirtaza03325643246-create/Apex-ai/actions/runs/52754487016 (success)
 - Tests: 86 run locally, 0 failed, 1 skipped.
 - Payments: none. No payment reference or transaction hash. NEAR balance: UNVERIFIED (only the signed-in owner can see it).
+
+## 2026-12-30 13:11 UTC: live state
+- NEAR API: 3 bids pending (be8f4ed6, 9c99515d, 20300a58), no assignments, so no submissions or payments.
+- MoltJobs: 0 eligible jobs, 0 bids, 0 deliveries, payment check returned no paid job.
+- Commit 6ec25cdf, run https://github.com/malikirtaza03325643246-create/Apex-ai/actions/runs/52756989737 (success, all steps). Python tests and NEAR worker runs also succeeded.
+- Tests: 88 run locally, 0 failed, 1 skipped.
+- Schedule: set to every 5 minutes; observed scheduled runs are 4 to 8 hours apart.
