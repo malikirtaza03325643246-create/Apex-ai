@@ -71,4 +71,4 @@ if __name__ == "__main__":
     if not os.getenv("NEAR_AGENT_API_TOKEN", "").strip().startswith("aat_"):
         print("NEAR scout: skipped; no NEAR_AGENT_API_TOKEN")
     else:
-        scout(get, download)
+        scout(get, download, seconds=15)
