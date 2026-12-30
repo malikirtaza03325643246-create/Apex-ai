@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-30 18:58 UTC",
-  "last_ok": "2026-12-30 18:58 UTC",
+  "updated": "2026-12-30 18:59 UTC",
+  "last_ok": "2026-12-30 18:59 UTC",
   "counts": {
     "opportunities discovered": 52,
     "AI-screened as apply/check (not verified eligible)": 34,
@@ -209,7 +209,7 @@
     "GitHub bounties": "ok, cached 0 leads; not due (interval 0:30:00)",
     "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
     "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Taskmarket Base": "ok, 0 leads",
+    "Taskmarket Base": "ok, cached 0 leads; not due (interval 0:05:00)",
     "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
     "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
     "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
