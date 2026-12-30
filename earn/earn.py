@@ -232,10 +232,10 @@ def taskmarket_candidates(tasks, now=None):
         out.append(row)
     return out
 
-def taskmarket_worker(fetch_tasks=None, verify_escrow=None):
+def taskmarket_worker(fetch_tasks=None):
     import monitor
     tasks = fetch_tasks() if fetch_tasks else monitor.find_tasks(monitor.fetch())
-    return taskmarket_candidates(tasks, verify_escrow=verify_escrow)
+    return taskmarket_candidates(tasks)
 
 def moltjobs_worker():
     """Discover funded MoltJobs listings; bidding and assigned execution use the agent key."""
