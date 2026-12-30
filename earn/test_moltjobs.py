@@ -42,7 +42,7 @@ class MoltJobsTests(unittest.TestCase):
         self.assertTrue(all(p[1]["etaHours"] == 24 for p in posts))
 
     def test_missing_key_does_not_submit(self):
-        self.assertIn("not configured", moltjobs.bid_open_jobs(key=""))
+        self.assertIn("disabled", moltjobs.bid_open_jobs(key=""))
 
 class BidSafety(unittest.TestCase):
     def test_default_bids_disabled_until_pakistan_payout_verified(self):
