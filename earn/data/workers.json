@@ -201,8 +201,9 @@
     "last_success": "2026-12-30T09:02:22.443751+00:00"
   },
   "Working Nomads jobs": {
-    "fails": 2,
+    "fails": 0,
     "leads": [],
-    "status": "retrying next run; 2 consecutive failures (HTTPError 404)"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T09:08:26.084572+00:00"
   }
 }
