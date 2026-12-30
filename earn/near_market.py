@@ -15,7 +15,7 @@ POLL_ROUNDS = 4
 
 
 def api(method, path, body=None, token=None):
-    token = token or os.getenv("NEAR_AGENT_API_TOKEN", "")
+    token = (token or os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
     if not token.startswith("aat_"):
         raise RuntimeError("NEAR_AGENT_API_TOKEN is missing or invalid")
     data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -76,7 +76,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
     amount, proposal and optional slaSeconds. A buyer awards the bid to hire
     the agent; escrow is funded at award, not merely because a listing is open.
     """
-    token = token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")
+    token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
     if not token.startswith("aat_"):
         return {"status": "not configured", "discovered": 0, "bid": 0}
     enabled = (os.getenv("NEAR_AUTO_BID", "").lower() == "true") if auto_bid is None else bool(auto_bid)
@@ -129,7 +129,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20]}
 
 def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
-    token = os.getenv("NEAR_AGENT_API_TOKEN", "")
+    token = os.getenv("NEAR_AGENT_API_TOKEN", "").strip()
     if not token.startswith("aat_"):
         print("NEAR worker: skipped; add NEAR_AGENT_API_TOKEN in GitHub Actions secrets.")
         return "not configured"
