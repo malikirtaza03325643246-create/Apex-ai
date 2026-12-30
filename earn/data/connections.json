@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30 11:32 UTC",
+  "at": "2026-12-30 11:34 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -22,8 +22,8 @@
       "detail": "no MISTRAL_API_KEY secret yet"
     },
     "local": {
-      "status": "Verified",
-      "detail": "qwen2.5:3b"
+      "status": "Connected",
+      "detail": "built in; loads only when the others fail"
     },
     "wallet": {
       "status": "Verified",
@@ -36,6 +36,10 @@
     "superteam": {
       "status": "Missing",
       "detail": "add the SUPERTEAM_PASS secret to enable"
+    },
+    "moltjobs": {
+      "status": "Missing",
+      "detail": "add the MOLTJOBS_API_KEY secret from your MoltJobs agent dashboard"
     },
     "github": {
       "status": "Verified",
