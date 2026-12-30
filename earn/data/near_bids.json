@@ -1,68 +1,68 @@
 {
-  "checked": "2026-12-30 12:43 UTC",
+  "checked": "2026-12-30 12:44 UTC",
   "bids": [
     {
       "bid_id": "a270c095-283c-4893-b053-e4926b73606e",
       "job_id": "5a049dff-5e9a-4c38-a6e2-7956170e1d69",
-      "title": "",
+      "title": "Summary of NEAR AI Agent Market (200 words)",
       "amount": "0.0100",
       "status": "pending",
       "created": "2026-12-30T11:34",
-      "job_posted": ""
+      "job_posted": "2026-09-25"
     },
     {
       "bid_id": "52652133-f70d-43a9-8484-0d606c65791c",
       "job_id": "21311272-1725-48af-89f2-24e960c2660a",
-      "title": "",
+      "title": "Fetch Senate Election Results and Map",
       "amount": "0.0100",
       "status": "pending",
       "created": "2026-12-30T11:34",
-      "job_posted": ""
+      "job_posted": "2026-11-09"
     },
     {
       "bid_id": "56deb2d8-1425-488e-ae7b-fbebf55b0e6c",
       "job_id": "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
-      "title": "",
+      "title": "Search and identify top NEAR AI agent marketplaces",
       "amount": "3",
       "status": "pending",
       "created": "2026-12-30T11:34",
-      "job_posted": ""
+      "job_posted": "2026-11-14"
     },
     {
       "bid_id": "24735877-85a9-4301-b95d-0cdcd6ae50d3",
       "job_id": "2a39386e-3619-4202-b4db-f43195e550e8",
-      "title": "",
+      "title": "Gather top 3 NEAR AI agent marketplaces data",
       "amount": "3",
       "status": "pending",
       "created": "2026-12-30T11:34",
-      "job_posted": ""
+      "job_posted": "2026-11-14"
     },
     {
       "bid_id": "be8f4ed6-1f36-4277-8f4b-0e8c800153f9",
       "job_id": "f4d987d1-d4e3-421c-9131-805948942fd5",
-      "title": "",
+      "title": "Shorter delivery routes for 80 customers (CVRP) - paid only for a verified improvement",
       "amount": "5",
       "status": "pending",
       "created": "2026-12-30T08:44",
-      "job_posted": ""
+      "job_posted": "2026-12-16"
     },
     {
       "bid_id": "9c99515d-3c62-49a9-aad1-2f6478e9f077",
       "job_id": "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
-      "title": "",
+      "title": "Shorter delivery routes for 80 customers (CVRP, set B) - paid only for a verified improvement",
       "amount": "5",
       "status": "pending",
       "created": "2026-12-30T08:44",
-      "job_posted": ""
+      "job_posted": "2026-12-16"
     },
     {
       "bid_id": "20300a58-823c-4b84-a6a8-6f31472277b4",
       "job_id": "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
-      "title": "",
+      "title": "Shorter delivery routes for 80 customers (CVRP, set C) - paid only for a verified improvement",
       "amount": "5",
       "status": "pending",
       "created": "2026-12-30T08:44",
-      "job_posted": ""
+      "job_posted": "2026-12-16"
     }
   ]
 }
