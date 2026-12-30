@@ -110,6 +110,33 @@ def himalayas_worker(fetch=get_json):
         j["place"] = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
     return jobs(rows, "title", "place", "applicationLink", "via Himalayas")
 
+def rss_jobs_worker(url, source, fetch=None):
+    """Parse a public RSS job feed; keep only skill-matched roles with explicit broad location."""
+    import xml.etree.ElementTree as ET
+    if fetch is None:
+        req = urllib.request.Request(url, headers={"User-Agent": "ApexEarn/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as response:
+            raw = response.read(2_000_000)
+    else:
+        raw = fetch(url)
+    root = ET.fromstring(raw)
+    out = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        link_url = (item.findtext("link") or "").strip()
+        description = re.sub(r"<[^>]+>", " ", item.findtext("description") or "")
+        description = re.sub(r"\\s+", " ", description)
+        location = " ".join([title, description])
+        if title and link_url.startswith("https://") and ROLE.search(title) and PLACE.search(location):
+            out.append(lead(title, link_url, f"{source}; location signal from public RSS, verify Pakistan eligibility"))
+    return out
+
+def weworkremotely_worker(fetch=None):
+    return rss_jobs_worker("https://weworkremotely.com/remote-jobs.rss", "via We Work Remotely", fetch)
+
+def workingnomads_worker(fetch=None):
+    return rss_jobs_worker("https://www.workingnomads.com/jobs.rss", "via Working Nomads", fetch)
+
 def unsuitable(title, text, entries):
     """Reason to drop a Taskmarket listing, or None."""
     low = (title + " " + text).lower()
@@ -169,7 +196,8 @@ def frantic_worker(fetch=get_json):
 WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
-           "MoltJobs funded jobs": moltjobs_worker, "Dealwork jobs": dealwork_worker, "Pakistan listings": listings_worker}
+           "MoltJobs funded jobs": moltjobs_worker, "Dealwork jobs": dealwork_worker, "Pakistan listings": listings_worker,
+           "We Work Remotely jobs": weworkremotely_worker, "Working Nomads jobs": workingnomads_worker}
 
 POLL_INTERVALS = {
     "Frantic bounties": timedelta(hours=1),
@@ -181,6 +209,8 @@ POLL_INTERVALS = {
     "Taskmarket Base": timedelta(minutes=30),
     "MoltJobs funded jobs": timedelta(hours=1),
     "Pakistan listings": timedelta(hours=24),
+    "We Work Remotely jobs": timedelta(hours=6),
+    "Working Nomads jobs": timedelta(hours=6),
 }
 
 def supervise(state, workers=None, now=None, intervals=None):
