@@ -97,7 +97,8 @@ class Gates(unittest.TestCase):
     def test_hard_blocks_and_ordinary_work(self):
         import gates
         for text in ("Send a deposit to start", "Staking required", "Complete KYC first", "Join a phone call",
-                     "Post it from your own X account", "No AI please, human-only", "Share your private key"):
+                     "Post it from your own X account", "No AI please, human-only", "Share your private key",
+                     "Retweet this post", "Join our Discord invite", "Record a video", "Ship a physical package"):
             self.assertIsNotNone(gates.blocked(text), text)
         for text in ("Write a Python parser with tests", "Translate this article into Urdu",
                      "Build a signature block for an email template", "Research staff onboarding"):
