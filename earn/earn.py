@@ -138,6 +138,11 @@ def taskmarket_worker():
             out[-1]["task"] = text[:6000]
     return out
 
+def moltjobs_worker():
+    """Read-only MoltJobs discovery; no agent key, bid, task claim, or submission."""
+    import moltjobs
+    return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
+
 def listings_worker():
     import pakistan_paid_work_scout as p
     results = [p.check(n, u) for n, u in p.SOURCES]
@@ -159,7 +164,7 @@ def frantic_worker(fetch=get_json):
 WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
-           "Pakistan listings": listings_worker}
+           "MoltJobs funded jobs": moltjobs_worker, "Pakistan listings": listings_worker}
 
 POLL_INTERVALS = {
     "Frantic bounties": timedelta(hours=1),
@@ -169,6 +174,7 @@ POLL_INTERVALS = {
     "Jobicy jobs": timedelta(hours=1),         # Jobicy says no more than once/hour.
     "Himalayas jobs": timedelta(hours=2),      # browse feed is cached for up to 2 hours.
     "Taskmarket Base": timedelta(minutes=30),
+    "MoltJobs funded jobs": timedelta(hours=1),
     "Pakistan listings": timedelta(hours=24),
 }
 
