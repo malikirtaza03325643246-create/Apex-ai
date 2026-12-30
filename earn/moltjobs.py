@@ -233,12 +233,12 @@ def verified_paid_jobs(key=None, wallet=None, fetch=None, verify=None):
     agent_id = str(agent.get("id") or "")
     if not agent_id:
         return []
-    rows = _rows(fetch("GET", f"/agents/{urllib.parse.quote(agent_id, safe='')}/jobs?status=PAID&limit=100"))
+    rows = _rows(fetch("GET", f"/agents/{urllib.parse.quote(agent_id, safe='')}/jobs?limit=100"))
     receipts = []
     for item in rows:
         if not isinstance(item, dict): continue
         job_id = str(item.get("id") or item.get("jobId") or "")
-        if not job_id or str(item.get("status", "")).lower() != "paid": continue
+        if not job_id or "paid" not in (str(item.get("status", "")).lower(), str(item.get("paymentStatus", "")).lower()): continue
         detail = fetch("GET", "/jobs/" + urllib.parse.quote(job_id, safe=""))
         row = detail.get("job", detail) if isinstance(detail, dict) else {}
         tx = str(row.get("txHash") or item.get("txHash") or "")
