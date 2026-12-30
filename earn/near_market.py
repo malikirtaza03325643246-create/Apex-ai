@@ -11,7 +11,7 @@ import urllib.request
 
 BASE = "https://market.near.ai"
 POLL_SECONDS = 60
-POLL_ROUNDS = 4
+POLL_ROUNDS = 1  # GitHub Actions already schedules this worker every five minutes
 
 
 def api(method, path, body=None, token=None):
