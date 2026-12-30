@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-29 19:28 UTC. Last successful search: 2026-12-29 19:28 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 00:23 UTC. Last successful search: 2026-12-30 00:23 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,20 +12,20 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
-| Pakistan listings | ok, cached 7 leads; not due (interval 1 day, 0:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| Remote OK jobs | ok, 0 leads |
+| Taskmarket Base | ok, 0 leads |
+| Pakistan listings | ok, 8 leads |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 1 leads |
+| Frantic bounties | ok, 0 leads |
+| AI reviewer | ok, reviewed 1 (gemini) |
 
 ## Progress
-- opportunities discovered: 28
-- AI-screened as apply/check (not verified eligible): 10
-- application drafts prepared: 10
+- opportunities discovered: 29
+- AI-screened as apply/check (not verified eligible): 11
+- application drafts prepared: 11
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -75,6 +75,14 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
   ```
   </details>
+- [micro1 Urdu Transcription](https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867) · page loads; open status unconfirmed
+  - AI: **check**. Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, an
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.
+  ```
+  </details>
 - [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed
   - AI: **apply**. Free AI data collection tasks open to residents in Pakistan with standard payout options.
   <details><summary>Draft application</summary>
@@ -104,7 +112,14 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Himalayas jobs
-- none
+- [Language Alignment & Resource Partner  Amharic  - Freelance AI Trainer Project](https://himalayas.app/companies/inv/jobs/language-alignment-resource-partner-amharic-freelance-ai-trainer-project?utm_source=api) · via Himalayas, Worldwide
+  - AI: **check**. Worldwide role requiring Amharic fluency; need to check specific language prerequisites, e
+  <details><summary>Draft application</summary>
+
+  ```
+  Dear Hiring Team,  I am writing to express my interest in the Amharic Language Alignment & Resource Partner freelance project. I have [INSERT PROFICIENCY LEVEL IN AMHARIC] along with experience in [INSERT RELEVANT LINGUISTIC OR AI TRAINING BACKGROUND]. I would appreciate more details regarding the verification process, project scope, and payment arrangements for contractors based in Pakistan.  Thank you for considering my application.  Best regards, [YOUR NAME]
+  ```
+  </details>
 
 ### Frantic bounties
 - none

@@ -93,5 +93,10 @@
     "verdict": "skip",
     "reason": "Excludes Pakistan, forbids the applicant's location, is a test or probe, or looks like a scam",
     "draft": ""
+  },
+  "https://himalayas.app/companies/inv/jobs/language-alignment-resource-partner-amharic-freelance-ai-trainer-project?utm_source=api": {
+    "verdict": "check",
+    "reason": "Worldwide role requiring Amharic fluency; need to check specific language prerequisites, eligibility, and payment terms for applicants in Pakistan.",
+    "draft": "Dear Hiring Team,\n\nI am writing to express my interest in the Amharic Language Alignment & Resource Partner freelance project. I have [INSERT PROFICIENCY LEVEL IN AMHARIC] along with experience in [INSERT RELEVANT LINGUISTIC OR AI TRAINING BACKGROUND]. I would appreciate more details regarding the verification process, project scope, and payment arrangements for contractors based in Pakistan.\n\nThank you for considering my application.\n\nBest regards,\n[YOUR NAME]"
   }
 }
