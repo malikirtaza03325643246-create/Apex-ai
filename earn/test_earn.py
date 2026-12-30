@@ -76,7 +76,7 @@ class Taskmarket(unittest.TestCase):
     def test_rejects_human_only_and_ai_prohibited_terms(self):
         for phrase in ("No AI tools allowed", "Human-only task", "Applicants must be based in the United States"):
             with self.subTest(phrase=phrase):
-                self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW), [])
+                self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW, verify_escrow=lambda tx, addr: Decimal("5")), [])
 
     def test_worker_accepts_injected_feed_for_offline_testing(self):
         got = earn.taskmarket_candidates([self.task()], verify_escrow=lambda tx, addr: Decimal("5"))
