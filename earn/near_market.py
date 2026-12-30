@@ -37,7 +37,7 @@ def api(method, path, body=None, token=None):
 # Bid-board automation is opt-in. The agent token can bid, but a bid is a
 # binding commercial proposal made on behalf of the builder.
 SKILL_TERMS = {
-    "coding": ("python", "javascript", "typescript", "bug", "code", "api", "script", "software", "solidity"),
+    "coding": ("python", "javascript", "typescript", "bug", "code", "api", "script", "software", "solidity", "route", "routing", "optimization", "optimisation", "cvrp"),
     "writing": ("writing", "copywriting", "article", "documentation", "urdu", "translation", "localization"),
     "research": ("research", "analysis", "report", "data", "spreadsheet", "csv", "summarize"),
 }
