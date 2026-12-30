@@ -1,8 +1,8 @@
 {
   "gemini": {
-    "detail": "HTTPError 503",
-    "ok": false,
-    "at": "2026-12-30 03:59 UTC",
+    "detail": "gemini-3.7-flash",
+    "ok": true,
+    "at": "2026-12-30 07:53 UTC",
     "configured": true
   },
   "groq": {
@@ -12,9 +12,9 @@
     "configured": false
   },
   "openrouter": {
-    "detail": "no real request yet",
-    "ok": null,
-    "at": "",
+    "detail": "HTTPError 429",
+    "ok": false,
+    "at": "2026-12-30 07:42 UTC",
     "configured": true
   },
   "cerebras": {
@@ -32,7 +32,7 @@
   "local": {
     "detail": "qwen2.5:3b",
     "ok": true,
-    "at": "2026-12-30 04:00 UTC",
+    "at": "2026-12-30 07:43 UTC",
     "configured": true
   }
 }

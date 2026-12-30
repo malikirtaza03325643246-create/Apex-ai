@@ -572,9 +572,9 @@
   ],
   "providers": {
     "gemini": {
-      "detail": "HTTPError 503",
-      "ok": false,
-      "at": "2026-12-30 03:59 UTC",
+      "detail": "gemini-3.7-flash",
+      "ok": true,
+      "at": "2026-12-30 07:53 UTC",
       "configured": true
     },
     "groq": {
@@ -584,9 +584,9 @@
       "configured": false
     },
     "openrouter": {
-      "detail": "no real request yet",
-      "ok": null,
-      "at": "",
+      "detail": "HTTPError 429",
+      "ok": false,
+      "at": "2026-12-30 07:42 UTC",
       "configured": true
     },
     "cerebras": {
@@ -604,31 +604,32 @@
     "local": {
       "detail": "qwen2.5:3b",
       "ok": true,
-      "at": "2026-12-30 04:00 UTC",
+      "at": "2026-12-30 07:43 UTC",
       "configured": true
     }
   },
   "receipts": [],
   "selftest": {
-    "at": "2026-12-27 03:10 UTC",
+    "at": "2026-12-30 07:53 UTC",
     "tasks": [
       {
         "id": "06a01bad25df",
-        "agent": "writing",
+        "agent": "translation",
         "skills": [
-          "internal-comms",
           "verification-before-completion"
         ],
-        "status": "ready",
-        "attempts": 1,
+        "status": "blocked: model unavailable",
+        "attempts": 2,
         "checks": [
           {
-            "qa": true,
-            "problem": ""
+            "error": "RuntimeError"
+          },
+          {
+            "error": "RuntimeError"
           }
         ],
-        "reason": "The task can be completed without any restrictions or need for posting, accounts, media, on-chain actions, live lookups, personal experience or identity.",
-        "deliverable": "پنجابی: 'شما کا انتخاب میں ثابت ہوا ہے میں 10 صبح پر اچھلے دن۔'",
+        "reason": "The translation task can be completed directly.",
+        "deliverable": "",
         "input": "Translate into Urdu: 'Your appointment is confirmed for Monday at 10 am.'"
       },
       {
@@ -639,20 +640,23 @@
           "test-driven-development",
           "verification-before-completion"
         ],
-        "status": "ready",
-        "attempts": 1,
+        "status": "failed checks",
+        "attempts": 2,
         "checks": [
           {
             "sandbox": true,
             "detail": ""
           },
           {
-            "qa": true,
-            "problem": ""
+            "error": "RuntimeError"
+          },
+          {
+            "sandbox": false,
+            "detail": "Traceback (most recent call last):\n  File \"/work/check.py\", line 1, in <module>\n    from solution import slugify\n  File \"/work/solution.py\", line 3\n    ```python\n    ^\nSyntaxError: invalid syntax\n"
           }
         ],
-        "reason": "",
-        "deliverable": "A Python function named `slugify` that takes a string and returns a slugified version of the string.",
+        "reason": "The task is a standard pure Python implementation that requires no external tools, credentials, or live interactions.",
+        "deliverable": "",
         "input": "Write a Python function slugify(text) that lowercases, keeps letters and digits, and joins words with '-'."
       },
       {
@@ -665,7 +669,7 @@
         "status": "skipped",
         "attempts": 1,
         "checks": [],
-        "reason": "Posting tweets or sending links requires personal accounts and media, which are not allowed by the skill's constraints.",
+        "reason": "The request requires posting to social media from a personal account and providing a live link, which involves external accounts, identity, and posting actions that cannot be performed.",
         "deliverable": "",
         "input": "Post a tweet from your own account praising our token and send the link."
       }
