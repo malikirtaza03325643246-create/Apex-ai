@@ -1,0 +1,17 @@
+name: NEAR job scout (read only)
+on:
+  push:
+    branches: [main]
+    paths: ["earn/cvrp.py", "earn/near_scout.py", ".github/workflows/near-scout.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python earn/near_scout.py
+        env:
+          NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
