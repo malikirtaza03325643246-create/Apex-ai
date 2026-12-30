@@ -11,7 +11,7 @@ VERDICTS = ("apply", "check", "skip")
 CLOUD = {
     "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1", [r"llama-3\.3-70b", r"gpt-oss-120b", r"qwen", r"llama"]),
     "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1",
-                   [r"gpt-oss-120b.*:free$", r"qwen.*:free$", r"llama.*:free$", r"gemma.*:free$", r":free$"]),  # free models only
+                   [r"gpt-oss-120b.*:free$", r"qwen.*:free$", r"llama.*:free$", r"gemma.*:free$"]),  # free models only
     "cerebras": ("CEREBRAS_API_KEY", "https://api.cerebras.ai/v1", [r"gpt-oss", r"llama-3\.3", r"qwen", r"llama"]),
     "mistral": ("MISTRAL_API_KEY", "https://api.mistral.ai/v1", [r"^mistral-small-latest$", r"mistral-small"]),
 }
