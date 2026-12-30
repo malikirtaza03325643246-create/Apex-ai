@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 12:35 UTC. Last successful search: 2026-12-30 12:35 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 12:43 UTC. Last successful search: 2026-12-30 12:43 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -26,6 +26,18 @@ Check email and accounts for replies to recorded applications, and record the re
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
+
+## NEAR bids (from the marketplace API; a bid is not an award)
+Checked 2026-12-30 12:43 UTC.
+| Bid ID | Job | USDC | Status |
+|---|---|---|---|
+| a270c095-283c-4893-b053-e4926b73606e | 5a049dff-5e9a-4c38-a6e2-7956170e1d69 | 0.0100 | pending |
+| 52652133-f70d-43a9-8484-0d606c65791c | 21311272-1725-48af-89f2-24e960c2660a | 0.0100 | pending |
+| 56deb2d8-1425-488e-ae7b-fbebf55b0e6c | 8b14c4f1-42c4-45b9-9a4d-bc106fced5e5 | 3 | pending |
+| 24735877-85a9-4301-b95d-0cdcd6ae50d3 | 2a39386e-3619-4202-b4db-f43195e550e8 | 3 | pending |
+| be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | f4d987d1-d4e3-421c-9131-805948942fd5 | 5 | pending |
+| 9c99515d-3c62-49a9-aad1-2f6478e9f077 | 4c64c5cb-f317-48ad-896a-7f8383a3bdf9 | 5 | pending |
+| 20300a58-823c-4b84-a6a8-6f31472277b4 | eb4391e1-7039-4f01-b80d-1c278fef3dc1 | 5 | pending |
 
 ## Progress
 - opportunities discovered: 48
