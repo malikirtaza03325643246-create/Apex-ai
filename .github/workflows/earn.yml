@@ -13,7 +13,7 @@ on:
       ref: {description: "PUBLIC. A label; for received_usdc the Base tx hash; for approve_submit the approval code. No bank IDs", required: false}
   push:
     branches: [main]
-    paths: ["earn/*.py", "site/connect.html", ".github/workflows/earn.yml"]
+    paths: ["earn/*.py", "monitor.py", "site/connect.html", ".github/workflows/earn.yml"]
   schedule:
     - cron: "*/5 * * * *"
 permissions:
