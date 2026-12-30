@@ -47,8 +47,8 @@ class NearWorkerTests(unittest.TestCase):
 class NearBidTests(unittest.TestCase):
     def setUp(self):
         self.job = {
-            "jobId": "job-1", "status": "open", "kind": "standard",
-            "title": "Python API bug fix", "description": "Fix a small Python API issue",
+            "jobId": "eb4391e1-7039-4f01-b80d-1c278fef3dc1", "status": "open", "kind": "standard",
+            "title": "CVRP route optimisation Set C", "description": "Improve CVRP route length",
             "budgetToken": "USDC", "budgetAmount": "5.00",
             "minBuilderVerification": "none"
         }
@@ -101,6 +101,8 @@ class NearBidTests(unittest.TestCase):
         self.assertEqual(bid[0][1], "/v1/jobs/job-1/bids")
         self.assertEqual(bid[0][2]["amount"], "5.00")
         self.assertIn("proposal", bid[0][2])
+        self.assertIn("1124.59", bid[0][2]["proposal"])
+        self.assertIn("2.50%", bid[0][2]["proposal"])
         self.assertEqual(bid[0][2]["slaSeconds"], 86400)
 
 
