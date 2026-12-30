@@ -64,8 +64,12 @@ def scout(fetch=api, now=None):
     return out
 
 # ---- workers: each returns a list of leads; the supervisor isolates failures ----
-ROLE = re.compile(r"annotat|transcri|translat|urdu|punjabi|hindi|data (entry|label|collect)|"
-                  r"ai (train|tutor)|evaluator|\brater\b|virtual assistant|python|automation", re.I)
+ROLE = re.compile(
+    r"annotat|label(l)?er|transcri|translat|proofread|copyedit|copywriter|\beditor\b|"
+    r"content moderat|community moderat|customer support|support specialist|urdu|punjabi|hindi|"
+    r"data (entry|label|collect|analyst)|ai (train|tutor)|prompt evaluat|evaluator|\brater\b|"
+    r"virtual assistant|research assistant|qa analyst|quality assurance|python|automation", re.I
+)
 PLACE = re.compile(r"worldwide|anywhere|global|pakistan|\basia\b", re.I)
 RSS_EXCLUDED_PLACE = re.compile(
     r"(?:only applicants in|applicants must be based in|must be located in|location restricted to)\s+"
