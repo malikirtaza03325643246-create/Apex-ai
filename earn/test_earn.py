@@ -46,6 +46,10 @@ class Taskmarket(unittest.TestCase):
             "submissionCount": 2,
             "chainId": 8453,
             "submissionWindowOpen": True,
+            "agentAccess": "AGENT_ALLOWED",
+            "eligibleCountries": ["PK"],
+            "payoutNetwork": "Base",
+            "payoutToken": "USDC",
         }
         row.update(changes)
         return row
@@ -72,6 +76,18 @@ class Taskmarket(unittest.TestCase):
         self.assertEqual(got[0]["escrow_tx_hash"], "0x" + "b" * 64)
         self.assertEqual(got[0]["escrow_address"], "0x" + "c" * 40)
         self.assertEqual(earn.taskmarket_candidates([self.task()], NOW, verify_escrow=lambda tx, addr: Decimal("4.99")), [])
+
+    def test_requires_explicit_agent_permission_and_pakistan_base_usdc_payout(self):
+        verify = lambda tx, address: Decimal("5")
+        for bad in [
+            {"agentAccess": "HUMAN_ONLY"},
+            {"eligibleCountries": ["US"]},
+            {"eligibleCountries": None},
+            {"payoutNetwork": "Ethereum"},
+            {"payoutToken": "ETH"},
+        ]:
+            with self.subTest(bad=bad):
+                self.assertEqual(earn.taskmarket_candidates([self.task(**bad)], NOW, verify_escrow=verify), [])
 
     def test_rejects_human_only_and_ai_prohibited_terms(self):
         for phrase in ("No AI tools allowed", "Human-only task", "Applicants must be based in the United States"):
