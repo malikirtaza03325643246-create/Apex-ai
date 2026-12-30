@@ -1,14 +1,36 @@
 {
-  "last_ok": "2026-12-30 03:28 UTC",
+  "last_ok": "2026-12-30 03:57 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
   "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
   "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
   "near_market_bids": {
-    "status": "not configured",
-    "discovered": 0,
-    "bid": 0
+    "status": "dry run; set NEAR_AUTO_BID=true to enable",
+    "discovered": 21,
+    "bid": 0,
+    "candidate_ids": [
+      "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
+      "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
+      "f4d987d1-d4e3-421c-9131-805948942fd5",
+      "2a39386e-3619-4202-b4db-f43195e550e8",
+      "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
+      "21311272-1725-48af-89f2-24e960c2660a",
+      "b33f7e41-b395-4534-9748-555e2327b761",
+      "f2a6a33d-1b85-4dad-978f-5322e63612d7",
+      "2f1d5b6b-691f-4642-916a-570d340a4fb4",
+      "481516a5-6030-43f3-a419-67d580a71002",
+      "06d8adcb-4635-4d54-83df-4ef7bbbc8344",
+      "92332aa9-7f29-40f2-b173-909d6defed1f",
+      "e01a39f1-85e4-4038-89d4-184fe57ae20e",
+      "cf1c6d32-d0e9-478f-befd-2dd0333af3ca",
+      "f082df6b-b16c-46cd-abbd-18471927f928",
+      "4d2d67b4-3683-4e47-b6c3-39278fdd54cb",
+      "dd6e4f85-6830-49c5-9968-da4e2f8e3d06",
+      "989f07da-3d71-4dd3-a492-3614fd409c88",
+      "a20fa48b-07ab-421c-b8ce-f1b9edf538b8",
+      "33ed578b-02aa-4829-a8f2-e443bded33cf"
+    ]
   },
-  "near_market_assignments": "not configured"
+  "near_market_assignments": "no new assignments"
 }

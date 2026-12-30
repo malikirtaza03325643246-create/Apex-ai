@@ -1,8 +1,8 @@
 {
   "gemini": {
-    "detail": "gemini-3.8-flash",
+    "detail": "gemini-3.6-flash",
     "ok": true,
-    "at": "2026-12-30 00:23 UTC",
+    "at": "2026-12-30 03:57 UTC",
     "configured": true
   },
   "groq": {

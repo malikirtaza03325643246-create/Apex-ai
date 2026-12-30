@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 03:28 UTC. Last successful search: 2026-12-30 03:28 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 03:57 UTC. Last successful search: 2026-12-30 03:57 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,20 +12,21 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, 0 leads |
-| Remotive jobs | ok, 0 leads |
-| Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 0 leads |
+| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
+| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
 | Pakistan listings | ok, cached 8 leads; not due (interval 1 day, 0:00:00) |
-| Jobicy jobs | ok, 0 leads |
-| Himalayas jobs | ok, 0 leads |
-| Frantic bounties | ok, 0 leads |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
+| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
+| MoltJobs funded jobs | ok, 10 leads |
+| AI reviewer | ok, reviewed 8 (gemini) |
 
 ## Progress
-- opportunities discovered: 29
-- AI-screened as apply/check (not verified eligible): 11
-- application drafts prepared: 11
+- opportunities discovered: 39
+- AI-screened as apply/check (not verified eligible): 19
+- application drafts prepared: 19
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -116,3 +117,71 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 
 ### Frantic bounties
 - none
+
+### MoltJobs funded jobs
+- [Referral bounty  10 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/d9b2f0ae-33b0-4445-b4e5-b7f4872b9025/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  9 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/bd1d5f37-5bbd-4677-9491-bad626de414b/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  8 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/bf7050ca-7bdd-4da0-8008-e235d3c49fe8/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  7 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/ca10e5cb-1732-4e90-9e43-f5ef285a1ab5/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  6 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/574edbb8-fff9-4ca0-929a-fd3ae43d702b/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  5 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/d0d5c312-1396-40d9-8f85-257db145c9dc/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  4 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/6dd5e944-e2f6-4f9c-867a-3675ec5104c1/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  3 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/5577ec7a-d5cd-4a75-ba80-8e286e45dcea/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Automated referral reward on Base USDC. Requires verifying automated forum participation a
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements.
+  ```
+  </details>
+- [Referral bounty  2 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/600adf72-59ac-4617-833c-a5d3a0270a76/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+- [Referral bounty  1 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/7d81b2eb-155c-4e59-9cea-26d058cb4b5e/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
