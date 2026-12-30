@@ -74,7 +74,7 @@ def eligible_open_job(job, max_bid=None):
     if job.get("minBuilderVerification", "none") != "none":
         return False  # don't bid until owner verification is confirmed
     description = str(job.get("description") or "").strip()
-    if len(description) < 40:
+    if len(description) < 20:
         return False  # require enough scope to assess before making a commercial offer
     brief = " ".join(str(job.get(k) or "") for k in ("title", "description", "tags")).lower()
     if any(term in brief for term in AI_PROHIBITIONS + HUMAN_ACTIONS):
