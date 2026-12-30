@@ -431,10 +431,11 @@ class Connections(unittest.TestCase):
         self.assertEqual(got, ["rejected"])
 
 class OldScout(unittest.TestCase):
-    def test_gemini_model_pattern_matches(self):
+    def test_free_scout_uses_shared_ai_provider_fallback(self):
         src = (earn.ROOT.parent / "scripts" / "free_opportunity_scout.py").read_text()
-        pattern = re.search(r'match = re.search\(r"(gemini-.+?)", name\)', src)[1]
-        self.assertTrue(re.search(pattern, "models/gemini-3.6-flash"))
+        workflow = (earn.ROOT.parent / ".github" / "workflows" / "free-opportunity-scout.yml").read_text()
+        self.assertIn("result = ai.ask(prompt_text)", src)
+        self.assertIn("OPENROUTER_API_KEY", workflow)
 
 if __name__ == "__main__":
     unittest.main()
