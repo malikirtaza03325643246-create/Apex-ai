@@ -129,7 +129,7 @@ def rss_jobs_worker(url, source, fetch=None):
         title = (item.findtext("title") or "").strip()
         link_url = (item.findtext("link") or "").strip()
         description = re.sub(r"<[^>]+>", " ", item.findtext("description") or "")
-        description = re.sub(r"\\s+", " ", description)
+        description = re.sub(r"\s+", " ", description)
         location = " ".join([title, description])
         if title and link_url.startswith("https://") and ROLE.search(title) and PLACE.search(location) and not RSS_EXCLUDED_PLACE.search(location):
             out.append(lead(title, link_url, f"{source}; location signal from public RSS, verify Pakistan eligibility"))
