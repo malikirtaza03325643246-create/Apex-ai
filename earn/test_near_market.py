@@ -99,11 +99,11 @@ class NearBidTests(unittest.TestCase):
         bid = [x for x in calls if x[0] == "POST"]
         self.assertEqual(result["bid"], 1)
         self.assertEqual(bid[0][1], f"/v1/jobs/{self.job['jobId']}/bids")
-        self.assertEqual(bid[0][2]["amount"], "5.00")
+        self.assertEqual(bid[0][2]["amount"], "4.25")
         self.assertIn("proposal", bid[0][2])
         self.assertIn("1124.59", bid[0][2]["proposal"])
         self.assertIn("2.50%", bid[0][2]["proposal"])
-        self.assertEqual(bid[0][2]["slaSeconds"], 86400)
+        self.assertEqual(bid[0][2]["slaSeconds"], 43200)
 
 
     def test_bids_on_new_ai_compatible_jobs_within_cap(self):
@@ -123,8 +123,28 @@ class NearBidTests(unittest.TestCase):
         posts = [x for x in calls if x[0] == "POST"]
         self.assertEqual(result["bid"], 1)
         self.assertEqual(posts[0][1], "/v1/jobs/new-ai-job-123/bids")
-        self.assertEqual(posts[0][2]["amount"], "4.00")
+        self.assertEqual(posts[0][2]["amount"], "3.40")
         self.assertIn("independent quality check", posts[0][2]["proposal"])
+
+    def test_accepts_supplied_data_search_and_structured_text_tasks(self):
+        job = {**self.job, "title": "Search supplied CSV rows and summarize findings",
+               "description": "Search within the supplied CSV, clean the rows, and return a JSON summary.",
+               "budgetAmount": "12.00"}
+        self.assertTrue(near_market.eligible_open_job(job, 15))
+        self.assertFalse(near_market.eligible_open_job({**job, "description": "Find the latest real-time market prices and browse live websites."}, 15))
+
+    def test_discount_never_exceeds_budget_and_respects_one_dollar_floor(self):
+        for budget, expected in [("1.00", "1.00"), ("1.10", "1.00"), ("10.00", "8.50")]:
+            job = {**self.job, "jobId": "price-" + budget, "budgetAmount": budget}
+            calls = []
+            def fake(method, path, body=None, token=None):
+                calls.append((method, path, body))
+                if path == "/v1/jobs/board": return {"jobs": [job]}
+                if path == "/v1/agents/me/bids?live=true": return {"bids": []}
+                return {"bidId": "bid"}
+            near_market.bid_open_jobs(fake, token="aat_test", max_bid=15, auto_bid=True)
+            post = next(row[2] for row in calls if row[0] == "POST")
+            self.assertEqual(post["amount"], expected)
 
     def test_rejects_mobile_incompatible_or_human_action_jobs(self):
         self.assertFalse(near_market.eligible_open_job({
