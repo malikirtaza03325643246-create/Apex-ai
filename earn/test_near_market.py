@@ -98,7 +98,7 @@ class NearBidTests(unittest.TestCase):
         result = near_market.bid_open_jobs(fake, token="aat_test", max_bid=10, auto_bid=True)
         bid = [x for x in calls if x[0] == "POST"]
         self.assertEqual(result["bid"], 1)
-        self.assertEqual(bid[0][1], "/v1/jobs/job-1/bids")
+        self.assertEqual(bid[0][1], f"/v1/jobs/{self.job['jobId']}/bids")
         self.assertEqual(bid[0][2]["amount"], "5.00")
         self.assertIn("proposal", bid[0][2])
         self.assertIn("1124.59", bid[0][2]["proposal"])
