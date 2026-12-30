@@ -388,6 +388,22 @@ class Chain(unittest.TestCase):
         self.assertEqual(ai.choose(["liquid/lfm-3-1.7b:free"], prefs), "liquid/lfm-3-1.7b:free")
         self.assertRaises(RuntimeError, ai.choose, ["a/qwen3"], prefs)
 
+    def test_review_limits_batch_and_accepts_only_requested_leads(self):
+        leads = [{"url": f"https://jobs.example/{i}", "title": "Urdu role", "note": "remote"}
+                 for i in range(10)]
+        fetched = []
+        def fetch_page(url):
+            fetched.append(url)
+            return "public listing text"
+        rows = {"results": [{"url": x["url"], "verdict": "check", "reason": "verify terms",
+                             "draft": ""} for x in leads[:8]]}
+        with mock.patch.object(ai, "ask", return_value=rows):
+            ai.last["provider"] = "gemini"
+            got, provider = ai.review(leads, fetch_page=fetch_page)
+        self.assertEqual(len(fetched), 8)
+        self.assertEqual(len(got), 8)
+        self.assertEqual(provider, "gemini")
+
 class Frantic(unittest.TestCase):
     url = "https://gofrantic.com/bounties/7"
     def draft(self, model="gemini"):
