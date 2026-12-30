@@ -29,9 +29,9 @@ class MoltJobsTests(unittest.TestCase):
         def fetch(method, path, body=None):
             if path == "/agents/me": return {"id": "agent-1", "certifications": []}
             if path.startswith("/jobs?"): return {"data": rows}
-            if path.startswith("/jobs/") and path.endswith("/bids"): return {"data": []}
             if method == "POST":
                 posts.append((path, body)); return {"data": {"id": "bid"}}
+            if path.startswith("/jobs/") and path.endswith("/bids"): return {"data": []}
             if path.startswith("/jobs/"):
                 return next(x for x in rows if x["id"] == path.split("/")[-1])
             raise AssertionError(path)
