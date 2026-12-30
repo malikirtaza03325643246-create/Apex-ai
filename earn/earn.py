@@ -169,6 +169,12 @@ def workingnomads_worker(fetch=get_json, now=None):
     return out
 
 
+def frantic_worker(fetch=get_json):
+    import frantic
+    return [dict(lead(x["title"], x["url"], "USDC on Base; needs a Frantic account", usd=x["usd"]),
+                 task=x["task"]) for x in frantic.open_bounties(fetch)]
+
+
 WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
