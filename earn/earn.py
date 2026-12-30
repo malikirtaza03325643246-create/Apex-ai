@@ -653,6 +653,14 @@ def main():
         try:
             import moltjobs
             health["moltjobs_bids"] = moltjobs.bid_open_jobs()
+            completed_molt = moltjobs.execute_assigned()
+            health["moltjobs_deliveries"] = len([x for x in completed_molt if x.get("status") in ("in_review", "submitted", "completed")])
+            for submission in completed_molt:
+                if submission.get("status") in ("in_review", "submitted", "completed") and not any(
+                        e["url"] == submission["url"] and e["stage"] == "submitted" for e in ledger):
+                    record(ledger, submission["url"], "submitted", "0", "0",
+                           submission.get("submission_id", submission["job_id"]), "MoltJobs",
+                           "USDC", "MoltJobs API accepted submission; artifact saved in repository")
             for payout in moltjobs.verified_paid_jobs():
                 if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
                     record(ledger, payout["url"], "received", payout["amount"], "0", payout["tx"],
