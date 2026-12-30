@@ -32,7 +32,7 @@ class Routes(unittest.TestCase):
             seen.append(path)
             if path == "/v1/jobs/board":
                 return {"jobs": [{"jobId": "j1", "title": "CVRP data", "status": "open", "budgetToken": "USDC",
-                                  "budgetAmount": "5", "description": "api"}]}
+                                  "budgetAmount": "5", "description": "Improve CVRP route data with supplied attachment"}]}
             return {"attachments": [{"filename": "r.json", "downloadUrl": "/v1/jobs/j1/attachments/a/raw"}]}
         out = []
         import builtins
