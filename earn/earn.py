@@ -121,13 +121,13 @@ def himalayas_worker(fetch=get_json):
     return jobs(rows, "title", "place", "applicationLink", "via Himalayas")
 
 TASKMARKET_AI_BLOCK = re.compile(
-    r"\\b(no ai|no artificial intelligence|do not use ai|don't use ai|"
+    r"\b(no ai|no artificial intelligence|do not use ai|don't use ai|"
     r"human[- ]only|must be completed by a human|no automated agents|"
-    r"no bots|no automation)\\b", re.I
+    r"no bots|no automation)\b", re.I
 )
 TASKMARKET_NON_PAKISTAN = re.compile(
-    r"(?:only|must)\\s+(?:workers?\\s+)?(?:be\\s+)?(?:based|located|resident)\\s+in\\s+"
-    r"(?:the\\s+)?(?:united states|usa|u\\.s\\.?|canada|united kingdom|uk|india|australia)\\b", re.I
+    r"(?:only|must)\s+(?:workers?\s+)?(?:be\s+)?(?:based|located|resident)\s+in\s+"
+    r"(?:the\s+)?(?:united states|usa|u\.s\.?|canada|united kingdom|uk|india|australia)\b", re.I
 )
 
 def unsuitable(title, text, entries):
