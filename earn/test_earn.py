@@ -108,6 +108,16 @@ class Workers(unittest.TestCase):
         now = datetime(2026, 12, 30, tzinfo=timezone.utc)
         got = earn.workingnomads_worker(lambda url: payload, now)
         self.assertEqual([x["url"] for x in got], ["https://jobs.example/open"])
+    def test_dedupes_same_listing_across_marketplaces_and_tracking_urls(self):
+        state = {
+            "Feed A": {"leads": [earn.lead("Task", "https://jobs.example/a?utm_source=x", "a")]},
+            "Feed B": {"leads": [earn.lead("Task duplicate", "https://JOBS.example/a/", "b"),
+                                 earn.lead("Other", "https://jobs.example/b", "c")]}
+        }
+        earn.dedupe_state(state)
+        self.assertEqual([x["title"] for x in state["Feed A"]["leads"]], ["Task"])
+        self.assertEqual([x["title"] for x in state["Feed B"]["leads"]], ["Other"])
+
     def test_supervisor_isolates_rests_and_dedupes(self):
         def bad(): raise OSError()
         good = lambda: [earn.lead("t", "https://x.test/1", "n")] * 2
