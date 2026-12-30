@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 11:51 UTC. Last successful search: 2026-12-30 11:51 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 11:56 UTC. Last successful search: 2026-12-30 11:56 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,16 +12,16 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 2 leads; not due (interval 0:30:00) |
+| Taskmarket Base | ok, 1 leads |
 | Pakistan listings | ok, cached 12 leads; not due (interval 6:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
 | MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
+| Dealwork jobs | ok, 0 leads |
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
@@ -67,20 +67,12 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, loo](https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351) · Base; reward units and fees unconfirmed · 14 replies/entries
+- [Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, loo](https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351) · Base; reward units and fees unconfirmed · 38 replies/entries
   - AI: **check**. Reward token units and payment settlement details are unconfirmed.
   <details><summary>Draft application</summary>
 
   ```
   I can identify a novel platform where AI agents and operators discover opportunities and detail an actionable strategy for your site. Please confirm the payout and token settlement terms.
-  ```
-  </details>
-- [PredictAsiaX Market & Oracle Audit: "Will Dogecoin  DOGE  be above $0.0457 on CoinGecko at](https://taskmarket.dev/tasks/0x72cbc05985e41b89dacab8e95f87cb8b366ea3ac0fe568b23f782ccd2ac535ca) · Base; reward units and fees unconfirmed · 24 replies/entries
-  - AI: **check**. Payment token denomination and fee structure are unconfirmed.
-  <details><summary>Draft application</summary>
-
-  ```
-  I can prepare the requested PredictAsiaX market and CoinGecko oracle audit report. My submission will include live API data snapshots, resolution source edge-case analysis, implied probability calculations, and explicit verdicts backed by verifiable source URLs. Please clarify payment processing details.
   ```
   </details>
 
