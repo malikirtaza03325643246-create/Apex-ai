@@ -54,6 +54,11 @@ jobs:
           NEAR_AUTO_BID: ${{ vars.NEAR_AUTO_BID }}
           NEAR_MAX_BID_USDC: ${{ vars.NEAR_MAX_BID_USDC }}
           NEAR_BID_SLA_SECONDS: ${{ vars.NEAR_BID_SLA_SECONDS }}
+      - name: Verify live NEAR route jobs (read-only)
+        if: always()
+        run: python earn/near_scout.py
+        env:
+          NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
       - name: Save status
         if: always()
         run: |
