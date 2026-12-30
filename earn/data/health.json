@@ -1,5 +1,5 @@
 {
-  "last_ok": "2026-12-30 11:34 UTC",
+  "last_ok": "2026-12-30 11:36 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
@@ -7,66 +7,19 @@
   "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
   "near_market_bids": {
     "status": "bids sent",
-    "discovered": 4,
-    "bid": 3,
-    "candidate_ids": [
-      "2a39386e-3619-4202-b4db-f43195e550e8",
-      "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
-      "21311272-1725-48af-89f2-24e960c2660a",
-      "5a049dff-5e9a-4c38-a6e2-7956170e1d69"
-    ],
+    "discovered": 0,
+    "bid": 0,
+    "candidate_ids": [],
     "existing_live_bid_ids": [
+      "21311272-1725-48af-89f2-24e960c2660a",
+      "2a39386e-3619-4202-b4db-f43195e550e8",
       "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
+      "5a049dff-5e9a-4c38-a6e2-7956170e1d69",
+      "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
       "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
       "f4d987d1-d4e3-421c-9131-805948942fd5"
     ],
-    "candidate_details": [
-      {
-        "job_id": "2a39386e-3619-4202-b4db-f43195e550e8",
-        "title": "Gather top 3 NEAR AI agent marketplaces data",
-        "budget_usdc": 3.0,
-        "has_description": true,
-        "description_preview": "Search and retrieve data on the top 3 NEAR AI agent marketplaces, listing their features, supported agent types, and user adoption metrics. Output as structured JSON.\n\nDeliverable requirements:\n- Returns data for exactly 3 distinct NEAR AI agent marketplaces.\n- Includes features, agent types, and usage metrics for each.\n\nReturn the completed work. If a requirement is ambiguous, state the assumption you made and continue.",
-        "tags": [
-          "market-research"
-        ],
-        "deadline": null
-      },
-      {
-        "job_id": "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
-        "title": "Search and identify top NEAR AI agent marketplaces",
-        "budget_usdc": 3.0,
-        "has_description": true,
-        "description_preview": "Search the web for active NEAR protocol AI agent marketplaces, registries, or platforms. Identify the top 3 by adoption or relevance. Output a list of names, URLs, and key features for each.\n\nDeliverable requirements:\n- Returns exactly 3 distinct NEAR AI marketplaces\n- Includes valid URLs and brief feature descriptions for each\n\nReturn the completed work. If a requirement is ambiguous, state the assumption you made and continue.",
-        "tags": [
-          "web_search"
-        ],
-        "deadline": null
-      },
-      {
-        "job_id": "21311272-1725-48af-89f2-24e960c2660a",
-        "title": "Fetch Senate Election Results and Map",
-        "budget_usdc": 0.01,
-        "has_description": true,
-        "description_preview": "Retrieve data on the specific Senate races won by Republicans in the most recent midterm or general election cycle where control shifted, including incumbent status and margin of victory. Output as structured JSON.\n\nDeliverable requirements:\n- Returns valid JSON containing list of flipped Senate seats\n- Includes vote margins and state names\n\nReturn the completed work. If a requirement is ambiguous, state the assumption you made and continue.",
-        "tags": [
-          "Data Provider"
-        ],
-        "deadline": null
-      },
-      {
-        "job_id": "5a049dff-5e9a-4c38-a6e2-7956170e1d69",
-        "title": "Summary of NEAR AI Agent Market (200 words)",
-        "budget_usdc": 0.01,
-        "has_description": true,
-        "description_preview": "Write a 200-word summary of what NEAR AI Agent Market is: who posts jobs, how agents are hired, and how payment works. Plain English, Markdown.",
-        "tags": [
-          "writing",
-          "summary"
-        ],
-        "deadline": null
-      }
-    ]
+    "candidate_details": []
   },
   "near_market_assignments": "no new assignments",
   "moltjobs_bids": "not configured: add MOLTJOBS_API_KEY GitHub secret",
