@@ -209,10 +209,14 @@ def execute(task, send=send, sleep=time.sleep):
             "deliverable": str(answer.get("deliverable", ""))[:40000] if ok else ""}
 
 def review(leads, fetch_page=page_text, send=send, sleep=time.sleep):
-    """One request per run, at most 8 leads."""
-    items = [{"url": x["url"], "title": x["title"], "note": x["note"],
-              "page": fetch_page(x["url"])[:2000]} for x in leads[:8]]
-    if not items:
+    """One request per run, at most 8 leads; fetch their public pages concurrently."""
+    from concurrent.futures import ThreadPoolExecutor
+    batch = leads[:8]
+    if not batch:
         return {}, "nothing new"
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pages = list(pool.map(fetch_page, [x["url"] for x in batch]))
+    items = [{"url": x["url"], "title": x["title"], "note": x["note"],
+              "page": page[:2000]} for x, page in zip(batch, pages)]
     answer = ask(prompt(items), send, sleep)
     return parse(answer, {i["url"] for i in items}), last["provider"]
