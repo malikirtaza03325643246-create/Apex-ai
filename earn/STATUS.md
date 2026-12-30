@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 06:30 UTC. Last successful search: 2026-12-30 06:30 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 07:07 UTC. Last successful search: 2026-12-30 07:07 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -14,13 +14,13 @@ Check email and accounts for replies to recorded applications, and record the re
 |---|---|
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, 0 leads |
+| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 8 leads; not due (interval 1 day, 0:00:00) |
-| Jobicy jobs | ok, 0 leads |
-| Himalayas jobs | ok, 0 leads |
-| Frantic bounties | ok, 0 leads |
-| MoltJobs funded jobs | ok, 10 leads |
+| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
+| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
+| MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
 | Dealwork jobs | ok, 0 leads |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
