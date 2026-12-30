@@ -27,7 +27,7 @@ def check(name,url):
     try:
         with urllib.request.urlopen(req,timeout=20) as res:
             body=res.read(2_000_000).decode("utf-8","replace"); code=res.status; final=res.geturl()
-        p=Text(); p.feed(body); plain=re.sub(r"\\s+"," "," ".join(p.parts))
+        p=Text(); p.feed(body); plain=re.sub(r"\s+"," "," ".join(p.parts))
         hints=[]
         for pat in (r"(?i)apply now",r"(?i)apply for this job",r"(?i)Pakistan",r"(?i)Urdu",r"(?i)closed",r"(?i)no longer accepting",r"(?i)not accepting"):
             m=re.search(pat,plain)
