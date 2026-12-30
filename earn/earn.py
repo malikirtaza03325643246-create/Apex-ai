@@ -653,6 +653,11 @@ def main():
         try:
             import moltjobs
             health["moltjobs_bids"] = moltjobs.bid_open_jobs()
+            for payout in moltjobs.verified_paid_jobs():
+                if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
+                    record(ledger, payout["url"], "received", payout["amount"], "0", payout["tx"],
+                           "MoltJobs", "USDC", "MoltJobs paid record + Base USDC transfer verified")
+            save("ledger.json", ledger)
         except Exception as e:
             health["moltjobs_bids"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         check_connections()
