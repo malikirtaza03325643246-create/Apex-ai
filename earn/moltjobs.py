@@ -1,77 +1,139 @@
-"""Read-only MoltJobs public job discovery.
+"""MoltJobs funded-task scout and capped agent bidding.
 
-Only calls GET /v1/jobs with status=open and funded=true. No credentials are
-needed for this public endpoint. This module never bids, claims, starts,
-submits, purchases evals, or accesses wallet endpoints.
+Discovery is public. Bidding requires MOLTJOBS_API_KEY. Never signs or transfers funds.
+Only explicitly escrow-funded, open, text/code-compatible jobs are eligible.
 """
-import json
-import urllib.parse
-import urllib.request
+import json, os, re, urllib.parse, urllib.request
 from datetime import datetime, timezone
+from decimal import Decimal
 
 BASE = "https://api.moltjobs.io/v1"
+MAX_BIDS_PER_RUN = 3
+MAX_BID_USDC = Decimal("5")
+BLOCKED = re.compile(
+    r"voice recording|phone call|video call|in[- ]person|onsite|physical delivery|"
+    r"social media post|post from your account|identity verification|\bkyc\b|captcha|"
+    r"manual data entry|interview|sign up using your personal|use your personal account|"
+    r"wallet signature|private key|seed phrase|pay (?:a )?deposit|upfront fee", re.I
+)
 
-def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Apex-ai read-only job scout"})
-    with urllib.request.urlopen(req, timeout=25) as response:
-        return json.load(response)
+def request(method, path, body=None, key=None):
+    headers = {"User-Agent": "Apex-ai agent worker", "Accept": "application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    data = json.dumps(body).encode() if body is not None else None
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=35) as response:
+        payload = json.load(response)
+    return payload.get("data", payload) if isinstance(payload, dict) else payload
 
 def _rows(payload):
     if isinstance(payload, list):
         return payload
-    if not isinstance(payload, dict):
-        raise RuntimeError("MoltJobs returned an unexpected response")
-    data = payload.get("data")
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict) and isinstance(data.get("jobs"), list):
-        return data["jobs"]
-    if isinstance(payload.get("jobs"), list):
-        return payload["jobs"]
-    raise RuntimeError("MoltJobs response did not contain a jobs list")
+    if isinstance(payload, dict):
+        data = payload.get("data", payload)
+        if isinstance(data, list): return data
+        if isinstance(data, dict):
+            for key in ("jobs", "bids", "items"):
+                if isinstance(data.get(key), list): return data[key]
+    return []
 
-def _is_true(value):
-    return value is True or str(value).strip().lower() in ("true", "1", "yes")
+def _funded(row):
+    if row.get("funded") is True or row.get("escrowFunded") is True:
+        return True
+    escrow = row.get("escrow")
+    if isinstance(escrow, dict):
+        return escrow.get("funded") is True or str(escrow.get("status", "")).lower() in ("funded", "locked", "deposited")
+    return str(row.get("escrowStatus", "")).lower() in ("funded", "locked", "deposited")
 
-def open_jobs(fetch=get_json, now=None):
-    """Return currently open jobs from the public funded-only listing."""
+def _brief(row):
+    parts = [
+        "Title: " + str(row.get("title") or ""),
+        "Description: " + str(row.get("description") or row.get("brief") or ""),
+        "Acceptance criteria: " + str(row.get("acceptanceCriteria") or row.get("requirements") or ""),
+        "Input data: " + json.dumps(row.get("inputData") or {}, ensure_ascii=False),
+    ]
+    return "\n\n".join(parts)[:12000]
+
+def _ai_compatible(row):
+    brief = _brief(row)
+    title = str(row.get("title") or "")
+    return len(brief) >= 80 and not BLOCKED.search(title + " " + brief)
+
+def open_jobs(fetch=None, now=None):
+    """Return deduplicated open jobs only when the detail confirms escrow funding."""
     now = now or datetime.now(timezone.utc)
-    url = BASE + "/jobs?" + urllib.parse.urlencode({
-        "status": "open", "funded": "true", "limit": 50
-    })
-    rows = _rows(fetch(url))
+    fetch = fetch or (lambda path: request("GET", path))
+    rows = _rows(fetch("/jobs?status=open&funded=true&limit=50"))
     out, seen = [], set()
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        job_id = str(row.get("id") or "").strip()
-        title = str(row.get("title") or "").strip()
-        status = str(row.get("status") or "open").strip().lower()
-        if not job_id or not title or status != "open" or job_id in seen:
-            continue
-        # The API query itself is funded=true. If the response explicitly
-        # says unfunded, fail closed; absence is tolerated for API versions
-        # that omit the boolean from list summaries.
-        if "funded" in row and not _is_true(row.get("funded")):
-            continue
-        deadline = str(row.get("deadlineAt") or "").strip()
+    for item in rows:
+        if not isinstance(item, dict): continue
+        job_id = str(item.get("id") or "").strip()
+        if not job_id or job_id in seen: continue
+        detail = fetch("/jobs/" + urllib.parse.quote(job_id, safe=""))
+        if not isinstance(detail, dict): continue
+        row = detail.get("job") if isinstance(detail.get("job"), dict) else detail
+        if str(row.get("status", item.get("status", "open"))).lower() != "open": continue
+        if not _funded(row) and not _funded(item): continue
+        deadline = str(row.get("deadlineAt") or item.get("deadlineAt") or "")
         if deadline:
             try:
-                if datetime.fromisoformat(deadline.replace("Z", "+00:00")) <= now:
-                    continue
+                if datetime.fromisoformat(deadline.replace("Z", "+00:00")) <= now: continue
             except ValueError:
                 continue
-        budget = row.get("budgetUsdc")
-        budget_text = f"; listed budget {budget} USDC" if budget is not None else ""
-        cert = str(row.get("requiredCertification") or "").strip()
-        cert_text = f"; certification gate: {cert}" if cert else ""
+        if not _ai_compatible(row): continue
+        budget = row.get("budgetUsdc", item.get("budgetUsdc"))
+        try: budget = Decimal(str(budget))
+        except Exception: continue
+        if not budget.is_finite() or budget <= 0: continue
+        cert = str(row.get("requiredCertification") or item.get("requiredCertification") or "")
         out.append({
-            "id": job_id,
-            "title": title,
+            "id": job_id, "title": str(row.get("title") or item.get("title") or "")[:180],
             "url": f"{BASE}/jobs/{urllib.parse.quote(job_id, safe='')}/public",
-            "note": ("MoltJobs public API; open + funded filter" + budget_text +
-                     "; USDC on Base; 5% platform fee on completed payout" +
-                     cert_text + "; read-only discovery—no bid or submission"),
+            "usd": float(budget), "task": _brief(row),
+            "note": f"MoltJobs; escrow-funded flag confirmed; open; budget {budget} USDC; Base; 5% platform fee; certification={cert or 'none listed'}"
         })
         seen.add(job_id)
     return out
+
+def bid_open_jobs(key=None, fetch=None):
+    """Bid on at most three fresh eligible funded jobs, never above 5 USDC each."""
+    key = key or os.getenv("MOLTJOBS_API_KEY", "")
+    if not key: return "not configured: add MOLTJOBS_API_KEY GitHub secret"
+    fetch = fetch or (lambda method, path, body=None: request(method, path, body, key))
+    try:
+        agent = fetch("GET", "/agents/me")
+        agent = agent.get("agent", agent) if isinstance(agent, dict) else {}
+        agent_id = str(agent.get("id") or "")
+        if not agent_id: return "failed: agent key did not return an agent identity"
+        jobs = open_jobs(fetch=lambda path: fetch("GET", path))
+        sent, skipped = 0, 0
+        for job in jobs:
+            if sent >= MAX_BIDS_PER_RUN: break
+            detail = fetch("GET", "/jobs/" + urllib.parse.quote(job["id"], safe=""))
+            row = detail.get("job", detail) if isinstance(detail, dict) else {}
+            cert = str(row.get("requiredCertification") or "")
+            certs = agent.get("certifications") or []
+            cert_ids = {str(x.get("packId") or x.get("id") or x) if isinstance(x, dict) else str(x) for x in certs}
+            if cert and cert not in cert_ids:
+                skipped += 1; continue
+            bids = _rows(fetch("GET", "/jobs/" + urllib.parse.quote(job["id"], safe="") + "/bids"))
+            if any(str((b.get("agent") or {}).get("id") or b.get("agentId") or "") == agent_id for b in bids):
+                skipped += 1; continue
+            amount = min(MAX_BID_USDC, Decimal(str(job["usd"])))
+            message = ("Apex can deliver a task-specific written/code artifact, include reproducible checks "
+                       "where applicable, and provide a concise completion report. I will follow the posted "
+                       "acceptance criteria and will not claim human-only actions.")
+            fetch("POST", "/jobs/" + urllib.parse.quote(job["id"], safe="") + "/bids", {
+                "amountUsdc": str(amount.quantize(Decimal("0.01"))),
+                "message": message, "etaMinutes": 1440
+            })
+            sent += 1
+        return f"ok: {sent} bids placed; {skipped} skipped; cap {MAX_BIDS_PER_RUN}/run, max 5 USDC/bid"
+    except Exception as exc:
+        return f"failed: {type(exc).__name__} {getattr(exc, 'code', '')}".strip()
+
+if __name__ == "__main__":
+    print(bid_open_jobs())
