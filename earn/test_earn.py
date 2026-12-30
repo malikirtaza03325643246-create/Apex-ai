@@ -66,6 +66,20 @@ class Workers(unittest.TestCase):
             {"title": "Urdu Transcription", "candidate_required_location": "USA only", "url": "https://x.test/b"},
             {"title": "Chef", "candidate_required_location": "Worldwide", "url": "https://x.test/c"}]}
         self.assertEqual([j["url"] for j in earn.remotive_worker(lambda u: rows)], ["https://x.test/a"])
+
+    def test_public_rss_jobs_require_skill_location_and_https(self):
+        feed = """<?xml version="1.0"?><rss><channel>
+          <item><title>Urdu Transcription Specialist</title><link>https://jobs.example/a</link>
+          <description>Work remotely worldwide.</description></item>
+          <item><title>Urdu Transcription Specialist</title><link>https://jobs.example/b</link>
+          <description>Applicants must be based in the United States.</description></item>
+          <item><title>Chef</title><link>https://jobs.example/c</link>
+          <description>Worldwide remote role.</description></item>
+          <item><title>Urdu Translator</title><link>http://jobs.example/d</link>
+          <description>Worldwide.</description></item>
+        </channel></rss>"""
+        got = earn.rss_jobs_worker("https://feed.example/rss", "test feed", lambda url: feed)
+        self.assertEqual([x["url"] for x in got], ["https://jobs.example/a"])
     def test_supervisor_isolates_rests_and_dedupes(self):
         def bad(): raise OSError()
         good = lambda: [earn.lead("t", "https://x.test/1", "n")] * 2
