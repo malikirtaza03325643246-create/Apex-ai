@@ -56,7 +56,7 @@ def api(method, path, body=None, token=None):
 SKILL_TERMS = {
     "coding": ("python", "javascript", "typescript", "bug", "code", "api", "script", "software", "solidity", "route", "routing", "optimization", "optimisation", "cvrp"),
     "writing": ("writing", "copywriting", "article", "documentation", "urdu", "translation", "localization"),
-    "research": ("research", "analysis", "report", "data", "spreadsheet", "csv", "summarize"),
+    "research": ("research", "analysis", "report", "data", "spreadsheet", "csv", "summarize", "summary", "markdown", "json", "cleanup", "prompt", "audit", "review", "edit", "format"),
 }
 AI_PROHIBITIONS = ("no ai", "no artificial intelligence", "human only", "must be human",
                    "ai-generated work prohibited", "do not use ai")
@@ -183,7 +183,8 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             continue
         if sent >= MAX_NEW_BIDS_PER_RUN or len(already) + sent >= MAX_LIVE_BIDS:
             continue
-        amount = str(job.get("budgetAmount"))
+        budget = float(job.get("budgetAmount"))
+        amount = f"{min(budget, max(MIN_BID_USDC, round(budget * 0.85, 2))):.2f}"
         title = str(job.get("title") or "this task")[:160]
         route = approved_routes.get(job_id)
         if route:
@@ -202,7 +203,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             call("POST", f"/v1/jobs/{job_id}/bids", {
                 "amount": amount,
                 "proposal": proposal,
-                "slaSeconds": int(os.getenv("NEAR_BID_SLA_SECONDS", "86400"))
+                "slaSeconds": int(os.getenv("NEAR_BID_SLA_SECONDS", "43200"))
             })
             sent += 1
         except Exception as exc:  # one refused bid must not block the rest
