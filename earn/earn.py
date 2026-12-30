@@ -143,7 +143,12 @@ def moltjobs_worker():
     import moltjobs
     return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
 
-def dealwork_worker():\n    """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""\n    import dealwork\n    return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0)) | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]\n\ndef listings_worker():
+def dealwork_worker():
+    """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
+    import dealwork
+    return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0)) | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
+
+def listings_worker():
     import pakistan_paid_work_scout as p
     results = [p.check(n, u) for n, u in p.SOURCES]
     if all(r["page_signal"] == "check_failed" for r in results):
