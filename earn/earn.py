@@ -258,6 +258,33 @@ POLL_INTERVALS = {
     "Working Nomads jobs": timedelta(hours=6),
 }
 
+def canonical_url(url):
+    """Normalize URLs so the same listing from multiple feeds is shown once."""
+    try:
+        parts = urllib.parse.urlsplit(str(url).strip())
+        query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+                 if not k.lower().startswith("utm_") and k.lower() not in
+                 ("ref", "source", "fbclid", "gclid", "mc_cid", "mc_eid")]
+        return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
+                                        parts.path.rstrip("/") or "/", 
+                                        urllib.parse.urlencode(sorted(query)), ""))
+    except Exception:
+        return str(url).strip()
+
+def dedupe_state(state):
+    """Keep one canonical URL across all marketplaces, not just within each worker."""
+    seen = set()
+    for worker in state.values():
+        unique = []
+        for item in worker.get("leads", []):
+            key = canonical_url(item.get("url", ""))
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            unique.append(item)
+        worker["leads"] = unique
+    return state
+
 def supervise(state, workers=None, now=None, intervals=None):
     """Run each source only when due; isolate failures and retain last good leads."""
     now = now or datetime.now(timezone.utc)
@@ -284,6 +311,7 @@ def supervise(state, workers=None, now=None, intervals=None):
             w["fails"] = w.get("fails", 0) + 1
             detail = f"{type(e).__name__} {getattr(e, 'code', '')}".strip()
             w["status"] = f"retrying next run; {w['fails']} consecutive failures ({detail})"
+    dedupe_state(state)
     return state
 
 def rank(leads, ledger, worker_of):
