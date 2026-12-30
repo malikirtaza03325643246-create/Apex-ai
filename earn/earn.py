@@ -120,6 +120,16 @@ def himalayas_worker(fetch=get_json):
         j["place"] = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
     return jobs(rows, "title", "place", "applicationLink", "via Himalayas")
 
+TASKMARKET_AI_BLOCK = re.compile(
+    r"\\b(no ai|no artificial intelligence|do not use ai|don't use ai|"
+    r"human[- ]only|must be completed by a human|no automated agents|"
+    r"no bots|no automation)\\b", re.I
+)
+TASKMARKET_NON_PAKISTAN = re.compile(
+    r"(?:only|must)\\s+(?:workers?\\s+)?(?:be\\s+)?(?:based|located|resident)\\s+in\\s+"
+    r"(?:the\\s+)?(?:united states|usa|u\\.s\\.?|canada|united kingdom|uk|india|australia)\\b", re.I
+)
+
 def unsuitable(title, text, entries):
     """Reason to drop a Taskmarket listing, or None."""
     low = (title + " " + text).lower()
@@ -127,26 +137,79 @@ def unsuitable(title, text, entries):
         return "test listing"
     if "first-timers only" in low and "treasury" in low:
         return "needs a new wallet and on-chain audit"
+    if TASKMARKET_AI_BLOCK.search(low):
+        return "task explicitly prohibits AI/automation or requires human-only work"
+    if TASKMARKET_NON_PAKISTAN.search(low):
+        return "explicit location restriction excludes Pakistan"
     if entries >= 50:
-        return "50+ entries: crowded, and extra entries may cost a fee"
+        return "50+ entries: crowded"
     return None
 
-def taskmarket_worker():
-    import monitor
+def taskmarket_reward_usdc(value):
+    """Taskmarket REST rewards are six-decimal base-unit strings (USDC on Base)."""
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    if not amount.is_finite() or amount <= 0:
+        return None
+    return amount / Decimal("1000000")
+
+def taskmarket_candidates(tasks, now=None):
+    """Keep only live, open, escrow-backed Base bounty tasks with parseable USDC."""
+    now = now or datetime.now(timezone.utc)
     out = []
-    for t in monitor.find_tasks(monitor.fetch()):
-        text = str(t.get("description") or "").strip()
-        expiry = str(t.get("expiryTime") or "")
-        if expiry and datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+    for task in tasks:
+        if not isinstance(task, dict):
             continue
-        why = unsuitable(text.splitlines()[0] if text else "", text, t.get("submissionCount") or 0)
+        task_id = str(task.get("id") or task.get("taskId") or "").strip()
+        description = str(task.get("description") or "").strip()
+        if not task_id or not description:
+            continue
+        if str(task.get("status") or "").lower() != "open":
+            continue
+        if str(task.get("mode") or "").lower() != "bounty":
+            continue
+        chain = task.get("chainId", task.get("chain_id"))
+        if chain not in (None, "", 8453, "8453"):
+            continue
+        escrow = str(task.get("escrowTxHash") or task.get("escrow_tx_hash") or "")
+        if not re.fullmatch(r"0x[a-fA-F0-9]{64}", escrow):
+            continue
+        reward = taskmarket_reward_usdc(task.get("reward"))
+        if reward is None:
+            continue
+        expiry = str(task.get("expiryTime") or "")
+        if not expiry:
+            continue
+        try:
+            if datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= now:
+                continue
+        except ValueError:
+            continue
+        if task.get("submissionWindowOpen") is False:
+            continue
+        why = unsuitable(description.splitlines()[0], description,
+                         int(task.get("submissionCount") or 0))
         if why:
-            print(f"Taskmarket skip ({why}): {str(t['id'])[:10]}")
-        elif text and t.get("id"):
-            out.append(lead(text.splitlines()[0], f"https://taskmarket.dev/tasks/{t['id']}",
-                            "Base; reward units and fees unconfirmed", t.get("submissionCount") or 0))
-            out[-1]["task"] = text[:6000]
+            print(f"Taskmarket skip ({why}): {task_id[:10]}")
+            continue
+        title = description.splitlines()[0][:200]
+        row = lead(title, f"https://taskmarket.dev/tasks/{task_id}",
+                   f"Base USDC escrow tx recorded; reward {reward} USDC; Taskmarket agent marketplace; task-specific AI terms screened",
+                   int(task.get("submissionCount") or 0), usd=float(reward))
+        row["task"] = description[:6000]
+        row["taskmarket_id"] = task_id
+        row["reward_base_units"] = str(task.get("reward"))
+        row["escrow_tx_hash"] = escrow
+        row["mode"] = "bounty"
+        out.append(row)
     return out
+
+def taskmarket_worker(fetch_tasks=None):
+    import monitor
+    tasks = fetch_tasks() if fetch_tasks else monitor.find_tasks(monitor.fetch())
+    return taskmarket_candidates(tasks)
 
 def moltjobs_worker():
     """Discover funded MoltJobs listings; bidding and assigned execution use the agent key."""
