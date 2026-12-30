@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 04:00 UTC. Last successful search: 2026-12-30 04:00 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 04:54 UTC. Last successful search: 2026-12-30 04:54 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,16 +12,17 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
+| Remote OK jobs | ok, 0 leads |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 8 leads; not due (interval 1 day, 0:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
+| Frantic bounties | ok, 0 leads |
 | MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
-| AI reviewer | ok, reviewed 2 (local) |
+| Dealwork jobs | ok, 0 leads |
+| AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## Progress
 - opportunities discovered: 39
@@ -199,3 +200,6 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded.
   ```
   </details>
+
+### Dealwork jobs
+- none
