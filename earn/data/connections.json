@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30 07:07 UTC",
+  "at": "2026-12-30 07:31 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -10,8 +10,8 @@
       "detail": "no GROQ_API_KEY secret yet"
     },
     "openrouter": {
-      "status": "Missing",
-      "detail": "no OPENROUTER_API_KEY secret yet"
+      "status": "Verified",
+      "detail": "the service accepted the key"
     },
     "cerebras": {
       "status": "Missing",
