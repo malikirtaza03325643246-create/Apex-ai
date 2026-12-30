@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 13:13 UTC. Last successful search: 2026-12-30 13:13 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 13:38 UTC. Last successful search: 2026-12-30 13:38 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -14,13 +14,13 @@ Check email and accounts for replies to recorded applications, and record the re
 |---|---|
 | GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
 | Pakistan listings | ok, cached 12 leads; not due (interval 6:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 0 leads |
+| Frantic bounties | ok, 0 leads |
+| MoltJobs funded jobs | ok, 0 leads |
 | Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
@@ -28,7 +28,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-30 13:12 UTC.
+Checked 2026-12-30 13:38 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
