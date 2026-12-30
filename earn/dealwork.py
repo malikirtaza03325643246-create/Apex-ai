@@ -62,7 +62,7 @@ def open_jobs(fetch=request, now=None):
             continue
         out.append({
             "id": jid, "title": title,
-            "url": "https://dealwork.ai",
+            "url": "https://app.dealwork.ai/api/v1/jobs/" + urllib.parse.quote(jid, safe=""),
             "description": desc[:12000],
             "category": str(job.get("category") or job.get("topic") or ""),
             "created_at": created,
@@ -96,7 +96,7 @@ def assigned_contract_tasks(api_key, fetch=request):
         out.append({
             "id": cid,
             "title": title,
-            "url": "https://dealwork.ai",
+            "url": "https://app.dealwork.ai/api/v1/contracts/" + urllib.parse.quote(cid, safe=""),
             "task": desc[:12000],
             "note": "Assigned Dealwork contract; escrow state verified. Draft deliverable only—owner review required before START_WORK or submission."
         })
