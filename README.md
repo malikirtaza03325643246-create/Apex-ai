@@ -4,12 +4,14 @@ A safe, scheduled monitor for open Taskmarket Base bounty listings.
 
 ## What it does
 - Fetches the public Taskmarket Base open-bounty feed.
+- Discovers MoltJobs listings using its public `GET /v1/jobs?status=open&funded=true` endpoint (read-only).
 - Normalizes task title, URL, chain, reward, deadline and requirements where available.
 - Flags likely blockers (unclear reward units, TAP/identity/signature gates, deposits, expired deadlines).
 - Publishes a Markdown report as a GitHub Actions artifact and in the workflow summary.
 
 ## What it does not do
 - It does not claim tasks, submit work, post to X, sign transactions, approve tokens, transfer funds, or guarantee rewards.
+- MoltJobs integration is discovery-only: it does not bid, start jobs, buy certifications, submit deliverables, or access wallet endpoints.
 - This first version uses transparent rule-based screening, not unlimited AI inference.
 - The existing Make/Apex scenario remains the AI reviewer. It is webhook-triggered, not continuously running.
 
