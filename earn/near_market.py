@@ -153,6 +153,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         sent += 1
     return {"status": "bids sent" if enabled else "dry run; set NEAR_AUTO_BID=true to enable",
             "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20],
+            "existing_live_bid_ids": sorted(x for x in already if x),
             "candidate_details": candidate_details[:20]}
 
 def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_work=None):
