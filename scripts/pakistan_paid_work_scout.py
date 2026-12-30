@@ -11,6 +11,12 @@ SOURCES = [
     ("OpenTrain Urdu Video Labeling", "https://www.opentrain.ai/jobs/hard-worker--cmxxg1tki000608jya1tlp08s/"),
     ("Meridial Urdu Language Specialist", "https://job-boards.greenhouse.io/agency/jobs/4660048101"),
     ("micro1 Urdu Transcription", "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867"),
+    ("Saytica Urdu Contributor Program", "https://saytica.io/careers"),
+    ("NexOrbit Pakistan Data Annotation", "https://nexorbit.me/data-annotation-jobs-pakistan/"),
+    ("Corpshore Jwuma Pakistan AI Data Work", "https://platform.corpshore.ai/pakistan"),
+    ("Saywin Urdu Transcription Editor", "https://www.mustakbil.com/jobs/job/1439235"),
+    ("Perle Expert Urdu Audio Transcriber", "https://ats.rippling.com/de-DE/perle/jobs/2457f067-f5fd-4046-9736-530f1e46a528"),
+    ("SuperAnnotate Urdu Language Expert", "https://cdn.careers.sh/en/company/superannotate/jobs/576925"),
 ]
 
 class Text(HTMLParser):
