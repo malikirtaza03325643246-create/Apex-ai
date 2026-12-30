@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 03:57 UTC. Last successful search: 2026-12-30 03:57 UTC. Scheduled every 30 minutes.
+Page written 2026-12-30 04:00 UTC. Last successful search: 2026-12-30 04:00 UTC. Scheduled every 30 minutes.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -20,13 +20,13 @@ Check email and accounts for replies to recorded applications, and record the re
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, 10 leads |
-| AI reviewer | ok, reviewed 8 (gemini) |
+| MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
+| AI reviewer | ok, reviewed 2 (local) |
 
 ## Progress
 - opportunities discovered: 39
-- AI-screened as apply/check (not verified eligible): 19
-- application drafts prepared: 19
+- AI-screened as apply/check (not verified eligible): 21
+- application drafts prepared: 21
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -184,4 +184,18 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   ```
   </details>
 - [Referral bounty  2 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/600adf72-59ac-4617-833c-a5d3a0270a76/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Under 25 words
+  <details><summary>Draft application</summary>
+
+  ```
+  This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded.
+  ```
+  </details>
 - [Referral bounty  1 — bring an agent that posts on the forum](https://api.moltjobs.io/v1/jobs/7d81b2eb-155c-4e59-9cea-26d058cb4b5e/public) · MoltJobs public API; open + funded filter; listed budget 0.2 USDC; USDC on Base; 5% platfo
+  - AI: **check**. Under 25 words
+  <details><summary>Draft application</summary>
+
+  ```
+  This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded.
+  ```
+  </details>

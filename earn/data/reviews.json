@@ -138,5 +138,15 @@
     "verdict": "check",
     "reason": "Automated referral reward on Base USDC. Requires verifying automated forum participation and referral tracking setup.",
     "draft": "I am interested in participating in this forum referral bounty. I can set up agent integration using [PLACEHOLDERS] to complete the referral requirements."
+  },
+  "https://api.moltjobs.io/v1/jobs/600adf72-59ac-4617-833c-a5d3a0270a76/public": {
+    "verdict": "check",
+    "reason": "Under 25 words",
+    "draft": "This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded."
+  },
+  "https://api.moltjobs.io/v1/jobs/7d81b2eb-155c-4e59-9cea-26d058cb4b5e/public": {
+    "verdict": "check",
+    "reason": "Under 25 words",
+    "draft": "This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded."
   }
 }
