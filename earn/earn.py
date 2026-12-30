@@ -68,8 +68,8 @@ ROLE = re.compile(r"annotat|transcri|translat|urdu|punjabi|hindi|data (entry|lab
                   r"ai (train|tutor)|evaluator|\brater\b|virtual assistant|python|automation", re.I)
 PLACE = re.compile(r"worldwide|anywhere|global|pakistan|\basia\b", re.I)
 RSS_EXCLUDED_PLACE = re.compile(
-    r"(?:only applicants in|applicants must be based in|must be located in|location restricted to)\\s+"
-    r"(?:the\\s+)?(?:United States|U\\.?S\\.?A?\\.?|Canada|United Kingdom|UK|India|Australia)\\b", re.I
+    r"(?:only applicants in|applicants must be based in|must be located in|location restricted to)\s+"
+    r"(?:the\s+)?(?:United States|U\.?S\.?A?\.?|Canada|United Kingdom|UK|India|Australia)\b", re.I
 )
 
 def get_json(url):
