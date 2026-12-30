@@ -3,7 +3,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2026-12-30T14:09:41.564091+00:00"
   },
   "Remotive jobs": {
@@ -33,7 +33,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T14:09:41.564091+00:00"
+    "last_success": "2026-12-30T14:24:01.098438+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -156,7 +156,7 @@
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2026-12-30T14:09:41.564091+00:00"
   },
   "We Work Remotely jobs": {
