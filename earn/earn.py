@@ -1,5 +1,6 @@
-"""Apex earn: finds paid GitHub bounties, keeps a ledger, writes earn/STATUS.md.
-It never submits work, signs up anywhere or touches money."""
+"""Apex earn supervisor: discovers and screens opportunities, drafts general deliverables,
+submits only through explicitly supported marketplace integrations, and verifies receipts.
+It never signs up for accounts, signs wallet transactions, or transfers funds."""
 import hashlib, json, os, re, sys, urllib.parse, urllib.request
 import gates
 import money
@@ -454,7 +455,8 @@ def screen_new(leads, reviews):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def execute_tasks(state, ledger, work):
-    """Do up to 2 new text tasks per run. Nothing is submitted: that needs your signature."""
+    """Draft up to 2 unawarded text leads per run; this helper does not submit them.
+Awarded MoltJobs work is handled by the dedicated marketplace submission worker."""
     import ai
     if not ai.configured():
         return "off: no AI provider configured"
