@@ -74,12 +74,15 @@ class Taskmarket(unittest.TestCase):
         self.assertTrue(got[0]["funded_verified"])
         self.assertIn("gross held reward", got[0]["funding_evidence"])
 
-    def test_requires_explicit_ai_permission_and_pakistan_or_worldwide_terms(self):
+    def test_public_base_bounty_defaults_to_agent_and_global_access_unless_restricted(self):
+        # Taskmarket's public bounty market is built for agent workers; its
+        # TaskResponse has no country field, so explicit exclusions are honored.
+        self.assertEqual(len(earn.taskmarket_candidates([
+            self.task(description="Build a deterministic Python parser.")
+        ], NOW)), 1)
         for bad in [
-            {"description": "Build a parser. Worldwide applicants welcome."},
-            {"description": "AI agents may use tools. Build a parser."},
             {"description": "No AI tools allowed. Worldwide applicants welcome."},
-            {"description": "AI agents may use tools. Applicants must be based in the United States."},
+            {"description": "Applicants must be based in the United States."},
             {"identity": ["erc8004:identity:registered"]},
             {"verifiedBy": ["tap:identity:verified"]},
         ]:
