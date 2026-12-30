@@ -1,7 +1,7 @@
 """One orchestrator, several specialist roles, one task record.
 route -> specialist drafts -> (code: run in sandbox) -> QA review -> one retry -> result.
 Submission and payment checks stay in superteam.py and money.py."""
-import hashlib, json, re
+import hashlib, json, os, re
 
 import ai, sandbox, skills
 
@@ -56,7 +56,11 @@ def run(task_text, ask=ai.ask, execute_code=sandbox.run, reviewer=None):
     for attempt in (1, 2):
         task["attempts"] = attempt
         try:
-            answer = ask(ROLES[role] + RULES + "\nSKILL:\n" + guide + "\nTASK: " + json.dumps(task_text) + feedback)
+            available = ai.configured()
+            preferred_primary = os.getenv("APEX_PRIMARY_PROVIDER", "groq").strip().lower()
+            primary_names = [preferred_primary] if preferred_primary in available else available
+            answer = ask(ROLES[role] + RULES + "\nSKILL:\n" + guide + "\nTASK: " + json.dumps(task_text) + feedback,
+                         names=primary_names)
             task["reason"] = str(answer.get("reason", ""))[:200]
             if answer.get("doable") is not True or not answer.get("deliverable"):
                 task["status"] = "skipped"
@@ -79,7 +83,10 @@ def run(task_text, ask=ai.ask, execute_code=sandbox.run, reviewer=None):
             if reviewer is not None:
                 review_result, reviewer_used = reviewer(review_prompt, author_provider)
             else:
-                reviewer_provider = next((n for n in ai.configured() if n != author_provider), None)
+                preferred_qa = os.getenv("APEX_QA_PROVIDER", "openrouter").strip().lower()
+                configured = ai.configured()
+                reviewer_provider = (preferred_qa if preferred_qa in configured and preferred_qa != author_provider
+                                     else next((n for n in configured if n != author_provider), None))
                 if not reviewer_provider:
                     task["status"] = "blocked: independent reviewer unavailable"
                     task["checks"].append({"qa": False, "independent": False,
