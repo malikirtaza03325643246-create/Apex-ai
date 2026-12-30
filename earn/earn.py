@@ -67,6 +67,10 @@ def scout(fetch=api, now=None):
 ROLE = re.compile(r"annotat|transcri|translat|urdu|punjabi|hindi|data (entry|label|collect)|"
                   r"ai (train|tutor)|evaluator|\brater\b|virtual assistant|python|automation", re.I)
 PLACE = re.compile(r"worldwide|anywhere|global|pakistan|\basia\b", re.I)
+RSS_EXCLUDED_PLACE = re.compile(
+    r"(?:only applicants in|applicants must be based in|must be located in|location restricted to)\\s+"
+    r"(?:the\\s+)?(?:United States|U\\.?S\\.?A?\\.?|Canada|United Kingdom|UK|India|Australia)\\b", re.I
+)
 
 def get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "apex-earn (GitHub Actions)"})
@@ -127,7 +131,7 @@ def rss_jobs_worker(url, source, fetch=None):
         description = re.sub(r"<[^>]+>", " ", item.findtext("description") or "")
         description = re.sub(r"\\s+", " ", description)
         location = " ".join([title, description])
-        if title and link_url.startswith("https://") and ROLE.search(title) and PLACE.search(location):
+        if title and link_url.startswith("https://") and ROLE.search(title) and PLACE.search(location) and not RSS_EXCLUDED_PLACE.search(location):
             out.append(lead(title, link_url, f"{source}; location signal from public RSS, verify Pakistan eligibility"))
     return out
 
