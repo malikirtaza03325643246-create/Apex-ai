@@ -119,10 +119,29 @@ def main():
             ""
         ]
     ai_result = gemini_assess(rows)
-    if ai_result:
-        lines += ["## Gemini AI screening", "", json.dumps(ai_result, ensure_ascii=False, indent=2), ""]
-    else:
-        lines += ["## Gemini AI screening", "", "Not run: GEMINI_API_KEY secret is missing.", ""]
+    if not isinstance(ai_result, dict) or ai_result.get("error"):
+        # Safe deterministic fallback: keep the scan useful during AI provider outages.
+        # Never mark a task high-feasibility without an actual AI review.
+        fallback = []
+        for row in rows:
+            text = row["description"].lower()
+            flags = list(row["blockers"])
+            risky = any(term in text for term in (
+                "deposit", "stake", "staking", "wallet", "sign transaction",
+                "post on x", "twitter", "video", "audio", "recording",
+                "daily", "tomorrow", "three days", "in person", "real-world"
+            ))
+            fallback.append({
+                "ref": row["ref"],
+                "feasibility": "low" if flags or risky else "medium",
+                "required_human_actions": flags + (["manual review of full task terms"] if not flags else []),
+                "eligibility_unknowns": ["Pakistan eligibility", "payout asset and withdrawal conditions"],
+                "safest_next_step": "Hold for manual terms/eligibility review; do not claim, sign, pay, post, or submit."
+            })
+        ai_result = {"mode": "safe rule-based fallback", "provider_error": (
+            ai_result.get("error", "AI assessment unavailable") if isinstance(ai_result, dict) else "AI assessment unavailable"
+        ), "assessments": fallback}
+    lines += ["## Opportunity screening", "", json.dumps(ai_result, ensure_ascii=False, indent=2), ""]
     lines += ["This scanner does not claim, submit, sign, post, or earn funds."]
     (OUT/"latest.json").write_text(json.dumps({"checked_at":now.isoformat(),"records":rows,"gemini_assessment":ai_result},ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"latest.md").write_text("\n".join(lines),encoding="utf-8")
