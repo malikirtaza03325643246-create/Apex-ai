@@ -835,7 +835,7 @@ def main():
         # explicitly sets NEAR_AUTO_BID=true and a positive USDC cap.
         try:
             import near_market
-            health["near_market_bids"] = near_market.bid_open_jobs()
+            health["near_market_bids"] = near_market.run()
             health["near_market_bid_status"] = near_market.bid_status()
             save("near_bids.json", {"checked": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
                                     "bids": near_market.bid_records()})
