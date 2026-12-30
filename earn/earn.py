@@ -114,6 +114,58 @@ def himalayas_worker(fetch=get_json):
         j["place"] = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
     return jobs(rows, "title", "place", "applicationLink", "via Himalayas")
 
+def unsuitable(title, text, entries):
+    """Reason to drop a Taskmarket listing, or None."""
+    low = (title + " " + text).lower()
+    if "replay probe" in low:
+        return "test listing"
+    if "first-timers only" in low and "treasury" in low:
+        return "needs a new wallet and on-chain audit"
+    if entries >= 50:
+        return "50+ entries: crowded, and extra entries may cost a fee"
+    return None
+
+def taskmarket_worker():
+    import monitor
+    out = []
+    for t in monitor.find_tasks(monitor.fetch()):
+        text = str(t.get("description") or "").strip()
+        expiry = str(t.get("expiryTime") or "")
+        if expiry and datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+            continue
+        why = unsuitable(text.splitlines()[0] if text else "", text, t.get("submissionCount") or 0)
+        if why:
+            print(f"Taskmarket skip ({why}): {str(t['id'])[:10]}")
+        elif text and t.get("id"):
+            out.append(lead(text.splitlines()[0], f"https://taskmarket.dev/tasks/{t['id']}",
+                            "Base; reward units and fees unconfirmed", t.get("submissionCount") or 0))
+            out[-1]["task"] = text[:6000]
+    return out
+
+def moltjobs_worker():
+    """Read-only MoltJobs discovery; no agent key, bid, task claim, or submission."""
+    import moltjobs
+    return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
+
+def dealwork_worker():
+    """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
+    import dealwork
+    return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0))
+            | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
+
+def listings_worker():
+    import pakistan_paid_work_scout as p
+    results = [p.check(n, u) for n, u in p.SOURCES]
+    if all(r["page_signal"] == "check_failed" for r in results):
+        raise RuntimeError("every listing page failed")
+    out = [lead(r["name"], r["url"], "page loads; open status unconfirmed")
+           for r in results if r["page_signal"] == "possible_open_page"]
+    from platform_agents import scan
+    for name, url in scan.SITES.items():
+        if scan.scan(name, url)["status"] == "page_read":
+            out.append(lead(f"{name} task page", url, "page loads; tasks and eligibility unconfirmed"))
+    return out
+
 def rss_jobs_worker(url, source, fetch=None):
     """Parse a public RSS job feed; keep only skill-matched roles with explicit broad location."""
     import xml.etree.ElementTree as ET
