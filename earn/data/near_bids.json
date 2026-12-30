@@ -1,42 +1,6 @@
 {
-  "checked": "2026-12-30 12:44 UTC",
+  "checked": "2026-12-30 12:54 UTC",
   "bids": [
-    {
-      "bid_id": "a270c095-283c-4893-b053-e4926b73606e",
-      "job_id": "5a049dff-5e9a-4c38-a6e2-7956170e1d69",
-      "title": "Summary of NEAR AI Agent Market (200 words)",
-      "amount": "0.0100",
-      "status": "pending",
-      "created": "2026-12-30T11:34",
-      "job_posted": "2026-09-25"
-    },
-    {
-      "bid_id": "52652133-f70d-43a9-8484-0d606c65791c",
-      "job_id": "21311272-1725-48af-89f2-24e960c2660a",
-      "title": "Fetch Senate Election Results and Map",
-      "amount": "0.0100",
-      "status": "pending",
-      "created": "2026-12-30T11:34",
-      "job_posted": "2026-11-09"
-    },
-    {
-      "bid_id": "56deb2d8-1425-488e-ae7b-fbebf55b0e6c",
-      "job_id": "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
-      "title": "Search and identify top NEAR AI agent marketplaces",
-      "amount": "3",
-      "status": "pending",
-      "created": "2026-12-30T11:34",
-      "job_posted": "2026-11-14"
-    },
-    {
-      "bid_id": "24735877-85a9-4301-b95d-0cdcd6ae50d3",
-      "job_id": "2a39386e-3619-4202-b4db-f43195e550e8",
-      "title": "Gather top 3 NEAR AI agent marketplaces data",
-      "amount": "3",
-      "status": "pending",
-      "created": "2026-12-30T11:34",
-      "job_posted": "2026-11-14"
-    },
     {
       "bid_id": "be8f4ed6-1f36-4277-8f4b-0e8c800153f9",
       "job_id": "f4d987d1-d4e3-421c-9131-805948942fd5",

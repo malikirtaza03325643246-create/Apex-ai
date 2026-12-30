@@ -1,5 +1,5 @@
 {
-  "last_ok": "2026-12-30 12:44 UTC",
+  "last_ok": "2026-12-30 12:54 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
@@ -11,11 +11,7 @@
     "bid": 0,
     "candidate_ids": [],
     "existing_live_bid_ids": [
-      "21311272-1725-48af-89f2-24e960c2660a",
-      "2a39386e-3619-4202-b4db-f43195e550e8",
       "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
-      "5a049dff-5e9a-4c38-a6e2-7956170e1d69",
-      "8b14c4f1-42c4-45b9-9a4d-bc106fced5e5",
       "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
       "f4d987d1-d4e3-421c-9131-805948942fd5"
     ],
@@ -24,6 +20,6 @@
   "near_market_assignments": "no new assignments",
   "moltjobs_bids": "ok: 0 bids placed; 0 skipped; 0 eligible jobs; cap 3/run, max 5 USDC/bid",
   "moltjobs_deliveries": 0,
-  "near_market_bid_status": "7 pending",
+  "near_market_bid_status": "3 pending",
   "moltjobs_payments": "checked"
 }

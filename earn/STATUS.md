@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 12:44 UTC. Last successful search: 2026-12-30 12:44 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 12:54 UTC. Last successful search: 2026-12-30 12:54 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -28,13 +28,9 @@ Check email and accounts for replies to recorded applications, and record the re
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-30 12:44 UTC.
+Checked 2026-12-30 12:54 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
-| a270c095-283c-4893-b053-e4926b73606e | Summary of NEAR AI Agent Market  200 words  | 0.0100 | pending |
-| 52652133-f70d-43a9-8484-0d606c65791c | Fetch Senate Election Results and Map | 0.0100 | pending |
-| 56deb2d8-1425-488e-ae7b-fbebf55b0e6c | Search and identify top NEAR AI agent marketplaces | 3 | pending |
-| 24735877-85a9-4301-b95d-0cdcd6ae50d3 | Gather top 3 NEAR AI agent marketplaces data | 3 | pending |
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
 | 9c99515d-3c62-49a9-aad1-2f6478e9f077 | Shorter delivery routes for 80 customers  CVRP, set B  - paid only for a verified improvem | 5 | pending |
 | 20300a58-823c-4b84-a6a8-6f31472277b4 | Shorter delivery routes for 80 customers  CVRP, set C  - paid only for a verified improvem | 5 | pending |
