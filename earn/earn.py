@@ -143,7 +143,7 @@ def moltjobs_worker():
     import moltjobs
     return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
 
-def listings_worker():
+def dealwork_worker():\n    """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""\n    import dealwork\n    return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0)) | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]\n\ndef listings_worker():
     import pakistan_paid_work_scout as p
     results = [p.check(n, u) for n, u in p.SOURCES]
     if all(r["page_signal"] == "check_failed" for r in results):
@@ -164,7 +164,7 @@ def frantic_worker(fetch=get_json):
 WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
-           "MoltJobs funded jobs": moltjobs_worker, "Pakistan listings": listings_worker}
+           "MoltJobs funded jobs": moltjobs_worker, "Dealwork jobs": dealwork_worker, "Pakistan listings": listings_worker}
 
 POLL_INTERVALS = {
     "Frantic bounties": timedelta(hours=1),
