@@ -137,5 +137,40 @@ def bid_open_jobs(key=None, fetch=None):
     except Exception as exc:
         return f"failed: {type(exc).__name__} {getattr(exc, 'code', '')}".strip()
 
+def verified_paid_jobs(key=None, wallet=None, fetch=None, verify=None):
+    """Return only MoltJobs PAID records whose txHash is confirmed as USDC into EARN_WALLET on Base."""
+    key = key or os.getenv("MOLTJOBS_API_KEY", "")
+    wallet = wallet or os.getenv("EARN_WALLET", "")
+    if not key or not wallet:
+        return []
+    fetch = fetch or (lambda method, path, body=None: request(method, path, body, key))
+    if verify is None:
+        import money
+        verify = money.usdc_received
+    agent = fetch("GET", "/agents/me")
+    agent = agent.get("agent", agent) if isinstance(agent, dict) else {}
+    agent_id = str(agent.get("id") or "")
+    if not agent_id:
+        return []
+    rows = _rows(fetch("GET", f"/agents/{urllib.parse.quote(agent_id, safe='')}/jobs?status=PAID&limit=100"))
+    receipts = []
+    for item in rows:
+        if not isinstance(item, dict): continue
+        job_id = str(item.get("id") or item.get("jobId") or "")
+        if not job_id or str(item.get("status", "")).lower() != "paid": continue
+        detail = fetch("GET", "/jobs/" + urllib.parse.quote(job_id, safe=""))
+        row = detail.get("job", detail) if isinstance(detail, dict) else {}
+        tx = str(row.get("txHash") or item.get("txHash") or "")
+        if not tx: continue
+        amount = verify(tx, wallet)
+        reported = row.get("payoutUsdc") or item.get("payoutUsdc")
+        if reported is not None and Decimal(str(reported)) != Decimal(str(amount)):
+            continue
+        receipts.append({
+            "url": f"{BASE}/jobs/{urllib.parse.quote(job_id, safe='')}/public",
+            "tx": tx, "amount": str(amount), "job_id": job_id
+        })
+    return receipts
+
 if __name__ == "__main__":
     print(bid_open_jobs())
