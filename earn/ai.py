@@ -101,10 +101,18 @@ def cloud(name, prompt_text, fetch=request):
                           "messages": [{"role": "user", "content": prompt_text}]}, auth)
             return reply["choices"][0]["message"]["content"], model
         except Exception as e:
-            # A busy free model says 429 or 5xx while others still answer.
-            if name != "openrouter" or attempt == 3 or getattr(e, "code", 0) not in (404, 429, 502, 503):
+            # Retry transient rate limits/outages with bounded exponential backoff.
+            # OpenRouter also rotates to another free model so one busy model
+            # cannot block the remaining free-model pool.
+            code = getattr(e, "code", 0)
+            retryable = code in (404, 429, 500, 502, 503, 504)
+            if not retryable or attempt == 3:
                 raise
-            ids = [i for i in ids if i != model]
+            if name == "openrouter":
+                ids = [i for i in ids if i != model]
+                if not ids:
+                    raise
+            time.sleep(min(2 ** attempt, 8))
 
 def start_local(model, run=subprocess.run, fetch=request, sleep=time.sleep):
     """Start the model server on first need. The container gets no secrets."""
