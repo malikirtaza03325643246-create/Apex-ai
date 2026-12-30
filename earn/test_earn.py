@@ -67,6 +67,12 @@ class Workers(unittest.TestCase):
             {"title": "Chef", "candidate_required_location": "Worldwide", "url": "https://x.test/c"}]}
         self.assertEqual([j["url"] for j in earn.remotive_worker(lambda u: rows)], ["https://x.test/a"])
 
+    def test_worker_registry_keeps_all_expanded_sources(self):
+        expected = {"Frantic bounties", "GitHub bounties", "Remotive jobs", "Remote OK jobs",
+                    "Jobicy jobs", "Himalayas jobs", "Taskmarket Base", "MoltJobs funded jobs",
+                    "Dealwork jobs", "Pakistan listings", "We Work Remotely jobs", "Working Nomads jobs"}
+        self.assertTrue(expected.issubset(set(earn.WORKERS)))
+
     def test_public_rss_jobs_require_skill_location_and_https(self):
         feed = """<?xml version="1.0"?><rss><channel>
           <item><title>Urdu Transcription Specialist</title><link>https://jobs.example/a</link>
