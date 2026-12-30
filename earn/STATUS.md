@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 11:56 UTC. Last successful search: 2026-12-30 11:56 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 12:33 UTC. Last successful search: 2026-12-30 12:33 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -14,22 +14,23 @@ Check email and accounts for replies to recorded applications, and record the re
 |---|---|
 | GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, 1 leads |
+| Remote OK jobs | ok, 0 leads |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 12 leads; not due (interval 6:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
+| Frantic bounties | ok, 0 leads |
+| MoltJobs funded jobs | retrying next run; 1 consecutive failures (ApiError 401) |
 | Dealwork jobs | ok, 0 leads |
 | We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| Opire bounties | ok, 1 leads |
+| AI reviewer | ok, reviewed 1 (gemini) |
 
 ## Progress
-- opportunities discovered: 47
-- AI-screened as apply/check (not verified eligible): 29
-- application drafts prepared: 29
+- opportunities discovered: 48
+- AI-screened as apply/check (not verified eligible): 30
+- application drafts prepared: 30
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -67,14 +68,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### Taskmarket Base
-- [Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, loo](https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351) · Base; reward units and fees unconfirmed · 38 replies/entries
-  - AI: **check**. Reward token units and payment settlement details are unconfirmed.
-  <details><summary>Draft application</summary>
-
-  ```
-  I can identify a novel platform where AI agents and operators discover opportunities and detail an actionable strategy for your site. Please confirm the payout and token settlement terms.
-  ```
-  </details>
+- none
 
 ### Pakistan listings
 - [OpenTrain Urdu AI Trainer](https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/) · page loads; open status unconfirmed
@@ -257,3 +251,13 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 
 ### Working Nomads jobs
 - none
+
+### Opire bounties
+- $42 · [research implementation for Windows](https://github.com/radumarias/rencfs/issues/3) · via Opire; Stripe payout, check Pakistan support first
+  - AI: **check**. Requires verifying whether Opire Stripe payouts are supported for a contributor based in P
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in researching the Windows support implementation for rencfs. I have background in [RELEVANT SKILLS/EXPERIENCE] and can provide detailed implementation research. Could you please confirm if payout via Opire/Stripe is supported for contributors in Pakistan, or if an alternative payout method is available? Looking forward to your reply.
+  ```
+  </details>

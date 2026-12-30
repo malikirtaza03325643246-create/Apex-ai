@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30 11:56 UTC",
+  "at": "2026-12-30 12:33 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -39,7 +39,7 @@
     },
     "moltjobs": {
       "status": "Connected",
-      "detail": "MOLTJOBS_API_KEY secret present; API identity checked by bidding worker"
+      "detail": "MOLTJOBS_API_KEY secret present; see the MoltJobs bidding line for whether calls succeed"
     },
     "github": {
       "status": "Verified",

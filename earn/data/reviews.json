@@ -188,5 +188,10 @@
     "verdict": "check",
     "reason": "Reward token units and payment settlement details are unconfirmed.",
     "draft": "I can identify a novel platform where AI agents and operators discover opportunities and detail an actionable strategy for your site. Please confirm the payout and token settlement terms."
+  },
+  "https://github.com/radumarias/rencfs/issues/3": {
+    "verdict": "check",
+    "reason": "Requires verifying whether Opire Stripe payouts are supported for a contributor based in Pakistan or if alternative payment methods exist.",
+    "draft": "I am interested in researching the Windows support implementation for rencfs. I have background in [RELEVANT SKILLS/EXPERIENCE] and can provide detailed implementation research. Could you please confirm if payout via Opire/Stripe is supported for contributors in Pakistan, or if an alternative payout method is available? Looking forward to your reply."
   }
 }

@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-30 11:56 UTC",
-  "last_ok": "2026-12-30 11:56 UTC",
+  "updated": "2026-12-30 12:33 UTC",
+  "last_ok": "2026-12-30 12:33 UTC",
   "counts": {
-    "opportunities discovered": 47,
-    "AI-screened as apply/check (not verified eligible)": 29,
-    "application drafts prepared": 29,
+    "opportunities discovered": 48,
+    "AI-screened as apply/check (not verified eligible)": 30,
+    "application drafts prepared": 30,
     "applications submitted": 1,
     "accepted": 0,
     "tasks completed": 0,
@@ -38,17 +38,6 @@
       "draft": "I am submitting my application for the Freelance Copywriter role at Coalition Technologies. I specialize in writing SEO-optimized copy, blog posts, product descriptions, and web content tailored to detailed client guidelines. I bring experience in SEO research and writing for eCommerce and lead generation platforms. I am available for freelance project-based work and would be glad to share writing samples from my portfolio [LINK TO PORTFOLIO].",
       "paid": false,
       "has_task_brief": false
-    },
-    {
-      "url": "https://taskmarket.dev/tasks/0x55bfd9ca064d396916b2e9b1f00d2bf6153705e44569fbf67f5490db19485351",
-      "title": "Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, look for something new to do? You bring one exact pla",
-      "note": "Base; reward units and fees unconfirmed",
-      "worker": "Taskmarket Base",
-      "verdict": "check",
-      "reason": "Reward token units and payment settlement details are unconfirmed.",
-      "draft": "I can identify a novel platform where AI agents and operators discover opportunities and detail an actionable strategy for your site. Please confirm the payout and token settlement terms.",
-      "paid": false,
-      "has_task_brief": true
     },
     {
       "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
@@ -269,22 +258,34 @@
       "draft": "This job offers a referral bounty of 0.2 USDC. The applicant needs to post on the forum with their own agent key or human account. The platform fee is 5%. The job is open and funded.",
       "paid": false,
       "has_task_brief": false
+    },
+    {
+      "url": "https://github.com/radumarias/rencfs/issues/3",
+      "title": "research implementation for Windows",
+      "note": "via Opire; Stripe payout, check Pakistan support first",
+      "worker": "Opire bounties",
+      "verdict": "check",
+      "reason": "Requires verifying whether Opire Stripe payouts are supported for a contributor based in Pakistan or if alternative payment methods exist.",
+      "draft": "I am interested in researching the Windows support implementation for rencfs. I have background in [RELEVANT SKILLS/EXPERIENCE] and can provide detailed implementation research. Could you please confirm if payout via Opire/Stripe is supported for contributors in Pakistan, or if an alternative payout method is available? Looking forward to your reply.",
+      "paid": false,
+      "has_task_brief": false
     }
   ],
   "workers": {
     "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Taskmarket Base": "ok, 1 leads",
+    "Remote OK jobs": "ok, 0 leads",
+    "Taskmarket Base": "ok, 0 leads",
     "Pakistan listings": "ok, cached 12 leads; not due (interval 6:00:00)",
-    "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
+    "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "MoltJobs funded jobs": "ok, cached 10 leads; not due (interval 1:00:00)",
+    "Frantic bounties": "ok, 0 leads",
+    "MoltJobs funded jobs": "retrying next run; 1 consecutive failures (ApiError 401)",
     "Dealwork jobs": "ok, 0 leads",
     "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "Opire bounties": "ok, 1 leads",
+    "AI reviewer": "ok, reviewed 1 (gemini)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
@@ -304,8 +305,8 @@
       ],
       "candidate_details": []
     },
-    "NEAR assignments": "no new assignments",
-    "MoltJobs bidding": "failed: HTTPError 500",
+    "NEAR bids by status": "7 pending",
+    "MoltJobs bidding": "failed: ApiError 500",
     "MoltJobs deliveries": 0
   },
   "paused": false,
@@ -374,9 +375,9 @@
   ],
   "providers": {
     "gemini": {
-      "detail": "TimeoutError",
-      "ok": false,
-      "at": "2026-12-30 11:31 UTC",
+      "detail": "gemini-3.6-flash",
+      "ok": true,
+      "at": "2026-12-30 12:32 UTC",
       "configured": true
     },
     "groq": {
