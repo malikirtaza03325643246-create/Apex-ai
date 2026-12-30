@@ -246,7 +246,7 @@ POLL_INTERVALS = {
     "Himalayas jobs": timedelta(hours=2),      # browse feed is cached for up to 2 hours.
     "Taskmarket Base": timedelta(minutes=30),
     "MoltJobs funded jobs": timedelta(hours=1),
-    "Pakistan listings": timedelta(hours=24),
+    "Pakistan listings": timedelta(hours=6),
     "We Work Remotely jobs": timedelta(hours=6),
     "Working Nomads jobs": timedelta(hours=6),
 }
