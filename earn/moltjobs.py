@@ -122,8 +122,11 @@ def open_jobs(fetch=None, now=None):
         seen.add(job_id)
     return out
 
-def bid_open_jobs(key=None, fetch=None):
-    """Bid on at most three fresh eligible funded jobs, never above 5 USDC each."""
+def bid_open_jobs(key=None, fetch=None, auto_bid=None):
+    """Bid only after explicit opt-in; default is read-only until Pakistan payout is verified."""
+    enabled = (os.getenv("APEX_ENABLE_MOLTJOBS_BIDS", "").lower() == "true") if auto_bid is None else bool(auto_bid)
+    if not enabled:
+        return "disabled: Pakistan payout eligibility is not verified; discovery only"
     key = key or os.getenv("MOLTJOBS_API_KEY", "")
     if not key: return "not configured: add MOLTJOBS_API_KEY GitHub secret"
     fetch = fetch or (lambda method, path, body=None: request(method, path, body, key))
