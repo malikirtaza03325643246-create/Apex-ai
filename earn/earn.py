@@ -175,6 +175,21 @@ def taskmarket_candidates(tasks, now=None, verify_escrow=None):
         chain = task.get("chainId", task.get("chain_id"))
         if chain not in (8453, "8453"):
             continue
+        agent_access = str(task.get("agentAccess") or "").upper()
+        if task.get("aiAllowed") is not True and task.get("automationAllowed") is not True and agent_access != "AGENT_ALLOWED":
+            continue
+        countries = task.get("eligibleCountries") or task.get("allowedCountries") or task.get("payoutCountries") or task.get("supportedCountries")
+        if isinstance(countries, str):
+            countries = [x.strip() for x in re.split(r"[,;|]", countries) if x.strip()]
+        if not isinstance(countries, list):
+            continue
+        normalized_countries = {str(x).strip().upper() for x in countries}
+        if not normalized_countries.intersection({"PK", "PAKISTAN", "WORLDWIDE", "GLOBAL", "ALL"}):
+            continue
+        payout_network = str(task.get("payoutNetwork") or task.get("network") or "").lower()
+        payout_token = str(task.get("payoutToken") or task.get("tokenSymbol") or task.get("currency") or "").upper()
+        if payout_network not in ("base", "base mainnet") or payout_token != "USDC":
+            continue
         escrow = str(task.get("escrowTxHash") or task.get("escrow_tx_hash") or "")
         escrow_address = str(task.get("escrowAddress") or task.get("escrow_address") or "")
         if not re.fullmatch(r"0x[a-fA-F0-9]{64}", escrow):
@@ -216,6 +231,9 @@ def taskmarket_candidates(tasks, now=None, verify_escrow=None):
         row["escrow_tx_hash"] = escrow
         row["escrow_address"] = escrow_address
         row["mode"] = "bounty"
+        row["funded_verified"] = True
+        row["pakistan_eligible"] = True
+        row["ai_allowed"] = True
         out.append(row)
     return out
 
@@ -264,15 +282,18 @@ def run_moltjobs(health, ledger, moltjobs=None):
         health["moltjobs_bids"] = moltjobs.bid_open_jobs()
     except Exception as e:
         health["moltjobs_bids"] = failed(e)
-    try:
-        done = [x for x in moltjobs.execute_assigned() if x.get("status") in ("in_review", "submitted", "completed")]
-        health["moltjobs_deliveries"] = len(done)
-        for item in done:
-            if not any(e["url"] == item["url"] and e["stage"] == "submitted" for e in ledger):
-                record(ledger, item["url"], "submitted", "0", "0", item.get("submission_id", item["job_id"]),
-                       "MoltJobs", "USDC", "MoltJobs API accepted submission; artifact fingerprint in the platform record")
-    except Exception as e:
-        health["moltjobs_deliveries"] = failed(e)
+    if os.getenv("APEX_MOLTJOBS_PAKISTAN_VERIFIED", "").lower() == "true":
+        try:
+            done = [x for x in moltjobs.execute_assigned() if x.get("status") in ("in_review", "submitted", "completed")]
+            health["moltjobs_deliveries"] = len(done)
+            for item in done:
+                if not any(e["url"] == item["url"] and e["stage"] == "submitted" for e in ledger):
+                    record(ledger, item["url"], "submitted", "0", "0", item.get("submission_id", item["job_id"]),
+                           "MoltJobs", "USDC", "MoltJobs API accepted submission; artifact fingerprint in the platform record")
+        except Exception as e:
+            health["moltjobs_deliveries"] = failed(e)
+    else:
+        health["moltjobs_deliveries"] = "disabled: Pakistan payout eligibility not independently verified"
     try:
         for payout in moltjobs.verified_paid_jobs():
             if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
@@ -474,8 +495,10 @@ Awarded MoltJobs work is handled by the dedicated marketplace submission worker.
         return "off: no AI provider configured"
     import agents
     done = {e["url"] for e in ledger}
-    todo = [x for w in state.values() for x in w["leads"]
-            if x.get("task") and not x.get("requires_award") and x["url"] not in work and x["url"] not in done][:2]
+    import opportunity
+    todo = [x for source, w in state.items() for x in w["leads"]
+            if x.get("task") and not x.get("requires_award") and x["url"] not in work and x["url"] not in done
+            and opportunity.build(source, x)["eligible"] == opportunity.YES][:2]
     made = 0
     try:
         for x in todo:
@@ -509,6 +532,8 @@ def run_superteam(items, ledger):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def run_frantic(state, ledger, work, sent, control):
+    if os.getenv("APEX_FRANTIC_PAKISTAN_VERIFIED", "").lower() != "true":
+        return "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only"
     import frantic
     try:
         return frantic.auto(state, work, sent, ROOT / "deliverables",
@@ -843,20 +868,15 @@ def main():
         save("work.json", work)
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
-        # NEAR Agent Market: discovery/bidding is dry-run unless the owner
-        # explicitly sets NEAR_AUTO_BID=true and a positive USDC cap.
+        # Base-USDC-only policy: never process or submit NEAR work. Keep read-only bid visibility.
         try:
             import near_market
-            health["near_market_bids"] = near_market.run()
+            health["near_market_bids"] = "disabled: NEAR is outside the Base USDC-only payout policy"
             health["near_market_bid_status"] = near_market.bid_status()
             save("near_bids.json", {"checked": f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC",
                                     "bids": near_market.bid_records()})
-            history = load("near_assignments.json", {})
-            awards = award_alerts(history, near_market.assignment_records(), datetime.now(timezone.utc))
-            save("near_assignments.json", history)
-            health["near_checked"] = f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"
         except Exception as e:
-            health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+            health["near_market"] = f"read-only check failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         run_moltjobs(health, ledger)
         check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
