@@ -80,6 +80,25 @@ class Workers(unittest.TestCase):
         </channel></rss>"""
         got = earn.rss_jobs_worker("https://feed.example/rss", "test feed", lambda url: feed)
         self.assertEqual([x["url"] for x in got], ["https://jobs.example/a"])
+
+    def test_working_nomads_uses_json_feed_and_filters_old_or_restricted_roles(self):
+        payload = [
+            {"title": "Urdu Translator", "url": "https://jobs.example/open",
+             "location": "Worldwide", "description": "Translate Urdu text.",
+             "pub_date": "2026-12-29T10:00:00Z"},
+            {"title": "Urdu Transcriber", "url": "https://jobs.example/restricted",
+             "location": "Worldwide", "description": "Applicants must be based in the United States.",
+             "pub_date": "2026-12-29T10:00:00Z"},
+            {"title": "Urdu Translator", "url": "https://jobs.example/old",
+             "location": "Worldwide", "description": "Translate Urdu text.",
+             "pub_date": "2026-10-01T10:00:00Z"},
+            {"title": "Chef", "url": "https://jobs.example/other",
+             "location": "Worldwide", "description": "Cook food.",
+             "pub_date": "2026-12-29T10:00:00Z"}
+        ]
+        now = datetime(2026, 12, 30, tzinfo=timezone.utc)
+        got = earn.workingnomads_worker(lambda url: payload, now)
+        self.assertEqual([x["url"] for x in got], ["https://jobs.example/open"])
     def test_supervisor_isolates_rests_and_dedupes(self):
         def bad(): raise OSError()
         good = lambda: [earn.lead("t", "https://x.test/1", "n")] * 2
