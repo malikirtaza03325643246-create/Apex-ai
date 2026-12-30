@@ -156,9 +156,10 @@ def taskmarket_reward_usdc(value):
         return None
     return amount / Decimal("1000000")
 
-def taskmarket_candidates(tasks, now=None):
-    """Keep only live, open, escrow-backed Base bounty tasks with parseable USDC."""
+def taskmarket_candidates(tasks, now=None, verify_escrow=None):
+    """Keep only live Base bounties whose USDC escrow transfer is verified on-chain."""
     now = now or datetime.now(timezone.utc)
+    verify_escrow = verify_escrow or money.usdc_received
     out = []
     for task in tasks:
         if not isinstance(task, dict):
@@ -172,13 +173,23 @@ def taskmarket_candidates(tasks, now=None):
         if str(task.get("mode") or "").lower() != "bounty":
             continue
         chain = task.get("chainId", task.get("chain_id"))
-        if chain not in (None, "", 8453, "8453"):
+        if chain not in (8453, "8453"):
             continue
         escrow = str(task.get("escrowTxHash") or task.get("escrow_tx_hash") or "")
+        escrow_address = str(task.get("escrowAddress") or task.get("escrow_address") or "")
         if not re.fullmatch(r"0x[a-fA-F0-9]{64}", escrow):
+            continue
+        if not re.fullmatch(r"0x[a-fA-F0-9]{40}", escrow_address):
             continue
         reward = taskmarket_reward_usdc(task.get("reward"))
         if reward is None:
+            continue
+        try:
+            verified_escrow = verify_escrow(escrow, escrow_address)
+            if verified_escrow < reward:
+                continue
+        except Exception as exc:
+            print(f"Taskmarket escrow not verified ({type(exc).__name__}): {task_id[:10]}")
             continue
         expiry = str(task.get("expiryTime") or "")
         if not expiry:
@@ -197,12 +208,13 @@ def taskmarket_candidates(tasks, now=None):
             continue
         title = description.splitlines()[0][:200]
         row = lead(title, f"https://taskmarket.dev/tasks/{task_id}",
-                   f"Base USDC escrow tx recorded; reward {reward} USDC; Taskmarket agent marketplace; task-specific AI terms screened",
+                   f"Base USDC escrow verified on-chain; reward {reward} USDC; task-specific AI terms screened",
                    int(task.get("submissionCount") or 0), usd=float(reward))
         row["task"] = description[:6000]
         row["taskmarket_id"] = task_id
         row["reward_base_units"] = str(task.get("reward"))
         row["escrow_tx_hash"] = escrow
+        row["escrow_address"] = escrow_address
         row["mode"] = "bounty"
         out.append(row)
     return out
