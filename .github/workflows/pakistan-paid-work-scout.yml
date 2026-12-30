@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pakistan_paid_work_scout.py"
+      - ".github/workflows/pakistan-paid-work-scout.yml"
 permissions:
   contents: read
 jobs:
