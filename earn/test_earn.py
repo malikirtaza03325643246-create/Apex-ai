@@ -374,6 +374,7 @@ class Chain(unittest.TestCase):
     def test_only_free_openrouter_models(self):
         prefs = ai.CLOUD["openrouter"][2]
         self.assertEqual(ai.choose(["a/qwen3", "a/qwen3:free"], prefs), "a/qwen3:free")
+        self.assertEqual(ai.choose(["liquid/lfm-3-1.7b:free"], prefs), "liquid/lfm-3-1.7b:free")
         self.assertRaises(RuntimeError, ai.choose, ["a/qwen3"], prefs)
 
 class Frantic(unittest.TestCase):
