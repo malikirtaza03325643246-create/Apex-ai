@@ -1,7 +1,7 @@
-"""Self-hosted NEAR Agent Market worker for Apex-ai.
+"""NEAR Agent Market bidder and awarded-assignment worker for Apex-ai.
 
-Only processes assignments already awarded to this agent. It does not bid,
-set prices, move funds, or access wallet keys.
+Bids are opt-in, capped, USDC-only and require no extra verification. The
+worker processes awarded assignments; it never moves funds or accesses keys.
 """
 import json
 import os
