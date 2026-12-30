@@ -51,9 +51,10 @@ jobs:
           FRANTIC_AUTO: ${{ vars.FRANTIC_AUTO }}
           DEALWORK_API_KEY: ${{ secrets.DEALWORK_API_KEY }}
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
-          NEAR_AUTO_BID: ${{ vars.NEAR_AUTO_BID }}
-          NEAR_MAX_BID_USDC: ${{ vars.NEAR_MAX_BID_USDC }}
-          NEAR_BID_SLA_SECONDS: ${{ vars.NEAR_BID_SLA_SECONDS }}
+          # Explicit user approval: only the three whitelisted, verified $5 USDC route jobs.
+          NEAR_AUTO_BID: 'true'
+          NEAR_MAX_BID_USDC: '5'
+          NEAR_BID_SLA_SECONDS: '86400'
       - name: Verify live NEAR route jobs (read-only)
         if: always()
         continue-on-error: true
