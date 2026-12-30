@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-30 11:36 UTC",
+  "at": "2026-12-30 11:51 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -38,8 +38,8 @@
       "detail": "add the SUPERTEAM_PASS secret to enable"
     },
     "moltjobs": {
-      "status": "Missing",
-      "detail": "add the MOLTJOBS_API_KEY secret from your MoltJobs agent dashboard"
+      "status": "Connected",
+      "detail": "MOLTJOBS_API_KEY secret present; API identity checked by bidding worker"
     },
     "github": {
       "status": "Verified",

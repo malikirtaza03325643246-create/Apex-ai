@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-30 11:36 UTC",
-  "last_ok": "2026-12-30 11:36 UTC",
+  "updated": "2026-12-30 11:51 UTC",
+  "last_ok": "2026-12-30 11:51 UTC",
   "counts": {
     "opportunities discovered": 47,
     "AI-screened as apply/check (not verified eligible)": 29,
@@ -316,7 +316,7 @@
       "candidate_details": []
     },
     "NEAR assignments": "no new assignments",
-    "MoltJobs bidding": "not configured: add MOLTJOBS_API_KEY GitHub secret",
+    "MoltJobs bidding": "failed: HTTPError 500",
     "MoltJobs deliveries": 0
   },
   "paused": false,
