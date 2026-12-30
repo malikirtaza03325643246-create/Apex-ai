@@ -57,6 +57,7 @@ jobs:
           NEAR_MAX_BID_USDC: '5'
           NEAR_BID_SLA_SECONDS: '86400'
       - name: Verify live NEAR route jobs (read-only)
+        timeout-minutes: 2
         if: always()
         continue-on-error: true
         run: python earn/near_scout.py
