@@ -213,5 +213,10 @@
     "verdict": "check",
     "reason": "Remote Balochi AI training position listed, but complete project requirements and payment terms require loading the page with JavaScript.",
     "draft": "I am writing to express my interest in the Balochi AI Training Contributor position at LILT. As a Balochi speaker based in Pakistan, I would like to receive more details about the role and application steps. [INSERT CONTACT DETAILS]"
+  },
+  "https://taskmarket.dev/tasks/0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022": {
+    "verdict": "skip",
+    "reason": "Requires paying software or submission fees and electricity for a $1 contest, involving out-of-pocket costs and potential scam-like exploitation.",
+    "draft": ""
   }
 }

@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 18:59 UTC. Last successful search: 2026-12-30 18:59 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 22:15 UTC. Last successful search: 2026-12-30 22:15 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,23 +12,23 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:05:00) |
-| Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
-| We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
+| Remote OK jobs | ok, 0 leads |
+| Taskmarket Base | ok, 1 leads |
+| Pakistan listings | ok, 17 leads |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 0 leads |
+| Frantic bounties | ok, 0 leads |
+| MoltJobs funded jobs | ok, 0 leads |
+| Dealwork jobs | ok, 0 leads |
+| We Work Remotely jobs | ok, 0 leads |
+| Working Nomads jobs | ok, 0 leads |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | ok, reviewed 1 (gemini) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-30 18:59 UTC.
+Checked 2026-12-30 22:15 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
@@ -40,10 +40,10 @@ Checked 2026-12-30 18:59 UTC.
 
 ## Eligibility of listed opportunities
 YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.
-- YES: 0 · NO: 1 · UNKNOWN: 17
+- YES: 1 · NO: 1 · UNKNOWN: 18
 
 ## Progress
-- opportunities discovered: 52
+- opportunities discovered: 53
 - AI-screened as apply/check (not verified eligible): 34
 - application drafts prepared: 34
 - applications submitted: 1
@@ -102,6 +102,14 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
   ```
   </details>
+- [micro1 Urdu Transcription](https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867) · page loads; open status unconfirmed
+  - AI: **check**. Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, an
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.
+  ```
+  </details>
 - [Saytica Urdu Audio Transcriber](https://saytica.io/careers) · page loads; open status unconfirmed
   - AI: **apply**. Remote freelance Urdu OCR role paying locale-fair rates, suitable for Urdu speakers living
   <details><summary>Draft application</summary>
@@ -156,14 +164,6 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 
   ```
   I am writing to express my interest in the Balochi AI Training Contributor position at LILT. As a Balochi speaker based in Pakistan, I would like to receive more details about the role and application steps. [INSERT CONTACT DETAILS]
-  ```
-  </details>
-- [Saywin Urdu Transcription Editor](https://www.mustakbil.com/jobs/job/1439235) · page loads; open status unconfirmed
-  - AI: **apply**. Verified remote freelance Urdu audio transcription editor role open to Pakistan with speci
-  <details><summary>Draft application</summary>
-
-  ```
-  Dear Hiring Team at Saywin,  I am applying for the Urdu Audio Transcription Editor role. As a native Urdu speaker based in Pakistan, I have strong proficiency in Urdu script, audio comprehension, and everyday vocabulary. I possess [NUMBER] years of background in [AUDIO TRANSCRIPTION/EDITING] and have the required desktop setup and Urdu keyboard layout ready. I look forward to contributing to your transcription team.  Sincerely, [NAME]
   ```
   </details>
 

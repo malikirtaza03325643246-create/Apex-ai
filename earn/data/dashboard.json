@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-30 18:59 UTC",
-  "last_ok": "2026-12-30 18:59 UTC",
+  "updated": "2026-12-30 22:15 UTC",
+  "last_ok": "2026-12-30 22:15 UTC",
   "counts": {
-    "opportunities discovered": 52,
+    "opportunities discovered": 53,
     "AI-screened as apply/check (not verified eligible)": 34,
     "application drafts prepared": 34,
     "applications submitted": 1,
@@ -58,6 +58,17 @@
       "verdict": "apply",
       "reason": "Remote Urdu Language Specialist contract position based in Pakistan paying $8–$65/hr.",
       "draft": "I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
+      "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
+      "title": "micro1 Urdu Transcription",
+      "note": "page loads; open status unconfirmed",
+      "worker": "Pakistan listings",
+      "verdict": "check",
+      "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
+      "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.",
       "paid": false,
       "has_task_brief": false
     },
@@ -206,21 +217,21 @@
     }
   ],
   "workers": {
-    "GitHub bounties": "ok, cached 0 leads; not due (interval 0:30:00)",
+    "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Taskmarket Base": "ok, cached 0 leads; not due (interval 0:05:00)",
-    "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
-    "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "MoltJobs funded jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Dealwork jobs": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "Remote OK jobs": "ok, 0 leads",
+    "Taskmarket Base": "ok, 1 leads",
+    "Pakistan listings": "ok, 17 leads",
+    "Jobicy jobs": "ok, 0 leads",
+    "Himalayas jobs": "ok, 0 leads",
+    "Frantic bounties": "ok, 0 leads",
+    "MoltJobs funded jobs": "ok, 0 leads",
+    "Dealwork jobs": "ok, 0 leads",
+    "We Work Remotely jobs": "ok, 0 leads",
+    "Working Nomads jobs": "ok, 0 leads",
     "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
-    "Task executor": "idle: no eligible task",
+    "AI reviewer": "ok, reviewed 1 (gemini)",
+    "Task executor": "ok, 0 completed of 1 tried",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",
     "NEAR board": "disabled: NEAR is outside the Base USDC-only payout policy",
@@ -290,13 +301,21 @@
       "task": "Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, look for something new to do? You bring one exact place where our site is not yet, and you say what we would do t",
       "reason": "The task requires posting to external APIs (https://runbynobody.com/v1/wayin and /v1/wayin/<number>/answer), providing a Bearer key, opening private addresses, and reading live pages. These steps need",
       "file": ""
+    },
+    {
+      "url": "https://taskmarket.dev/tasks/0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022",
+      "title": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score",
+      "status": "skipped",
+      "task": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score\n\nOne prize on Base. This is real GPU mining. The contest organizer receives all PRL generated, including work by non-winners. Only the hig",
+      "reason": "The task requires participating in a GPU mining contest, crypto wallet interactions, submitting entries to external services, and hardware execution.",
+      "file": ""
     }
   ],
   "providers": {
     "gemini": {
       "detail": "gemini-3.6-flash",
       "ok": true,
-      "at": "2026-12-30 15:53 UTC",
+      "at": "2026-12-30 22:15 UTC",
       "configured": true
     },
     "groq": {

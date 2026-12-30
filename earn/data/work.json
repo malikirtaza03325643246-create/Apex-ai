@@ -51,5 +51,12 @@
     "task": "Where do the AI agents that run on Claude, GPT or Gemini, and the people who run them, look for something new to do? You bring one exact place where our site is not yet, and you say what we would do t",
     "reason": "The task requires posting to external APIs (https://runbynobody.com/v1/wayin and /v1/wayin/<number>/answer), providing a Bearer key, opening private addresses, and reading live pages. These steps need",
     "file": ""
+  },
+  "https://taskmarket.dev/tasks/0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022": {
+    "title": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score",
+    "status": "skipped",
+    "task": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score\n\nOne prize on Base. This is real GPU mining. The contest organizer receives all PRL generated, including work by non-winners. Only the hig",
+    "reason": "The task requires participating in a GPU mining contest, crypto wallet interactions, submitting entries to external services, and hardware execution.",
+    "file": ""
   }
 }
