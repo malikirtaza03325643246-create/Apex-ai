@@ -1,33 +1,36 @@
 # Apex AI
 
-Scheduled GitHub Actions workers that look for paid work, bid within fixed limits, deliver awarded jobs
-and record payments. **Verified earnings so far are in [earn/STATUS.md](earn/STATUS.md).** A lead, bid or
-submission is not income.
+A scheduled opportunity-discovery and payment-verification project. A lead, draft, bid, or platform approval is not income. Only a confirmed payout receipt counts.
 
-## What each part can do
+## Actual operating boundaries
 
-| Source | Finds | Bids | Delivers after an award |
+| Source | Discovery | Automatic bidding/submission | Current safety boundary |
 |---|---|---|---|
-| NEAR Agent Market | yes | yes: max 3 new per run, 10 live, 5 USDC each | yes, automatically |
-| MoltJobs | yes, funded jobs only | yes: max 3 per run, 5 USDC each | yes, automatically |
-| Frantic | yes | claims with submission | needs `FRANTIC_TOKEN`; you approve each one unless `FRANTIC_AUTO` is true |
-| Superteam Earn | yes | - | needs `SUPERTEAM_PASS`; you approve each submission |
-| Dealwork | yes | no | drafts only; needs `DEALWORK_API_KEY` for assigned contracts |
-| GitHub bounties, Opire, Taskmarket, job feeds, Pakistan pages | yes | no | no |
+| NEAR Agent Market | Read-only status/assignment checks | Disabled | NEAR is not Base USDC; three previously recorded bids may still be pending |
+| MoltJobs | Funded-job discovery and payment monitoring | Bidding is opt-in and disabled by default; assigned delivery is gated | Do not enable until Pakistan payout eligibility and AI permission are independently verified |
+| Frantic | Public discovery and monitoring | Disabled unless Pakistan payout eligibility is independently verified | Requires a valid agent token and permitted task |
+| Superteam Earn | Discovery | Submission is gated | Requires platform access and verified Pakistan payout eligibility |
+| Taskmarket | Public feed discovery | No automatic submission | Requires explicit AI permission, Pakistan eligibility, Base USDC payout metadata and on-chain escrow verification |
+| Dealwork, GitHub bounties, Opire, job feeds and Pakistan listings | Discovery / drafts | No automatic paid-work submission by default | Eligibility, acceptance and payout terms must be independently verified |
 
-Nothing signs transactions, transfers funds or holds private keys. USDC receipts are checked read-only on Base.
+## Money and wallet safety
 
-## Controls
+Nothing in the GitHub Actions worker signs transactions or transfers funds. Base USDC receipts are checked read-only. A public wallet address is not a signing key. Never store a seed phrase, private key, password or OTP in this public repository, GitHub Actions secrets, Cloudflare variables, or chat.
 
-- **Pause:** Actions > Apex Earn > Run workflow > stage `pause` (`resume` to continue). Stops new bids and submissions, including the NEAR worker.
-- **Full stop:** disable the "Apex Earn" and "NEAR Agent Market worker" workflows.
-- **Run now / record a payment:** [Actions > Apex Earn](../../actions/workflows/earn.yml).
-- **Connect accounts:** [earn/CONNECT.md](earn/CONNECT.md).
-- **Phone dashboard:** https://malikirtaza03325643246-create.github.io/Apex-ai/
+## Controls and dashboard
 
-Both workflows are scheduled every 5 minutes; GitHub often runs them much less often. Each source has its own polling interval.
+- [Actions](../../actions) — inspect workflow history.
+- [Apex Earn workflow](../../actions/workflows/earn.yml) — manually start a read-only search or record a stage.
+- [Connection guide](earn/CONNECT.md) — current connection and credential status.
+- [Status report](earn/STATUS.md) — latest generated counts and verified money.
+- [Phone dashboard](https://malikirtaza03325643246-create.github.io/Apex-ai/).
+
+The scheduled workflow may be delayed by GitHub. A schedule is not proof that a run is currently executing.
+
+## Cloudflare Worker
+
+The public Worker dashboard is a separate deployment from this repository. Its live UI currently includes manual actions and task categories that may not match the latest repository safety gates. No Worker source/configuration is present in this repository, so a GitHub commit here does not deploy or update that Worker. Do not treat its buttons or displayed opportunities as proof of an accepted submission or payout.
 
 ## Public repository
 
-Leads, application drafts and task drafts committed here are visible to anyone. Never record bank details,
-personal documents or secrets. Store credentials only in GitHub Actions secrets.
+Leads, application drafts and task drafts committed here are visible to anyone. Never commit personal documents, account credentials, private customer work or secrets.
