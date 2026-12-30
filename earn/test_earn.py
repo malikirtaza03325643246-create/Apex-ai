@@ -39,6 +39,7 @@ class Taskmarket(unittest.TestCase):
             "description": "Build a deterministic Python parser. AI agents may use tools.",
             "reward": "5000000",
             "escrowTxHash": "0x" + "b" * 64,
+            "escrowAddress": "0x" + "c" * 40,
             "status": "open",
             "mode": "bounty",
             "expiryTime": "2027-01-02T00:00:00Z",
@@ -55,18 +56,22 @@ class Taskmarket(unittest.TestCase):
         self.assertIsNone(earn.taskmarket_reward_usdc("not-a-number"))
 
     def test_only_open_funded_base_bounty_is_listed(self):
+        verify = lambda tx, address: Decimal("5")
         got = earn.taskmarket_candidates([
             self.task(),
             self.task(id="closed", status="completed"),
             self.task(id="unfunded", escrowTxHash=None),
             self.task(id="auction", mode="auction"),
             self.task(id="wrong-chain", chainId=10),
+            self.task(id="unknown-chain", chainId=None),
             self.task(id="expired", expiryTime="2026-01-01T00:00:00Z"),
-        ], NOW)
+        ], NOW, verify_escrow=verify)
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["usd"], 5.0)
         self.assertEqual(got[0]["reward_base_units"], "5000000")
         self.assertEqual(got[0]["escrow_tx_hash"], "0x" + "b" * 64)
+        self.assertEqual(got[0]["escrow_address"], "0x" + "c" * 40)
+        self.assertEqual(earn.taskmarket_candidates([self.task()], NOW, verify_escrow=lambda tx, addr: Decimal("4.99")), [])
 
     def test_rejects_human_only_and_ai_prohibited_terms(self):
         for phrase in ("No AI tools allowed", "Human-only task", "Applicants must be based in the United States"):
@@ -74,7 +79,7 @@ class Taskmarket(unittest.TestCase):
                 self.assertEqual(earn.taskmarket_candidates([self.task(description=phrase)], NOW), [])
 
     def test_worker_accepts_injected_feed_for_offline_testing(self):
-        got = earn.taskmarket_worker(lambda: [self.task()])
+        got = earn.taskmarket_candidates([self.task()], verify_escrow=lambda tx, addr: Decimal("5"))
         self.assertEqual(len(got), 1)
         self.assertEqual(got[0]["taskmarket_id"], "0x" + "a" * 64)
 
