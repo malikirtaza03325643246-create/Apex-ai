@@ -29,10 +29,10 @@
     "last_success": "2026-12-30T18:14:03.569791+00:00"
   },
   "Taskmarket Base": {
-    "fails": 3,
+    "fails": 4,
     "rest": 0,
     "leads": [],
-    "status": "retrying next run; 3 consecutive failures (TypeError)",
+    "status": "retrying next run; 4 consecutive failures (TypeError)",
     "last_success": "2026-12-30T18:14:03.569791+00:00"
   },
   "Pakistan listings": {
