@@ -176,6 +176,35 @@ def opire_worker(fetch=get_json, issue=None):
                             len(r.get("tryingUsers") or []), usd=usd))
     return out
 
+def run_moltjobs(health, ledger, moltjobs=None):
+    """Bidding, delivery and payment checks fail separately, so an error names the step that broke."""
+    if moltjobs is None:
+        import moltjobs
+    def failed(e):
+        return f"failed: {str(e)[:240] or type(e).__name__}"
+    try:
+        health["moltjobs_bids"] = moltjobs.bid_open_jobs()
+    except Exception as e:
+        health["moltjobs_bids"] = failed(e)
+    try:
+        done = [x for x in moltjobs.execute_assigned() if x.get("status") in ("in_review", "submitted", "completed")]
+        health["moltjobs_deliveries"] = len(done)
+        for item in done:
+            if not any(e["url"] == item["url"] and e["stage"] == "submitted" for e in ledger):
+                record(ledger, item["url"], "submitted", "0", "0", item.get("submission_id", item["job_id"]),
+                       "MoltJobs", "USDC", "MoltJobs API accepted submission; artifact saved in repository")
+    except Exception as e:
+        health["moltjobs_deliveries"] = failed(e)
+    try:
+        for payout in moltjobs.verified_paid_jobs():
+            if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
+                record(ledger, payout["url"], "received", payout["amount"], "0", payout["tx"],
+                       "MoltJobs", "USDC", "MoltJobs paid record + Base USDC transfer verified")
+        health["moltjobs_payments"] = "checked"
+    except Exception as e:
+        health["moltjobs_payments"] = failed(e)
+    save("ledger.json", ledger)
+
 def listings_worker():
     """Check Pakistan job pages concurrently so one slow host does not stall every source."""
     from concurrent.futures import ThreadPoolExecutor
@@ -698,24 +727,7 @@ def main():
             health["near_market_bid_status"] = near_market.bid_status()
         except Exception as e:
             health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
-        try:
-            import moltjobs
-            health["moltjobs_bids"] = moltjobs.bid_open_jobs()
-            completed_molt = moltjobs.execute_assigned()
-            health["moltjobs_deliveries"] = len([x for x in completed_molt if x.get("status") in ("in_review", "submitted", "completed")])
-            for submission in completed_molt:
-                if submission.get("status") in ("in_review", "submitted", "completed") and not any(
-                        e["url"] == submission["url"] and e["stage"] == "submitted" for e in ledger):
-                    record(ledger, submission["url"], "submitted", "0", "0",
-                           submission.get("submission_id", submission["job_id"]), "MoltJobs",
-                           "USDC", "MoltJobs API accepted submission; artifact saved in repository")
-            for payout in moltjobs.verified_paid_jobs():
-                if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
-                    record(ledger, payout["url"], "received", payout["amount"], "0", payout["tx"],
-                           "MoltJobs", "USDC", "MoltJobs paid record + Base USDC transfer verified")
-            save("ledger.json", ledger)
-        except Exception as e:
-            health["moltjobs_bids"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+        run_moltjobs(health, ledger)
         check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
@@ -764,6 +776,8 @@ def main():
         print(f"{name}: {w['status']}")
     print(f"Superteam agent: {health.get('superteam', 'not run yet')}")
     print(f"MoltJobs bids: {health.get('moltjobs_bids', 'not run yet')}")
+    print(f"MoltJobs deliveries: {health.get('moltjobs_deliveries', 'not run yet')}")
+    print(f"MoltJobs payment check: {health.get('moltjobs_payments', 'not run yet')}")
     print(f"NEAR bids by status: {health.get('near_market_bid_status', 'not run yet')}")
     if stage == "search" and not any(w["status"].startswith("ok") for w in state.values()):
         sys.exit("no worker succeeded")

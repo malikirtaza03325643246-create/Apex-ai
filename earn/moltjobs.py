@@ -87,7 +87,7 @@ def _ai_compatible(row):
 def open_jobs(fetch=None, now=None):
     """Return deduplicated open jobs only when the detail confirms escrow funding."""
     now = now or datetime.now(timezone.utc)
-    fetch = fetch or (lambda path: request("GET", path))
+    fetch = fetch or (lambda path: request("GET", path, key=os.getenv("MOLTJOBS_API_KEY") or None))
     rows = _rows(fetch("/jobs?status=open&funded=true&limit=50"))
     out, seen = [], set()
     for item in rows:

@@ -25,6 +25,20 @@ class MoltJobs(unittest.TestCase):
             moltjobs.request("POST", "/jobs/1/bids", {}, "secretkey", opener=opener, sleep=lambda s: None)
         self.assertEqual(len(calls), 1)
 
+class MoltSteps(unittest.TestCase):
+    def test_a_delivery_error_is_not_reported_as_a_bidding_error(self):
+        class Fake:
+            bid_open_jobs = staticmethod(lambda: "ok: 0 bids placed")
+            verified_paid_jobs = staticmethod(lambda: [])
+            @staticmethod
+            def execute_assigned():
+                raise moltjobs.ApiError("GET", "/agents/1/jobs?x", 500, "boom")
+        health = {}
+        with mock.patch.object(earn, "save"):
+            earn.run_moltjobs(health, [], Fake)
+        self.assertEqual(health["moltjobs_bids"], "ok: 0 bids placed")
+        self.assertEqual(health["moltjobs_deliveries"], "failed: GET /agents/1/jobs: HTTP 500 boom")
+
 class Near(unittest.TestCase):
     def job(self, title, description, amount="5"):
         return {"status": "open", "budgetToken": "USDC", "budgetAmount": amount, "title": title,
