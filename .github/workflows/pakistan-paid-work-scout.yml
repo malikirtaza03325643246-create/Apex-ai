@@ -1,6 +1,8 @@
 name: Pakistan Paid Work Scout
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 permissions:
   contents: read
 jobs:
