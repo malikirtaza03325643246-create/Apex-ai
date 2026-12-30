@@ -72,7 +72,7 @@ class Workers(unittest.TestCase):
           <item><title>Urdu Transcription Specialist</title><link>https://jobs.example/a</link>
           <description>Work remotely worldwide.</description></item>
           <item><title>Urdu Transcription Specialist</title><link>https://jobs.example/b</link>
-          <description>Applicants must be based in the United States.</description></item>
+          <description>Worldwide remote work. Applicants must be based in the United States.</description></item>
           <item><title>Chef</title><link>https://jobs.example/c</link>
           <description>Worldwide remote role.</description></item>
           <item><title>Urdu Translator</title><link>http://jobs.example/d</link>
