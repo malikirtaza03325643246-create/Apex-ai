@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
-      - run: cd earn && python -m unittest -q
+      - run: cd earn && python -m unittest -q -b
       - run: python earn/skills.py verify
       - run: python earn/earn.py
         env:
@@ -56,13 +56,6 @@ jobs:
           NEAR_AUTO_BID: 'true'
           NEAR_MAX_BID_USDC: '5'
           NEAR_BID_SLA_SECONDS: '86400'
-      - name: Verify live NEAR route jobs (read-only)
-        timeout-minutes: 2
-        if: always()
-        continue-on-error: true
-        run: python earn/near_scout.py
-        env:
-          NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
       - name: Save status
         if: always()
         run: |

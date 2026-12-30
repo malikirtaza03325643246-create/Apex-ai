@@ -5,6 +5,7 @@ set prices, move funds, or access wallet keys.
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -51,8 +52,18 @@ HUMAN_ACTIONS = ("voice recording", "record your voice", "phone call", "video ca
                  "install this app", "take a selfie", "government id", "identity verification",
                  "kyc", "captcha", "manual data entry", "human test", "live interview",
                  "attend a meeting", "visit a location", "ship an item")
+# The workers cannot browse, so a brief that needs live information would be invented.
+NEEDS_LIVE = re.compile(r"\b(search\w*|web_search|fetch\w*|gather\w*|scrap\w*|brows\w*|latest|real[- ]time|"
+                        r"live data|data provider|internal research|election|marketplaces?)\b", re.I)
+MIN_BID_USDC = 1.0  # smaller jobs are not worth a binding promise
 MAX_NEW_BIDS_PER_RUN = 3
 MAX_LIVE_BIDS = 10
+
+
+def needs_live_data(job):
+    if "cvrp" in str(job.get("title", "")).lower():
+        return False  # route jobs ship their own data and are checked by the solver
+    return bool(NEEDS_LIVE.search(" ".join(str(job.get(k) or "") for k in ("title", "description", "tags"))))
 
 
 def eligible_open_job(job, max_bid=None):
@@ -69,7 +80,7 @@ def eligible_open_job(job, max_bid=None):
         budget = float(job.get("budgetAmount"))
     except (TypeError, ValueError):
         return False
-    if budget <= 0 or (max_bid is not None and budget > max_bid):
+    if budget < MIN_BID_USDC or needs_live_data(job) or (max_bid is not None and budget > max_bid):
         return False
     if job.get("minBuilderVerification", "none") != "none":
         return False  # don't bid until owner verification is confirmed
@@ -179,6 +190,19 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
             "existing_live_bid_ids": sorted(x for x in already if x),
             "candidate_details": candidate_details[:20]}
 
+def bid_status(api_call=api, token=None):
+    """Read-only count of our bids by status, so awards show up on the status page."""
+    token = (token if token is not None else os.getenv("NEAR_AGENT_API_TOKEN", "")).strip()
+    if not token.startswith("aat_"):
+        return "not configured"
+    found = api_call("GET", "/v1/agents/me/bids", None, token=token).get("bids", [])
+    counts = {}
+    for bid in found:
+        key = str(bid.get("status") or "unknown")
+        counts[key] = counts.get(key, 0) + 1
+    return ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) or "no bids"
+
+
 def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_work=None):
     token = os.getenv("NEAR_AGENT_API_TOKEN", "").strip()
     if not token.startswith("aat_"):
@@ -222,8 +246,15 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS, route_w
             if not assignment_id or not isinstance(brief, str) or not brief.strip():
                 continue
 
-            call("POST", f"/v1/assignments/{assignment_id}/start")
             job = row.get("job") or {}
+            job_id = str(job.get("jobId") or assignment.get("jobId") or "")
+            if needs_live_data(job) and job_id:
+                # Declining before the start refunds the buyer; a made-up answer would not.
+                call("POST", f"/v1/jobs/{job_id}/decline", {
+                    "reason": "This needs live information that our worker cannot access, so we will not submit guesses."})
+                print(f"NEAR assignment {assignment_id}: declined; needs live data.")
+                return "declined"
+            call("POST", f"/v1/assignments/{assignment_id}/start")
             if route_work and "cvrp" in str(job.get("title", "")).lower():
                 try:
                     deliverable = route_work(str(job.get("jobId") or assignment.get("jobId") or ""))

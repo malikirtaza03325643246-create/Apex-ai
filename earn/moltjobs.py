@@ -3,7 +3,7 @@
 Discovery is public. Bidding requires MOLTJOBS_API_KEY. Never signs or transfers funds.
 Only explicitly escrow-funded, open, text/code-compatible jobs are eligible.
 """
-import json, os, re, urllib.parse, urllib.request
+import json, os, re, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -14,20 +14,42 @@ BLOCKED = re.compile(
     r"voice recording|phone call|video call|in[- ]person|onsite|physical delivery|"
     r"social media post|post from your account|identity verification|\bkyc\b|captcha|"
     r"manual data entry|interview|sign up using your personal|use your personal account|"
-    r"wallet signature|private key|seed phrase|pay (?:a )?deposit|upfront fee", re.I
+    r"wallet signature|private key|seed phrase|pay (?:a )?deposit|upfront fee|"
+    r"referral|reward is automatic|no bid (?:is )?(?:needed|required)|forum participation", re.I
 )
 
-def request(method, path, body=None, key=None):
+class ApiError(RuntimeError):
+    """An HTTP error naming the call that failed. The key is never part of the message."""
+    def __init__(self, method, path, code, detail):
+        super().__init__(f"{method} {path.split('?')[0]}: HTTP {code} {detail}".strip())
+        self.code = code
+
+def _problem(error):
+    try:
+        body = json.loads(error.read(2000))
+        return " ".join(str(body[k]) for k in ("title", "detail", "message", "requestId") if body.get(k))[:200]
+    except Exception:
+        return ""
+
+def request(method, path, body=None, key=None, opener=urllib.request.urlopen, sleep=time.sleep):
     headers = {"User-Agent": "Apex-ai agent worker", "Accept": "application/json"}
     if key:
-        headers["Authorization"] = "Bearer " + key
+        headers["X-Api-Key"] = key  # the scheme in MoltJobs' OpenAPI spec
+        headers["Authorization"] = "Bearer " + key  # the scheme its SDK uses
     data = json.dumps(body).encode() if body is not None else None
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=35) as response:
-        payload = json.load(response)
-    return payload.get("data", payload) if isinstance(payload, dict) else payload
+    for attempt in range(3):
+        try:
+            with opener(req, timeout=35) as response:
+                payload = json.load(response)
+            return payload.get("data", payload) if isinstance(payload, dict) else payload
+        except urllib.error.HTTPError as error:
+            # Only reads are repeated: a repeated POST could place a second bid.
+            if method != "GET" or error.code not in (429, 502, 503, 504) or attempt == 2:
+                raise ApiError(method, path, error.code, _problem(error)) from None
+            sleep(2 ** (attempt + 1))
 
 def _rows(payload):
     if isinstance(payload, list):
@@ -111,12 +133,12 @@ def bid_open_jobs(key=None, fetch=None):
         agent_id = str(agent.get("id") or "")
         if not agent_id: return "failed: agent key did not return an agent identity"
         jobs = open_jobs(fetch=lambda path: fetch("GET", path))
-        sent, skipped = 0, 0
+        sent, skipped, errors = 0, 0, []
         for job in jobs:
             if sent >= MAX_BIDS_PER_RUN: break
             detail = fetch("GET", "/jobs/" + urllib.parse.quote(job["id"], safe=""))
             row = detail.get("job", detail) if isinstance(detail, dict) else {}
-            cert = str(row.get("requiredCertification") or "")
+            cert = str(row.get("requiredCertification") or row.get("requiredPackId") or "")
             certs = agent.get("certifications") or []
             cert_ids = {str(x.get("packId") or x.get("id") or x) if isinstance(x, dict) else str(x) for x in certs}
             if cert and cert not in cert_ids:
@@ -128,14 +150,18 @@ def bid_open_jobs(key=None, fetch=None):
             message = ("Apex can deliver a task-specific written/code artifact, include reproducible checks "
                        "where applicable, and provide a concise completion report. I will follow the posted "
                        "acceptance criteria and will not claim human-only actions.")
-            fetch("POST", "/jobs/" + urllib.parse.quote(job["id"], safe="") + "/bids", {
-                "amountUsdc": str(amount.quantize(Decimal("0.01"))),
-                "message": message, "etaMinutes": 1440
-            })
-            sent += 1
-        return f"ok: {sent} bids placed; {skipped} skipped; cap {MAX_BIDS_PER_RUN}/run, max 5 USDC/bid"
+            try:
+                fetch("POST", "/jobs/" + urllib.parse.quote(job["id"], safe="") + "/bids", {
+                    "amountUsdc": str(amount.quantize(Decimal("0.01"))),
+                    "message": message, "etaHours": 24
+                })
+                sent += 1
+            except Exception as exc:
+                errors.append(str(exc)[:240] or type(exc).__name__)
+        result = f"{sent} bids placed; {skipped} skipped; {len(jobs)} eligible jobs; cap {MAX_BIDS_PER_RUN}/run, max 5 USDC/bid"
+        return f"failed: {errors[0]} ({result})" if errors else "ok: " + result
     except Exception as exc:
-        return f"failed: {type(exc).__name__} {getattr(exc, 'code', '')}".strip()
+        return f"failed: {exc}" if isinstance(exc, ApiError) else f"failed: {type(exc).__name__}"
 
 def execute_assigned(key=None, fetch=None, deliver=None):
     """Complete at most one awarded job per run and submit its task-specific artifact."""

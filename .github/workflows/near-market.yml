@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run Apex tests
-        run: cd earn && python -m unittest -q
+        run: cd earn && python -m unittest -q -b
       - name: Process awarded NEAR assignments
         env:
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}

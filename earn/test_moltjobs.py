@@ -39,7 +39,7 @@ class MoltJobsTests(unittest.TestCase):
         self.assertIn("3 bids placed", result)
         self.assertEqual(len(posts), 3)
         self.assertEqual([p[1]["amountUsdc"] for p in posts], ["4.00", "5.00", "3.00"])
-        self.assertTrue(all(p[1]["etaMinutes"] == 1440 for p in posts))
+        self.assertTrue(all(p[1]["etaHours"] == 24 for p in posts))
 
     def test_missing_key_does_not_submit(self):
         self.assertIn("not configured", moltjobs.bid_open_jobs(key=""))

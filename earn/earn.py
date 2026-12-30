@@ -157,6 +157,25 @@ def dealwork_worker():
     return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0))
             | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
 
+def opire_worker(fetch=get_json, issue=None):
+    """Open, unclaimed USD bounties on Opire whose GitHub issue is still open. Scan only."""
+    issue = issue or (lambda path: get_json("https://api.github.com" + path))
+    out, checked = [], 0
+    for r in fetch("https://api.opire.dev/rewards"):
+        price = r.get("pendingPrice") or {}
+        url = str(r.get("url") or "")
+        parts = url.split("/")
+        usd = (price.get("value") or 0) / 100
+        if (price.get("unit") != "USD_CENT" or not url.startswith("https://github.com/") or not 25 <= usd <= 5000
+                or r.get("claimerUsers") or len(parts) < 7 or parts[5] != "issues" or checked >= 15):
+            continue
+        checked += 1
+        live = issue(f"/repos/{parts[3]}/{parts[4]}/issues/{parts[6]}")
+        if live.get("state") == "open" and not live.get("assignees"):
+            out.append(lead(str(r.get("title", ""))[:200], url, "via Opire; Stripe payout, check Pakistan support first",
+                            len(r.get("tryingUsers") or []), usd=usd))
+    return out
+
 def listings_worker():
     """Check Pakistan job pages concurrently so one slow host does not stall every source."""
     from concurrent.futures import ThreadPoolExecutor
@@ -242,7 +261,7 @@ WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
            "Himalayas jobs": himalayas_worker, "Taskmarket Base": taskmarket_worker,
            "MoltJobs funded jobs": moltjobs_worker, "Dealwork jobs": dealwork_worker, "Pakistan listings": listings_worker,
-           "We Work Remotely jobs": weworkremotely_worker, "Working Nomads jobs": workingnomads_worker}
+           "Opire bounties": opire_worker, "We Work Remotely jobs": weworkremotely_worker, "Working Nomads jobs": workingnomads_worker}
 
 POLL_INTERVALS = {
     "Frantic bounties": timedelta(hours=1),
@@ -254,6 +273,7 @@ POLL_INTERVALS = {
     "Taskmarket Base": timedelta(minutes=30),
     "MoltJobs funded jobs": timedelta(hours=1),
     "Pakistan listings": timedelta(hours=6),
+    "Opire bounties": timedelta(hours=6),
     "We Work Remotely jobs": timedelta(hours=6),
     "Working Nomads jobs": timedelta(hours=6),
 }
@@ -675,7 +695,7 @@ def main():
         try:
             import near_market
             health["near_market_bids"] = near_market.bid_open_jobs()
-            health["near_market_assignments"] = near_market.run(polls=1)
+            health["near_market_bid_status"] = near_market.bid_status()
         except Exception as e:
             health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         try:
@@ -726,7 +746,7 @@ def main():
     snapshot["workers"]["Superteam agent"] = health.get("superteam", "not run yet")
     snapshot["workers"]["Frantic submit"] = health.get("frantic", "not run yet")
     snapshot["workers"]["NEAR board"] = health.get("near_market_bids", "not run yet")
-    snapshot["workers"]["NEAR assignments"] = health.get("near_market_assignments", "not run yet")
+    snapshot["workers"]["NEAR bids by status"] = health.get("near_market_bid_status", "not run yet")
     snapshot["workers"]["MoltJobs bidding"] = health.get("moltjobs_bids", "not run yet")
     snapshot["workers"]["MoltJobs deliveries"] = health.get("moltjobs_deliveries", "not run yet")
     snapshot["providers"] = save_providers()
@@ -744,6 +764,7 @@ def main():
         print(f"{name}: {w['status']}")
     print(f"Superteam agent: {health.get('superteam', 'not run yet')}")
     print(f"MoltJobs bids: {health.get('moltjobs_bids', 'not run yet')}")
+    print(f"NEAR bids by status: {health.get('near_market_bid_status', 'not run yet')}")
     if stage == "search" and not any(w["status"].startswith("ok") for w in state.values()):
         sys.exit("no worker succeeded")
 
