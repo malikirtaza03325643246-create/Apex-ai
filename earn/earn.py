@@ -149,7 +149,7 @@ def taskmarket_worker():
 def moltjobs_worker():
     """Read-only MoltJobs discovery; no agent key, bid, task claim, or submission."""
     import moltjobs
-    return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
+    return [lead(x["title"], x["url"], x["note"], usd=x.get("usd")) | {"task": x["task"], "moltjobs_id": x["id"]} for x in moltjobs.open_jobs()]
 
 def dealwork_worker():
     """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
@@ -650,6 +650,11 @@ def main():
             health["near_market_assignments"] = near_market.run(polls=1)
         except Exception as e:
             health["near_market"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+        try:
+            import moltjobs
+            health["moltjobs_bids"] = moltjobs.bid_open_jobs()
+        except Exception as e:
+            health["moltjobs_bids"] = f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         check_connections()
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
@@ -681,6 +686,7 @@ def main():
     snapshot["workers"]["Frantic submit"] = health.get("frantic", "not run yet")
     snapshot["workers"]["NEAR board"] = health.get("near_market_bids", "not run yet")
     snapshot["workers"]["NEAR assignments"] = health.get("near_market_assignments", "not run yet")
+    snapshot["workers"]["MoltJobs bidding"] = health.get("moltjobs_bids", "not run yet")
     snapshot["providers"] = save_providers()
     snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
                             for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
@@ -695,6 +701,7 @@ def main():
     for name, w in state.items():
         print(f"{name}: {w['status']}")
     print(f"Superteam agent: {health.get('superteam', 'not run yet')}")
+    print(f"MoltJobs bids: {health.get('moltjobs_bids', 'not run yet')}")
     if stage == "search" and not any(w["status"].startswith("ok") for w in state.values()):
         sys.exit("no worker succeeded")
 
