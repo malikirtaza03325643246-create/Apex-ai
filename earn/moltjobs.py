@@ -38,7 +38,7 @@ def _rows(payload):
         if isinstance(data, dict):
             for key in ("jobs", "bids", "items"):
                 if isinstance(data.get(key), list): return data[key]
-    return []
+    raise RuntimeError("MoltJobs response did not contain a jobs list")
 
 def _funded(row):
     if row.get("funded") is True or row.get("escrowFunded") is True:
@@ -75,6 +75,8 @@ def open_jobs(fetch=None, now=None):
         detail = fetch("/jobs/" + urllib.parse.quote(job_id, safe=""))
         if not isinstance(detail, dict): continue
         row = detail.get("job") if isinstance(detail.get("job"), dict) else detail
+        if not row.get("title"):
+            row = item  # some list-only API mocks/versions return no detail object
         if str(row.get("status", item.get("status", "open"))).lower() != "open": continue
         if not _funded(row) and not _funded(item): continue
         deadline = str(row.get("deadlineAt") or item.get("deadlineAt") or "")
