@@ -16,10 +16,12 @@ def build(source, item, task_id=""):
     facts = PLATFORM_FACTS.get(source, {})
     text = " ".join(str(item.get(k) or "") for k in ("title", "task", "description"))
     blocker = gates.blocked(text)
-    row = {"source": source, "task_id": str(task_id or item.get("moltjobs_id") or ""), "url": item.get("url", ""),
+    row = {"source": source, "task_id": str(task_id or item.get("moltjobs_id") or item.get("taskmarket_id") or ""), "url": item.get("url", ""),
            "title": str(item.get("title") or "")[:160], "reward_usd": item.get("usd"),
-           "deadline": item.get("deadline") or "", "funded": facts.get("funded", UNKNOWN),
-           "pakistan": facts.get("pakistan", UNKNOWN), "ai_allowed": facts.get("ai_allowed", UNKNOWN),
+           "deadline": item.get("deadline") or "",
+           "funded": YES if item.get("funded_verified") else facts.get("funded", UNKNOWN),
+           "pakistan": YES if item.get("pakistan_eligible") else facts.get("pakistan", UNKNOWN),
+           "ai_allowed": YES if item.get("ai_allowed") else facts.get("ai_allowed", UNKNOWN),
            "human_action": YES if blocker else (NO if item.get("task") else UNKNOWN), "blocker": blocker or "",
            "payout": facts.get("payout", ""), "submission": facts.get("submission", ""),
            "funding_evidence": facts.get("funding_evidence", "")}
