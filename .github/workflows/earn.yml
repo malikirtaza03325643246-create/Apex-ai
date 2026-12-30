@@ -50,6 +50,7 @@ jobs:
           FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
           FRANTIC_AUTO: ${{ vars.FRANTIC_AUTO }}
           DEALWORK_API_KEY: ${{ secrets.DEALWORK_API_KEY }}
+          MOLTJOBS_API_KEY: ${{ secrets.MOLTJOBS_API_KEY }}
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
           # Explicit user approval: only the three whitelisted, verified $5 USDC route jobs.
           NEAR_AUTO_BID: 'true'
