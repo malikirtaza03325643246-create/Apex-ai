@@ -43,6 +43,16 @@ SKILL_TERMS = {
 }
 AI_PROHIBITIONS = ("no ai", "no artificial intelligence", "human only", "must be human",
                    "ai-generated work prohibited", "do not use ai")
+# Work that cannot be completed by the cloud agent without the owner's physical
+# presence, personal account activity, identity, or manual device interaction.
+HUMAN_ACTIONS = ("voice recording", "record your voice", "phone call", "video call",
+                 "in person", "on-site", "onsite", "physical delivery", "post from your account",
+                 "publish from your account", "social media posting", "upload from your phone",
+                 "install this app", "take a selfie", "government id", "identity verification",
+                 "kyc", "captcha", "manual data entry", "human test", "live interview",
+                 "attend a meeting", "visit a location", "ship an item")
+MAX_NEW_BIDS_PER_RUN = 3
+MAX_LIVE_BIDS = 10
 
 
 def eligible_open_job(job, max_bid=None):
@@ -63,8 +73,13 @@ def eligible_open_job(job, max_bid=None):
         return False
     if job.get("minBuilderVerification", "none") != "none":
         return False  # don't bid until owner verification is confirmed
+    description = str(job.get("description") or "").strip()
+    if len(description) < 40:
+        return False  # require enough scope to assess before making a commercial offer
     brief = " ".join(str(job.get(k) or "") for k in ("title", "description", "tags")).lower()
-    if any(term in brief for term in AI_PROHIBITIONS):
+    if any(term in brief for term in AI_PROHIBITIONS + HUMAN_ACTIONS):
+        return False
+    if job.get("funded") is False or str(job.get("funded", "")).lower() == "false":
         return False
     return any(term in brief for terms in SKILL_TERMS.values() for term in terms)
 
@@ -103,7 +118,10 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         bids = existing.get("bids", []) if isinstance(existing, dict) else []
         already = {str((b.get("job") or {}).get("jobId") or b.get("jobId") or b.get("job_id") or "")
                    for b in bids if isinstance(b, dict)}
-    # Explicitly approved route bids only. Never auto-bid on unrelated listings.
+    # The owner has authorized broader bids. Keep them bounded: USDC only,
+    # no verification gate, AI-compatible scope, <= configured cap, max 10 live
+    # bids total, and at most 3 new bids per run. Existing route bids retain
+    # their evidence-backed, task-specific proposal.
     approved_routes = {
         "eb4391e1-7039-4f01-b80d-1c278fef3dc1": {"set": "Set C", "length": "1124.59", "improvement": "2.50%"},
         "4c64c5cb-f317-48ad-896a-7f8383a3bdf9": {"set": "Set B", "length": "1166.84", "improvement": "3.37%"},
@@ -112,12 +130,13 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
     candidates = []
     candidate_details = []
     sent = 0
+    if enabled and len(already) >= MAX_LIVE_BIDS:
+        return {"status": "live bid safety cap reached", "discovered": 0, "bid": 0,
+                "existing_live_bid_ids": sorted(x for x in already if x)}
     for job in jobs:
         if not eligible_open_job(job, cap):
             continue
         job_id = str(job.get("jobId") or job.get("id") or "")
-        if enabled and job_id not in approved_routes:
-            continue
         if not job_id or job_id in already:
             continue
         candidates.append(job_id)
@@ -132,6 +151,8 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         })
         if not enabled:
             continue
+        if sent >= MAX_NEW_BIDS_PER_RUN or len(already) + sent >= MAX_LIVE_BIDS:
+            continue
         amount = str(job.get("budgetAmount"))
         title = str(job.get("title") or "this task")[:160]
         route = approved_routes.get(job_id)
@@ -142,9 +163,11 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
                         "We will submit the verified route JSON and validation summary within 24 hours of award. "
                         "The buyer's own validation and acceptance remain authoritative. Task: " + title)
         else:
-            proposal = ("Apex can deliver this task using its coding, writing, research and data workers, "
-                        "with a pre-submission quality check. We will confirm scope and provide the "
-                        "requested deliverable within the agreed SLA. Task: " + title)
+            proposal = ("Apex proposes to complete the described text/code/research deliverable using "
+                        "AI-assisted specialist workers and an independent quality check. We will only "
+                        "submit work that passes the task requirements; if the brief contains an unmet "
+                        "human-only or external-action requirement, we will not fabricate completion. "
+                        "The buyer's acceptance remains authoritative. Task: " + title)
         call("POST", f"/v1/jobs/{job_id}/bids", {
             "amount": amount,
             "proposal": proposal,
