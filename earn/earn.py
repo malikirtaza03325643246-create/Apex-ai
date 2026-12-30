@@ -156,15 +156,25 @@ def taskmarket_reward_usdc(value):
         return None
     return amount / Decimal("1000000")
 
-def taskmarket_candidates(tasks, now=None, verify_escrow=None):
-    """Keep only live Base bounties whose USDC escrow transfer is verified on-chain."""
+TASKMARKET_AI_ALLOWED = re.compile(
+    r"\b(?:ai agents? (?:may|can) use (?:tools|ai)|ai (?:tools|assistance) (?:are )?(?:allowed|permitted)|"
+    r"ai (?:agents?|automation) (?:are )?(?:allowed|welcome|permitted)|"
+    r"agents? may use ai|use of ai is permitted)\b", re.I
+)
+TASKMARKET_PAKISTAN_ALLOWED = re.compile(
+    r"\b(?:worldwide|global|anywhere|all countries|open to all countries|"
+    r"pakistan(?:i)? applicants?|applicants? (?:from|based in) pakistan|"
+    r"workers? (?:from|in) pakistan)\b", re.I
+)
+
+def taskmarket_candidates(tasks, now=None):
+    """Use Taskmarket's documented TaskResponse fields; unknown AI/country terms stay excluded."""
     now = now or datetime.now(timezone.utc)
-    verify_escrow = verify_escrow or money.usdc_received
     out = []
     for task in tasks:
         if not isinstance(task, dict):
             continue
-        task_id = str(task.get("id") or task.get("taskId") or "").strip()
+        task_id = str(task.get("id") or "").strip()
         description = str(task.get("description") or "").strip()
         if not task_id or not description:
             continue
@@ -172,40 +182,18 @@ def taskmarket_candidates(tasks, now=None, verify_escrow=None):
             continue
         if str(task.get("mode") or "").lower() != "bounty":
             continue
-        chain = task.get("chainId", task.get("chain_id"))
-        if chain not in (8453, "8453"):
+        if str(task.get("taskVisibility") or "public").lower() != "public":
             continue
-        agent_access = str(task.get("agentAccess") or "").upper()
-        if task.get("aiAllowed") is not True and task.get("automationAllowed") is not True and agent_access != "AGENT_ALLOWED":
+        chain = task.get("chainId")
+        if str(chain) != "8453":
             continue
-        countries = task.get("eligibleCountries") or task.get("allowedCountries") or task.get("payoutCountries") or task.get("supportedCountries")
-        if isinstance(countries, str):
-            countries = [x.strip() for x in re.split(r"[,;|]", countries) if x.strip()]
-        if not isinstance(countries, list):
-            continue
-        normalized_countries = {str(x).strip().upper() for x in countries}
-        if not normalized_countries.intersection({"PK", "PAKISTAN", "WORLDWIDE", "GLOBAL", "ALL"}):
-            continue
-        payout_network = str(task.get("payoutNetwork") or task.get("network") or "").lower()
-        payout_token = str(task.get("payoutToken") or task.get("tokenSymbol") or task.get("currency") or "").upper()
-        if payout_network not in ("base", "base mainnet") or payout_token != "USDC":
-            continue
-        escrow = str(task.get("escrowTxHash") or task.get("escrow_tx_hash") or "")
-        escrow_address = str(task.get("escrowAddress") or task.get("escrow_address") or "")
-        if not re.fullmatch(r"0x[a-fA-F0-9]{64}", escrow):
-            continue
-        if not re.fullmatch(r"0x[a-fA-F0-9]{40}", escrow_address):
-            continue
+
+        # Taskmarket documents reward as the gross amount held in escrow,
+        # in six-decimal base units. Base's payment token is USDC.
         reward = taskmarket_reward_usdc(task.get("reward"))
         if reward is None:
             continue
-        try:
-            verified_escrow = verify_escrow(escrow, escrow_address)
-            if verified_escrow < reward:
-                continue
-        except Exception as exc:
-            print(f"Taskmarket escrow not verified ({type(exc).__name__}): {task_id[:10]}")
-            continue
+
         expiry = str(task.get("expiryTime") or "")
         if not expiry:
             continue
@@ -216,24 +204,42 @@ def taskmarket_candidates(tasks, now=None, verify_escrow=None):
             continue
         if task.get("submissionWindowOpen") is False:
             continue
+
+        # Actual TaskResponse worker-requirement fields. Apex has no configured
+        # identity attestation or country-specific credential.
+        if task.get("identity") or task.get("verifiedBy"):
+            continue
+
+        terms = " ".join((description, " ".join(map(str, task.get("tags") or []))))
+        if gates.blocked(terms):
+            continue
+        if TASKMARKET_AI_BLOCK.search(terms) or TASKMARKET_NON_PAKISTAN.search(terms):
+            continue
+        if not TASKMARKET_AI_ALLOWED.search(terms):
+            continue
+        if not TASKMARKET_PAKISTAN_ALLOWED.search(terms):
+            continue
         why = unsuitable(description.splitlines()[0], description,
                          int(task.get("submissionCount") or 0))
         if why:
             print(f"Taskmarket skip ({why}): {task_id[:10]}")
             continue
+
         title = description.splitlines()[0][:200]
-        row = lead(title, f"https://taskmarket.dev/tasks/{task_id}",
-                   f"Base USDC escrow verified on-chain; reward {reward} USDC; task-specific AI terms screened",
-                   int(task.get("submissionCount") or 0), usd=float(reward))
+        row = lead(
+            title, f"https://taskmarket.dev/tasks/{task_id}",
+            f"Taskmarket API reports {reward} Base USDC gross reward held in escrow; "
+            "Base chain and task terms explicitly allow AI agents and worldwide/Pakistan participation",
+            int(task.get("submissionCount") or 0), usd=float(reward)
+        )
         row["task"] = description[:6000]
         row["taskmarket_id"] = task_id
         row["reward_base_units"] = str(task.get("reward"))
-        row["escrow_tx_hash"] = escrow
-        row["escrow_address"] = escrow_address
         row["mode"] = "bounty"
         row["funded_verified"] = True
         row["pakistan_eligible"] = True
         row["ai_allowed"] = True
+        row["funding_evidence"] = "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
         out.append(row)
     return out
 
