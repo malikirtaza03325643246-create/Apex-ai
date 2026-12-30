@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 08:50 UTC. Last successful search: 2026-12-30 08:50 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 09:02 UTC. Last successful search: 2026-12-30 09:02 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,16 +12,18 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:30:00) |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 8 leads; not due (interval 1 day, 0:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
 | MoltJobs funded jobs | ok, cached 10 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
+| Dealwork jobs | ok, 0 leads |
+| We Work Remotely jobs | ok, 0 leads |
+| Working Nomads jobs | retrying next run; 1 consecutive failures (HTTPError 404) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## Progress
@@ -202,4 +204,10 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   </details>
 
 ### Dealwork jobs
+- none
+
+### We Work Remotely jobs
+- none
+
+### Working Nomads jobs
 - none
