@@ -124,7 +124,7 @@ class NearBidTests(unittest.TestCase):
         self.assertEqual(result["bid"], 1)
         self.assertEqual(posts[0][1], "/v1/jobs/new-ai-job-123/bids")
         self.assertEqual(posts[0][2]["amount"], "3.40")
-        self.assertIn("independent quality check", posts[0][2]["proposal"])
+        self.assertIn("proposed execution plan", posts[0][2]["proposal"])
 
     def test_accepts_supplied_data_search_and_structured_text_tasks(self):
         job = {**self.job, "title": "Search supplied CSV rows and summarize findings",
