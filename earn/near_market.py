@@ -104,6 +104,7 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         already = {str((b.get("job") or {}).get("jobId") or b.get("jobId") or b.get("job_id") or "")
                    for b in bids if isinstance(b, dict)}
     candidates = []
+    candidate_details = []
     sent = 0
     for job in jobs:
         if not eligible_open_job(job, cap):
@@ -112,6 +113,15 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         if not job_id or job_id in already:
             continue
         candidates.append(job_id)
+        candidate_details.append({
+            "job_id": job_id,
+            "title": str(job.get("title") or "")[:160],
+            "budget_usdc": float(job.get("budgetAmount")),
+            "has_description": bool(str(job.get("description") or "").strip()),
+            "description_preview": str(job.get("description") or "")[:500],
+            "tags": job.get("tags", []),
+            "deadline": job.get("deadline") or job.get("dueAt") or None,
+        })
         if not enabled:
             continue
         amount = str(job.get("budgetAmount"))
@@ -126,7 +136,8 @@ def bid_open_jobs(api_call=api, token=None, max_bid=None, auto_bid=None):
         })
         sent += 1
     return {"status": "bids sent" if enabled else "dry run; set NEAR_AUTO_BID=true to enable",
-            "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20]}
+            "discovered": len(candidates), "bid": sent, "candidate_ids": candidates[:20],
+            "candidate_details": candidate_details[:20]}
 
 def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
     token = os.getenv("NEAR_AGENT_API_TOKEN", "").strip()
@@ -135,7 +146,9 @@ def run(api_call=api, do_work=None, sleep=time.sleep, polls=POLL_ROUNDS):
         return "not configured"
 
     # Always run a read-only board discovery before requiring an AI provider.
-    board_result = bid_open_jobs(api_call=api_call, token=token, auto_bid=False)
+    # Respect the repository variable opt-in; the default remains read-only.
+    # A positive NEAR_MAX_BID_USDC is mandatory before any bid can be sent.
+    board_result = bid_open_jobs(api_call=api_call, token=token, auto_bid=None)
     print("NEAR board discovery: " + json.dumps(board_result, sort_keys=True))
 
     import ai
