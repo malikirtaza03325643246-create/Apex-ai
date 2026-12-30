@@ -1,26 +1,15 @@
 {
-  "last_ok": "2026-12-30 14:24 UTC",
+  "last_ok": "2026-12-30 14:40 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
   "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
   "frantic": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
-  "near_market_bids": {
-    "status": "bids sent",
-    "discovered": 0,
-    "bid": 0,
-    "candidate_ids": [],
-    "existing_live_bid_ids": [
-      "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
-      "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
-      "f4d987d1-d4e3-421c-9131-805948942fd5"
-    ],
-    "candidate_details": []
-  },
+  "near_market_bids": "no new assignments",
   "near_market_assignments": "no new assignments",
   "moltjobs_bids": "ok: 0 bids placed; 0 skipped; 0 eligible jobs; cap 3/run, max 5 USDC/bid",
   "moltjobs_deliveries": 0,
   "near_market_bid_status": "3 pending",
   "moltjobs_payments": "checked",
-  "near_checked": "2026-12-30 14:24 UTC"
+  "near_checked": "2026-12-30 14:40 UTC"
 }

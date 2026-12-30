@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-30 14:24 UTC",
-  "last_ok": "2026-12-30 14:24 UTC",
+  "updated": "2026-12-30 14:40 UTC",
+  "last_ok": "2026-12-30 14:40 UTC",
   "counts": {
     "opportunities discovered": 48,
     "AI-screened as apply/check (not verified eligible)": 30,
@@ -162,16 +162,16 @@
     }
   ],
   "workers": {
-    "GitHub bounties": "ok, cached 0 leads; not due (interval 0:30:00)",
+    "GitHub bounties": "ok, 0 leads",
     "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
+    "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 0 leads",
     "Pakistan listings": "ok, cached 12 leads; not due (interval 6:00:00)",
-    "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
+    "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "MoltJobs funded jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Dealwork jobs": "ok, cached 0 leads; not due (interval 0:30:00)",
+    "Frantic bounties": "ok, 0 leads",
+    "MoltJobs funded jobs": "ok, 0 leads",
+    "Dealwork jobs": "ok, 0 leads",
     "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
     "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
@@ -179,18 +179,7 @@
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "not connected: add FRANTIC_KID and FRANTIC_TOKEN",
-    "NEAR board": {
-      "status": "bids sent",
-      "discovered": 0,
-      "bid": 0,
-      "candidate_ids": [],
-      "existing_live_bid_ids": [
-        "4c64c5cb-f317-48ad-896a-7f8383a3bdf9",
-        "eb4391e1-7039-4f01-b80d-1c278fef3dc1",
-        "f4d987d1-d4e3-421c-9131-805948942fd5"
-      ],
-      "candidate_details": []
-    },
+    "NEAR board": "no new assignments",
     "NEAR bids by status": "3 pending",
     "MoltJobs bidding": "ok: 0 bids placed; 0 skipped; 0 eligible jobs; cap 3/run, max 5 USDC/bid",
     "MoltJobs deliveries": 0
