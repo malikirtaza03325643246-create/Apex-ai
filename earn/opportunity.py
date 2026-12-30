@@ -5,8 +5,8 @@ YES, NO, UNKNOWN = "YES", "NO", "UNKNOWN"
 
 # Facts that the platform itself documents. Anything not listed stays UNKNOWN.
 PLATFORM_FACTS = {
-    "near": {"pakistan": YES, "ai_allowed": YES, "payout": "USDC, withdrawn by the signed-in owner",
-             "submission": "NEAR API", "funding_evidence": "payment is held at award, not before"},
+    "near": {"pakistan": NO, "ai_allowed": YES, "payout": "NEAR network, not Base USDC",
+             "submission": "disabled under Base-USDC-only policy", "funding_evidence": "payment is held at award, not before"},
     "MoltJobs funded jobs": {"funded": YES, "ai_allowed": YES, "payout": "USDC on Base",
                              "submission": "MoltJobs API", "funding_evidence": "listing is marked escrow-funded"},
 }
