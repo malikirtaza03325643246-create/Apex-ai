@@ -193,5 +193,25 @@
     "verdict": "check",
     "reason": "Requires verifying whether Opire Stripe payouts are supported for a contributor based in Pakistan or if alternative payment methods exist.",
     "draft": "I am interested in researching the Windows support implementation for rencfs. I have background in [RELEVANT SKILLS/EXPERIENCE] and can provide detailed implementation research. Could you please confirm if payout via Opire/Stripe is supported for contributors in Pakistan, or if an alternative payout method is available? Looking forward to your reply."
+  },
+  "https://saytica.io/careers/contributor/urdu-translation": {
+    "verdict": "apply",
+    "reason": "Remote English to Urdu translation and MTPE contributor position specifically targeting native Urdu speakers in Pakistan.",
+    "draft": "I am interested in applying for the English to Urdu translation and MTPE contributor role. As a native Urdu speaker based in Pakistan, I can deliver accurate translations and proofreading for your AI training projects. Please let me know how to proceed with the application. [INSERT CONTACT DETAILS / PORTFOLIO]"
+  },
+  "https://saytica.io/careers/contributor/urdu-audio-data-collection": {
+    "verdict": "apply",
+    "reason": "Paid Urdu audio data collection role actively recruiting contributors in Pakistan for unscripted conversational recordings.",
+    "draft": "I am applying for the Urdu Audio Data Collection Contributor position in Pakistan. I am a native Urdu speaker based in Pakistan and can participate in recording natural conversational audio according to project guidelines. [INSERT CONTACT DETAILS]"
+  },
+  "https://www.thedataa.com/contributors.html": {
+    "verdict": "check",
+    "reason": "Offers paid data contributor work in Pakistan, but specific open tasks and payment details require verification.",
+    "draft": "I am interested in joining as a data contributor for Pakistani language and data projects at The Dataa. Please share details regarding current open contributor positions, application steps, and payment rates. [INSERT CONTACT DETAILS / LANGUAGES]"
+  },
+  "https://jobs.ashbyhq.com/lilt-production/a7d26bfa-802b-4d01-93a8-06ddc66eb9db/": {
+    "verdict": "check",
+    "reason": "Remote Balochi AI training position listed, but complete project requirements and payment terms require loading the page with JavaScript.",
+    "draft": "I am writing to express my interest in the Balochi AI Training Contributor position at LILT. As a Balochi speaker based in Pakistan, I would like to receive more details about the role and application steps. [INSERT CONTACT DETAILS]"
   }
 }

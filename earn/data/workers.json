@@ -3,8 +3,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -25,15 +25,15 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T14:49:44.508450+00:00"
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -68,8 +68,22 @@
         "usd": null
       },
       {
-        "title": "Saytica Urdu Contributor Program",
+        "title": "Saytica Urdu Audio Transcriber",
         "url": "https://saytica.io/careers",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "Saytica Urdu Translator",
+        "url": "https://saytica.io/careers/contributor/urdu-translation",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "Saytica Urdu Audio Collection",
+        "url": "https://saytica.io/careers/contributor/urdu-audio-data-collection",
         "note": "page loads; open status unconfirmed",
         "comments": 0,
         "usd": null
@@ -84,6 +98,20 @@
       {
         "title": "Corpshore Jwuma Pakistan AI Data Work",
         "url": "https://platform.corpshore.ai/pakistan",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "The Dataa Pakistan Contributors",
+        "url": "https://www.thedataa.com/contributors.html",
+        "note": "page loads; open status unconfirmed",
+        "comments": 0,
+        "usd": null
+      },
+      {
+        "title": "LILT Balochi AI Training Contributor",
+        "url": "https://jobs.ashbyhq.com/lilt-production/a7d26bfa-802b-4d01-93a8-06ddc66eb9db/",
         "note": "page loads; open status unconfirmed",
         "comments": 0,
         "usd": null
@@ -124,52 +152,52 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 12 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T09:12:36.480715+00:00"
+    "status": "ok, 16 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Jobicy jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "last_success": "2026-12-30T13:38:10.385831+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2026-12-30T14:40:18.752753+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T09:12:36.480715+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T09:08:26.084572+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-30T15:53:07.303249+00:00"
   },
   "Opire bounties": {
     "fails": 0,

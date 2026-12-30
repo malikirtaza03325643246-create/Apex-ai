@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-30 14:49 UTC. Last successful search: 2026-12-30 14:49 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-30 15:53 UTC. Last successful search: 2026-12-30 15:53 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,23 +12,23 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, cached 12 leads; not due (interval 6:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
-| We Work Remotely jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
+| Pakistan listings | ok, 16 leads |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 0 leads |
+| Frantic bounties | ok, 0 leads |
+| MoltJobs funded jobs | ok, 0 leads |
+| Dealwork jobs | ok, 0 leads |
+| We Work Remotely jobs | ok, 0 leads |
+| Working Nomads jobs | ok, 0 leads |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| AI reviewer | ok, reviewed 4 (gemini) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-30 14:49 UTC.
+Checked 2026-12-30 15:53 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
@@ -40,12 +40,12 @@ Checked 2026-12-30 14:49 UTC.
 
 ## Eligibility of listed opportunities
 YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.
-- YES: 0 · NO: 0 · UNKNOWN: 14
+- YES: 0 · NO: 0 · UNKNOWN: 18
 
 ## Progress
-- opportunities discovered: 48
-- AI-screened as apply/check (not verified eligible): 30
-- application drafts prepared: 30
+- opportunities discovered: 52
+- AI-screened as apply/check (not verified eligible): 34
+- application drafts prepared: 34
 - applications submitted: 1
 - accepted: 0
 - tasks completed: 0
@@ -102,12 +102,28 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.
   ```
   </details>
-- [Saytica Urdu Contributor Program](https://saytica.io/careers) · page loads; open status unconfirmed
+- [Saytica Urdu Audio Transcriber](https://saytica.io/careers) · page loads; open status unconfirmed
   - AI: **apply**. Remote freelance Urdu OCR role paying locale-fair rates, suitable for Urdu speakers living
   <details><summary>Draft application</summary>
 
   ```
   Hi Saytica Team,  I am interested in joining your contributor program as a remote Urdu OCR Specialist. I am based in Pakistan and fluent in Urdu, with strong skills in reading handwritten and printed Urdu script. I have [NUMBER] years of experience in [RELEVANT SKILLS/DATA ANNOTATION] and am comfortable using digital annotation tools. I look forward to contributing to your datasets.  Best regards, [NAME]
+  ```
+  </details>
+- [Saytica Urdu Translator](https://saytica.io/careers/contributor/urdu-translation) · page loads; open status unconfirmed
+  - AI: **apply**. Remote English to Urdu translation and MTPE contributor position specifically targeting na
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in applying for the English to Urdu translation and MTPE contributor role. As a native Urdu speaker based in Pakistan, I can deliver accurate translations and proofreading for your AI training projects. Please let me know how to proceed with the application. [INSERT CONTACT DETAILS / PORTFOLIO]
+  ```
+  </details>
+- [Saytica Urdu Audio Collection](https://saytica.io/careers/contributor/urdu-audio-data-collection) · page loads; open status unconfirmed
+  - AI: **apply**. Paid Urdu audio data collection role actively recruiting contributors in Pakistan for unsc
+  <details><summary>Draft application</summary>
+
+  ```
+  I am applying for the Urdu Audio Data Collection Contributor position in Pakistan. I am a native Urdu speaker based in Pakistan and can participate in recording natural conversational audio according to project guidelines. [INSERT CONTACT DETAILS]
   ```
   </details>
 - [NexOrbit Pakistan Data Annotation](https://nexorbit.me/data-annotation-jobs-pakistan/) · page loads; open status unconfirmed
@@ -126,44 +142,28 @@ Unverified: eligibility, funding and acceptance odds are unknown.
   Dear Jwuma / Corpshore Team,  I am writing to express my interest in joining your AI data contributor team in Pakistan. I offer skills in [RELEVANT SKILLS, E.G., URDU LANGUAGE/DATA ANNOTATION] and have [NUMBER] years of background in [FIELD]. I would welcome the opportunity to learn more about current open listings and compensation terms.  Best regards, [NAME]
   ```
   </details>
+- [The Dataa Pakistan Contributors](https://www.thedataa.com/contributors.html) · page loads; open status unconfirmed
+  - AI: **check**. Offers paid data contributor work in Pakistan, but specific open tasks and payment details
+  <details><summary>Draft application</summary>
+
+  ```
+  I am interested in joining as a data contributor for Pakistani language and data projects at The Dataa. Please share details regarding current open contributor positions, application steps, and payment rates. [INSERT CONTACT DETAILS / LANGUAGES]
+  ```
+  </details>
+- [LILT Balochi AI Training Contributor](https://jobs.ashbyhq.com/lilt-production/a7d26bfa-802b-4d01-93a8-06ddc66eb9db/) · page loads; open status unconfirmed
+  - AI: **check**. Remote Balochi AI training position listed, but complete project requirements and payment 
+  <details><summary>Draft application</summary>
+
+  ```
+  I am writing to express my interest in the Balochi AI Training Contributor position at LILT. As a Balochi speaker based in Pakistan, I would like to receive more details about the role and application steps. [INSERT CONTACT DETAILS]
+  ```
+  </details>
 - [Saywin Urdu Transcription Editor](https://www.mustakbil.com/jobs/job/1439235) · page loads; open status unconfirmed
   - AI: **apply**. Verified remote freelance Urdu audio transcription editor role open to Pakistan with speci
   <details><summary>Draft application</summary>
 
   ```
   Dear Hiring Team at Saywin,  I am applying for the Urdu Audio Transcription Editor role. As a native Urdu speaker based in Pakistan, I have strong proficiency in Urdu script, audio comprehension, and everyday vocabulary. I possess [NUMBER] years of background in [AUDIO TRANSCRIPTION/EDITING] and have the required desktop setup and Urdu keyboard layout ready. I look forward to contributing to your transcription team.  Sincerely, [NAME]
-  ```
-  </details>
-- [SuperAnnotate Urdu Language Expert](https://cdn.careers.sh/en/company/superannotate/jobs/576925) · page loads; open status unconfirmed
-  - AI: **apply**. Legitimate hourly remote contractor position specifically hiring an Urdu Language Expert i
-  <details><summary>Draft application</summary>
-
-  ```
-  Dear SuperAnnotate Hiring Team,  I am applying for the Urdu Language Expert contractor position in Pakistan. As a native Urdu speaker with a background in [SPECIALIZATION/FIELD], I can evaluate AI-generated outputs for fluency, grammatical precision, and cultural nuance. My experience includes [RELEVANT EXPERIENCE IN WRITING/TRANSLATION/EVALUATION]. I am eager to help improve your foundation models.  Sincerely, [NAME]
-  ```
-  </details>
-- [adwa task page](https://adwadatasolutions.com/contribute/pakistan) · page loads; tasks and eligibility unconfirmed
-  - AI: **apply**. Free AI data collection tasks open to residents in Pakistan with standard payout options.
-  <details><summary>Draft application</summary>
-
-  ```
-  I am interested in joining Adwa as a contributor from Pakistan for AI training tasks. I am over 18, have a working smartphone and laptop, and am fluent in [LANGUAGES SPOKEN]. I am ready to complete the initial setup quiz and begin contributing to data collection projects.
-  ```
-  </details>
-- [kaarkun task page](https://kaarkun.com/en) · page loads; tasks and eligibility unconfirmed
-  - AI: **apply**. Free platform offering paid voice recording tasks in local Pakistani languages with direct
-  <details><summary>Draft application</summary>
-
-  ```
-  I am applying to record voice tasks on Kaarkun. I am based in Pakistan, fluent in [LANGUAGES SPOKEN], and have access to a mobile phone in a quiet recording space. I am prepared to complete the ID verification and practice test to start work.
-  ```
-  </details>
-- [darepk task page](https://dare.pk/) · page loads; tasks and eligibility unconfirmed
-  - AI: **apply**. Micro-task platform active in Pakistan with zero joining fees and payouts via JazzCash or 
-  <details><summary>Draft application</summary>
-
-  ```
-  I am interested in completing micro-tasks on your platform, including surveys, data entry, and app testing. I am based in Pakistan, have a reliable internet connection, and am ready to receive payouts via [JAZZCASH / EASYPAISA].
   ```
   </details>
 
