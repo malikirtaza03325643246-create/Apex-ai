@@ -138,64 +138,36 @@ def rss_jobs_worker(url, source, fetch=None):
 def weworkremotely_worker(fetch=None):
     return rss_jobs_worker("https://weworkremotely.com/remote-jobs.rss", "via We Work Remotely", fetch)
 
-def workingnomads_worker(fetch=None):
-    return rss_jobs_worker("https://www.workingnomads.com/jobs.rss", "via Working Nomads", fetch)
-
-def unsuitable(title, text, entries):
-    """Reason to drop a Taskmarket listing, or None."""
-    low = (title + " " + text).lower()
-    if "replay probe" in low:
-        return "test listing"
-    if "first-timers only" in low and "treasury" in low:
-        return "needs a new wallet and on-chain audit"
-    if entries >= 50:
-        return "50+ entries: crowded, and extra entries may cost a fee"
-    return None
-
-def taskmarket_worker():
-    import monitor
+def workingnomads_worker(fetch=get_json, now=None):
+    """Use Working Nomads' public JSON feed, not a nonexistent RSS endpoint."""
+    now = now or datetime.now(timezone.utc)
+    payload = fetch("https://www.workingnomads.com/api/exposed_jobs/")
+    rows = payload if isinstance(payload, list) else (payload.get("jobs") or payload.get("results") or [])
     out = []
-    for t in monitor.find_tasks(monitor.fetch()):
-        text = str(t.get("description") or "").strip()
-        expiry = str(t.get("expiryTime") or "")
-        if expiry and datetime.fromisoformat(expiry.replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+    for job in rows[:3000]:
+        title = str(job.get("title") or "").strip()
+        url = str(job.get("url") or "").strip()
+        description = re.sub(r"<[^>]+>", " ", str(job.get("description") or ""))
+        location = str(job.get("location") or "")
+        searchable = " ".join((title, location, description))
+        if not title or not url.startswith("https://") or not ROLE.search(title):
             continue
-        why = unsuitable(text.splitlines()[0] if text else "", text, t.get("submissionCount") or 0)
-        if why:
-            print(f"Taskmarket skip ({why}): {str(t['id'])[:10]}")
-        elif text and t.get("id"):
-            out.append(lead(text.splitlines()[0], f"https://taskmarket.dev/tasks/{t['id']}",
-                            "Base; reward units and fees unconfirmed", t.get("submissionCount") or 0))
-            out[-1]["task"] = text[:6000]
+        if not PLACE.search(location) or RSS_EXCLUDED_PLACE.search(searchable):
+            continue
+        posted = str(job.get("pub_date") or job.get("pubDate") or "")
+        if posted:
+            try:
+                posted_dt = datetime.fromisoformat(posted.replace("Z", "+00:00"))
+                if posted_dt.tzinfo is None:
+                    posted_dt = posted_dt.replace(tzinfo=timezone.utc)
+                age = now - posted_dt
+                if age < timedelta(0) or age > timedelta(days=45):
+                    continue
+            except ValueError:
+                continue
+        out.append(lead(title, url, f"via Working Nomads; location: {location or 'not stated'}"))
     return out
 
-def moltjobs_worker():
-    """Read-only MoltJobs discovery; no agent key, bid, task claim, or submission."""
-    import moltjobs
-    return [lead(x["title"], x["url"], x["note"]) for x in moltjobs.open_jobs()]
-
-def dealwork_worker():
-    """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
-    import dealwork
-    return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0)) | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
-
-def listings_worker():
-    import pakistan_paid_work_scout as p
-    results = [p.check(n, u) for n, u in p.SOURCES]
-    if all(r["page_signal"] == "check_failed" for r in results):
-        raise RuntimeError("every listing page failed")
-    out = [lead(r["name"], r["url"], "page loads; open status unconfirmed")
-           for r in results if r["page_signal"] == "possible_open_page"]
-    from platform_agents import scan
-    for name, url in scan.SITES.items():
-        if scan.scan(name, url)["status"] == "page_read":
-            out.append(lead(f"{name} task page", url, "page loads; tasks and eligibility unconfirmed"))
-    return out
-
-def frantic_worker(fetch=get_json):
-    import frantic
-    return [dict(lead(x["title"], x["url"], "USDC on Base; needs a Frantic account", usd=x["usd"]),
-                 task=x["task"]) for x in frantic.open_bounties(fetch)]
 
 WORKERS = {"Frantic bounties": frantic_worker, "GitHub bounties": bounty_worker, "Remotive jobs": remotive_worker,
            "Remote OK jobs": remoteok_worker, "Jobicy jobs": jobicy_worker,
