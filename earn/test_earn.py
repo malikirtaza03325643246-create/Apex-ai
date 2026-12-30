@@ -367,6 +367,17 @@ class Chain(unittest.TestCase):
             self.assertTrue(ai.ask("p", send, lambda s: None, ["gemini", "local"])["ok"])
         self.assertEqual(calls, ["gemini", "local", "local"])
         self.assertEqual((ai.health["gemini"]["ok"], ai.last["provider"]), (False, "local"))
+
+    def test_503_fails_over_to_next_provider_without_waiting_for_second_strike(self):
+        calls = []
+        def send(name, prompt):
+            calls.append(name)
+            if name == "gemini":
+                raise urllib.error.HTTPError("u", 503, "busy", {}, None)
+            return '{"ok": true}', "backup-model"
+        self.assertTrue(ai.ask("p", send, lambda s: None, ["gemini", "openrouter"])["ok"])
+        self.assertEqual(calls, ["gemini", "openrouter"])
+        self.assertIn("gemini", ai.cooling)
     def test_all_down_raises(self):
         def send(name, prompt):
             raise OSError()
