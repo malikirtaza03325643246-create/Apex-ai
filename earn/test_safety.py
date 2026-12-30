@@ -34,8 +34,9 @@ class MoltSteps(unittest.TestCase):
             def execute_assigned():
                 raise moltjobs.ApiError("GET", "/agents/1/jobs?x", 500, "boom")
         health = {}
-        with mock.patch.object(earn, "save"):
-            earn.run_moltjobs(health, [], Fake)
+        with mock.patch.dict(os.environ, {"APEX_MOLTJOBS_PAKISTAN_VERIFIED": "true"}):
+            with mock.patch.object(earn, "save"):
+                earn.run_moltjobs(health, [], Fake)
         self.assertEqual(health["moltjobs_bids"], "ok: 0 bids placed")
         self.assertEqual(health["moltjobs_deliveries"], "failed: GET /agents/1/jobs: HTTP 500 boom")
 
@@ -110,7 +111,7 @@ class Opportunities(unittest.TestCase):
         item = {"title": "Write parser", "url": "https://a.example/1", "task": "Write a parser", "usd": 5}
         self.assertEqual(opportunity.build("GitHub bounties", item)["eligible"], "UNKNOWN")
         self.assertEqual(opportunity.build("MoltJobs funded jobs", item)["eligible"], "UNKNOWN")  # country not documented
-        self.assertEqual(opportunity.build("near", item)["eligible"], "UNKNOWN")  # not funded before award
+        self.assertEqual(opportunity.build("near", item)["eligible"], "NO")  # NEAR is outside Base-USDC-only policy
         self.assertEqual(opportunity.build("near", dict(item, task="Complete KYC"))["eligible"], "NO")
         state = {"A": {"leads": [item]}, "B": {"leads": [dict(item)]}}
         self.assertEqual(len(opportunity.collect(state, lambda u: u)), 1)
