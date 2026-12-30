@@ -96,6 +96,7 @@ def run(folder, frantic_state="", fetch=get):
     rows = {name: {"status": s, "detail": d} for name, (s, d) in {
         **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),
         "superteam": superteam_check(folder),
+        "moltjobs": (("Connected", "MOLTJOBS_API_KEY secret present; API identity checked by bidding worker") if os.getenv("MOLTJOBS_API_KEY") else ("Missing", "add the MOLTJOBS_API_KEY secret from your MoltJobs agent dashboard")),
         "github": ("Verified", "this check ran on GitHub Actions") if os.getenv("GITHUB_ACTIONS")
                   else ("Connected", "local run"),
     }.items()}
