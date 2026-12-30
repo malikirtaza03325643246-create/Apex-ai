@@ -158,17 +158,24 @@ def dealwork_worker():
             | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
 
 def listings_worker():
+    """Check Pakistan job pages concurrently so one slow host does not stall every source."""
+    from concurrent.futures import ThreadPoolExecutor
     import pakistan_paid_work_scout as p
-    results = [p.check(n, u) for n, u in p.SOURCES]
-    if all(r["page_signal"] == "check_failed" for r in results):
-        raise RuntimeError("every listing page failed")
+    from platform_agents import scan
+    sources = list(p.SOURCES)
+    sites = list(scan.SITES.items())
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda item: p.check(*item), sources))
+        platform_results = list(pool.map(lambda item: scan.scan(*item), sites))
+    if all(r["page_signal"] == "check_failed" for r in results) and all(
+            r["status"] == "check_failed" for r in platform_results):
+        raise RuntimeError("every Pakistan listing page failed")
     out = [lead(r["name"], r["url"], "page loads; open status unconfirmed")
            for r in results if r["page_signal"] == "possible_open_page"]
-    from platform_agents import scan
-    for name, url in scan.SITES.items():
-        if scan.scan(name, url)["status"] == "page_read":
-            out.append(lead(f"{name} task page", url, "page loads; tasks and eligibility unconfirmed"))
+    out += [lead(f"{r['platform']} task page", r["url"], "page loads; tasks and eligibility unconfirmed")
+            for r in platform_results if r["status"] == "page_read"]
     return out
+
 
 def rss_jobs_worker(url, source, fetch=None):
     """Parse a public RSS job feed; keep only skill-matched roles with explicit broad location."""
