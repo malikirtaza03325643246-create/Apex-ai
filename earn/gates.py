@@ -9,7 +9,7 @@ RULES = [
     ("needs posting from a personal account", r"(post|publish|share|tweet)\b.{0,30}\b(your|own|personal) (x |twitter |social )?account|social media post"),
     ("forbids AI", r"\bno ai\b|human[- ]only|must be (a )?human|ai[- ]generated .{0,30}(prohibited|not allowed|banned)|do not use ai"),
     ("requires social or personal-account activity", r"\b(retweet|repost|follow us|follow on x|twitter|discord invite|social posting|post from your account|personal account post)\b"),
-    ("requires phone, video, identity, or physical action", r"\b(phone call|call us|video call|video|record your voice|selfie|passport|cnic|physical delivery|in[- ]person|on[- ]site|visit a location|ship an item|manual data entry|live interview)\b"),
+    ("requires phone, video, identity, or physical action", r"\b(phone call|call us|video call|video|record your voice|selfie|passport|cnic|physical delivery|physical package|ship.{0,20}physical|deliver.{0,20}physical|in[- ]person|on[- ]site|visit a location|ship an item|manual data entry|live interview)\b"),
     ("requires upfront payment or collateral", r"\b(deposit|staking|stake first|collateral|upfront fee|activation fee|claim fee|gas deposit)\b"),
 ]
 
