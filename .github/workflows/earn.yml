@@ -5,9 +5,11 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, pause, resume, selftest, check]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, track_submission, pause, resume, selftest, check]
         default: search
       url: {description: "Job link (when recording)", required: false}
+      pr_url: {description: "External GitHub pull request URL", required: false}
+      payment_tx: {description: "Base USDC transaction hash (optional)", required: false}
       gross: {description: "Amount USD", required: false}
       fee: {description: "Fee USD", required: false}
       ref: {description: "PUBLIC. A label; for received_usdc the Base tx hash; for approve_submit the approval code. No bank IDs", required: false}
@@ -35,6 +37,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           STAGE: ${{ inputs.stage }}
           URL: ${{ inputs.url }}
+          PR_URL: ${{ inputs.pr_url }}
+          PAYMENT_TX: ${{ inputs.payment_tx }}
           GROSS: ${{ inputs.gross }}
           FEE: ${{ inputs.fee }}
           REF: ${{ inputs.ref }}
