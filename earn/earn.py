@@ -841,6 +841,17 @@ def main():
         save("ledger.json", ledger)
         save("superteam.json", agent)
         ai_status = "not run (submitting only)"
+    elif stage == "track_submission":
+        import receipts
+        pr_url = os.getenv("PR_URL", "").strip()
+        payment_tx = os.getenv("PAYMENT_TX", "").strip()
+        tracking = receipts.track(pr_url, payment_tx, os.getenv("EARN_WALLET", ""))
+        tracking["task_url"] = os.getenv("URL", "").strip()
+        history = load("submission_tracking.json", {})
+        history[pr_url or "missing-pr-url"] = tracking
+        save("submission_tracking.json", history)
+        print(json.dumps(tracking, indent=2))
+        ai_status = "not run (read-only PR/payment tracking)"
     elif stage != "search":
         url, ref = os.getenv("URL", "").strip(), os.getenv("REF", "").strip()
         if stage == "received_usdc":
