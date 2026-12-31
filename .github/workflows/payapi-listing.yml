@@ -1,0 +1,44 @@
+name: Submit Apex AI to PayAPI (free)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/payapi-listing.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit free listing
+        env:
+          CONTACT_EMAIL: malikjuttraja@gmail.com
+          PAID_URL: https://apex-ai.malikjuttraja.workers.dev/api/route
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+          payload = {
+              "url": os.environ["PAID_URL"],
+              "contact_email": os.environ["CONTACT_EMAIL"],
+              "name": "Apex AI Route Optimiser",
+              "description": "Pay-per-call route-order optimisation for 3–100 two-dimensional points. Uses nearest-neighbour initialisation and bounded 2-opt improvement. x402 v2 payment in USDC on Base mainnet; $0.001 per request.",
+              "category": "Tools"
+          }
+          req = urllib.request.Request(
+              "https://payapi.market/api/agent/submit-listing",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json", "Accept": "application/json"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  print("HTTP", response.status)
+                  print(response.read().decode())
+          except urllib.error.HTTPError as e:
+              print("HTTP", e.code)
+              print(e.read().decode())
+              raise
+          PY
