@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from earn.adapters.issuehunt import discover_issuehunt
+from adapters.issuehunt import discover_issuehunt
 
 
 class IssueHuntAdapterTests(unittest.TestCase):
