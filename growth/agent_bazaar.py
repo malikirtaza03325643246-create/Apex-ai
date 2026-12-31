@@ -2,7 +2,7 @@
 """Publish Apex's public x402 manifest to Agent Bazaar. Free, metadata-only."""
 import json, time, urllib.request, urllib.error
 
-ORIGIN = "https://apex-ai.malikjuttra.workers.dev"
+ORIGIN = "https://apex-ai.malikjuttraja.workers.dev"
 MANIFEST = ORIGIN + "/.well-known/x402.json"
 SUBMIT = "https://bazaar.saylorinnovations.com/submit"
 
