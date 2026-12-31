@@ -1,0 +1,162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Apex Route Optimiser API",
+    "version": "1.0.0",
+    "description": "Paid route-order optimisation for 3–100 two-dimensional points. Uses nearest-neighbour initialisation and bounded 2-opt improvement; heuristic, not a proof of global optimality. x402 v2 payment in USDC on Base mainnet."
+  },
+  "servers": [
+    {
+      "url": "https://apex-ai.malikjuttraja.workers.dev"
+    }
+  ],
+  "paths": {
+    "/api/route": {
+      "post": {
+        "operationId": "optimiseRoute",
+        "summary": "Optimise a round-trip route",
+        "description": "The first point is the start and end. Returns a visit order and route lengths. Payment is required before computation is delivered.",
+        "x-payment-info": {
+          "protocols": [
+            "x402"
+          ],
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.001"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stops"
+                ],
+                "properties": {
+                  "stops": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 100,
+                    "description": "Array of [x,y] points. First point is start/end.",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "stops": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    10,
+                    10
+                  ],
+                  [
+                    10,
+                    0
+                  ],
+                  [
+                    0,
+                    10
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Optimised route returned after successful payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "distance": {
+                      "type": "number"
+                    },
+                    "distanceAsGiven": {
+                      "type": "number"
+                    },
+                    "payment": {
+                      "type": "object",
+                      "properties": {
+                        "network": {
+                          "type": "string",
+                          "example": "eip155:8453"
+                        },
+                        "testnet": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "transaction": {
+                          "type": "string"
+                        },
+                        "receiptVerified": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid route input; rejected before payment."
+          },
+          "402": {
+            "description": "x402 v2 payment required. Read PAYMENT-REQUIRED and retry with PAYMENT-SIGNATURE."
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          },
+          "502": {
+            "description": "Payment facilitator or settlement verification unavailable."
+          },
+          "503": {
+            "description": "Payments are not configured."
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Read service and payment network status",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Live worker status."
+          }
+        }
+      }
+    }
+  }
+}
