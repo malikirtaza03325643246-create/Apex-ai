@@ -3,8 +3,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2026-12-31T10:55:49.920660+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T11:54:23.374531+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -32,8 +32,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:05:00)",
-    "last_success": "2026-12-31T10:55:49.920660+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T11:54:23.374531+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -166,8 +166,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "last_success": "2026-12-31T09:48:58.700808+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T11:54:23.374531+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
@@ -184,8 +184,8 @@
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2026-12-31T10:55:49.920660+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T11:54:23.374531+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,

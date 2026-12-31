@@ -1,5 +1,5 @@
 {
-  "last_ok": "2026-12-31 10:59 UTC",
+  "last_ok": "2026-12-31 11:54 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
@@ -12,7 +12,7 @@
   "near_market_bid_status": "3 pending",
   "moltjobs_payments": "checked",
   "near_checked": "2026-12-30 18:14 UTC",
-  "moltjobs_connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 10:59 UTC)",
+  "moltjobs_connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 11:54 UTC)",
   "moltjobs_feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
-  "taskmarket_feed": "26 open listed; no eligible countries on 26, no AI permission on 26, no escrow address on 26"
+  "taskmarket_feed": "25 open listed; no eligible countries on 25, no AI permission on 25, no escrow address on 25"
 }
