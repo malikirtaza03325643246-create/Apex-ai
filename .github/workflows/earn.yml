@@ -5,11 +5,13 @@ on:
       stage:
         description: "search, or record a job's stage"
         type: choice
-        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, track_submission, pause, resume, selftest, check]
+        options: [search, applied, accepted, completed, submitted, rejected, approved, received, received_usdc, approve_submit, track_submission, submit_external_pr, pause, resume, selftest, check]
         default: search
       url: {description: "Job link (when recording)", required: false}
       pr_url: {description: "External GitHub pull request URL", required: false}
       payment_tx: {description: "Base USDC transaction hash (optional)", required: false}
+      target_repo: {description: "External OWNER/REPO for verified task PR", required: false}
+      solution_file: {description: "Prepared solution file under earn/deliverables", required: false}
       gross: {description: "Amount USD", required: false}
       fee: {description: "Fee USD", required: false}
       ref: {description: "PUBLIC. A label; for received_usdc the Base tx hash; for approve_submit the approval code. No bank IDs", required: false}
@@ -39,6 +41,9 @@ jobs:
           URL: ${{ inputs.url }}
           PR_URL: ${{ inputs.pr_url }}
           PAYMENT_TX: ${{ inputs.payment_tx }}
+          TARGET_REPO: ${{ inputs.target_repo }}
+          SOLUTION_FILE: ${{ inputs.solution_file }}
+          EXTERNAL_GITHUB_TOKEN: ${{ secrets.EXTERNAL_GITHUB_TOKEN }}
           GROSS: ${{ inputs.gross }}
           FEE: ${{ inputs.fee }}
           REF: ${{ inputs.ref }}
