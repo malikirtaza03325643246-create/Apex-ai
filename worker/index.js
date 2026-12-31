@@ -102,8 +102,29 @@ export function describe(request, env) {
 
 function paymentRequired(request, env, error) {
   const body = { x402Version: 2, error,
-    resource: { url: request.url, description: "Shortest round trip through 3-100 points (POST {\"stops\": [[x, y], ...]})", mimeType: "application/json" },
-    accepts: [requirements(env)] };
+    resource: { url: request.url, description: "Shortest round trip through 3-100 points (POST {\\"stops\\": [[x, y], ...]})", mimeType: "application/json", serviceName: "Apex Route Optimiser", tags: ["routing", "route-optimisation", "logistics", "x402"] },
+    accepts: [requirements(env)],
+    extensions: { bazaar: {
+      info: {
+        input: { type: "http", method: "POST", bodyType: "json", body: { stops: [[0, 0], [10, 10], [10, 0], [0, 10]] } },
+        output: { type: "json", example: { order: [0, 2, 1, 3, 0], distance: 40, distanceAsGiven: 48.2843 } }
+      },
+      schema: {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
+        properties: {
+          input: { type: "object", properties: {
+            type: { type: "string", const: "http" },
+            method: { type: "string", const: "POST" },
+            bodyType: { type: "string", const: "json" },
+            body: { type: "object", properties: { stops: { type: "array", minItems: 3, maxItems: 100, items: { type: "array", minItems: 2, maxItems: 2, items: { type: "number" } } } }, required: ["stops"] }
+          }, required: ["type", "method", "bodyType", "body"], additionalProperties: false },
+          output: { type: "object", properties: { type: { type: "string", const: "json" }, example: { type: "object" } }, required: ["type"] }
+        },
+        required: ["input", "output"]
+      }
+    } }
+  };
   return reply(402, body, { "PAYMENT-REQUIRED": b64(body) });
 }
 
