@@ -1,3 +1,4 @@
+# Refresh scan trigger: keep opportunity discovery running after Worker release.
 """Apex earn supervisor: discovers and screens opportunities, drafts general deliverables,
 submits only through explicitly supported marketplace integrations, and verifies receipts.
 It never signs up for accounts, signs wallet transactions, or transfers funds."""
