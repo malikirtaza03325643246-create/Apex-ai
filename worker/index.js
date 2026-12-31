@@ -1,5 +1,4 @@
 // Apex route-optimisation API, paid per call with x402 v2 in USDC on Base.
-// Testnet unless the Worker variable X402_NETWORK is exactly "base" (real money).
 // The Worker holds no key and signs nothing: the buyer signs, a facilitator verifies and settles.
 export const NETWORKS = {
   "base-sepolia": { id: "eip155:84532", asset: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", name: "USDC",
@@ -32,7 +31,6 @@ export function requirements(env) {
 const length = (stops, order) =>
   order.reduce((sum, at, i) => (i ? sum + Math.hypot(stops[at][0] - stops[order[i - 1]][0], stops[at][1] - stops[order[i - 1]][1]) : 0), 0);
 
-// Round trip from the first stop: nearest neighbour, then 2-opt until no swap shortens it (bounded).
 export function optimise(stops) {
   const d = (a, b) => Math.hypot(stops[a][0] - stops[b][0], stops[a][1] - stops[b][1]);
   const order = [0], left = new Set(stops.keys());
@@ -73,7 +71,6 @@ async function facilitator(env, step, payment, fetcher) {
   return data;
 }
 
-// Independent read of the chain: true = our USDC arrived, false = the chain contradicts it, null = not visible yet.
 export async function checkReceipt(env, tx, fetcher) {
   const net = network(env);
   try {
@@ -130,9 +127,15 @@ function paymentRequired(request, env, error) {
 
 export async function handle(request, env, fetcher = fetch) {
   const { pathname } = new URL(request.url);
-  if (request.method === "GET" && pathname === "/.well-known/x402")
-    return reply(200, { version: 1, resources: [new URL("/api/route", request.url).href],
-      instructions: "Paid route optimisation. POST JSON {stops:[[x,y],...]}. x402 v2 USDC on Base mainnet; read the live 402 challenge for authoritative terms." });
+  if (request.method === "GET" && pathname === "/.well-known/x402") {
+    const origin = new URL(request.url).origin;
+    return reply(200, { x402Version: 2, resources: [{
+      resource: new URL("/api/route", origin).href,
+      method: "POST",
+      description: "Optimise a round-trip route through 3-100 two-dimensional stops. Returns visit order and route lengths. Heuristic nearest-neighbour plus bounded 2-opt.",
+      accepts: [requirements(env)]
+    }] });
+  }
   if (request.method === "GET" && pathname === "/openapi.json")
     return reply(200, {
       openapi: "3.1.0",
@@ -161,7 +164,6 @@ export async function handle(request, env, fetcher = fetch) {
       x402: { network: network(env).id, testnet: network(env).testnet, priceBaseUnits: PRICE, receivingAddressSet: Boolean(payTo(env)) } });
   if (pathname === "/api" && request.method === "GET") return reply(200, describe(request, env));
   if (pathname !== "/api/route") return reply(404, { error: "not found" });
-  // Directory probes use GET: show them the payment terms. Only POST can buy.
   if (request.method === "GET" && payTo(env) && !request.headers.get("PAYMENT-SIGNATURE")) return paymentRequired(request, env, "payment required; send POST");
   if (request.method !== "POST") return reply(405, { error: "use POST" }, { allow: "POST" });
   if (env.RATE_LIMIT) {
@@ -170,25 +172,20 @@ export async function handle(request, env, fetcher = fetch) {
   }
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return reply(413, { error: "request too large; you were not charged" });
   if (!payTo(env)) return reply(503, { error: "payments are not configured: X402_PAY_TO is not set" });
-
   const header = request.headers.get("PAYMENT-SIGNATURE");
   if (!header) return paymentRequired(request, env, "payment required");
   let payment;
   try { payment = header.length < 8000 ? unb64(header) : null; } catch { payment = null; }
   if (!payment || payment.x402Version !== 2 || !payment.payload) return paymentRequired(request, env, "invalid payment header");
-
-  // Reject bad input before any money moves.
   const text = await request.text();
   let stops = null;
   try { stops = text.length < MAX_BODY ? readStops(JSON.parse(text)) : null; } catch { stops = null; }
   if (!stops) return reply(400, { error: `send {"stops": [[x, y], ...]} with 3 to ${MAX_STOPS} points; you were not charged` });
-
   try {
     const checked = await facilitator(env, "verify", payment, fetcher);
     if (checked.isValid !== true) return paymentRequired(request, env, checked.invalidReason || "payment not valid");
     const result = optimise(stops);
     const settled = await facilitator(env, "settle", payment, fetcher);
-    // The answer is released only with a settlement transaction.
     if (settled.success !== true || !/^0x[0-9a-fA-F]{64}$/.test(settled.transaction || ""))
       return paymentRequired(request, env, settled.errorReason || "settlement failed");
     const receiptVerified = await checkReceipt(env, settled.transaction, fetcher);
@@ -204,6 +201,6 @@ export async function handle(request, env, fetcher = fetch) {
 
 export default {
   fetch(request, env) {
-    return /^(?:\/api(?:\/|$)|\/openapi\.json$|\/\.well-known\/x402$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
+    return /^(?:\/api(?:\/|$)|\/openapi\.json$|\/.well-known\/x402$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
   },
 };
