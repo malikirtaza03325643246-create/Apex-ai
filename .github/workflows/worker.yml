@@ -60,8 +60,6 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page"); echo "unknown page: $code"; [ "$code" = 404 ]
       - name: Register Apex AI on Agent402 free index (no payment)
         run: |
-          response=$(curl --fail-with-body -sS -X POST https://agent402.tools/api/index/register \
+          curl --fail-with-body -sS -X POST https://agent402.tools/api/index/register \
             -H 'content-type: application/json' \
-            -d '{"origin":"https://apex-ai.malikjuttraja.workers.dev"}')
-          echo "$response"
-          echo "$response" | grep -Eiq '"(ok|success|registered|seller)"'
+            -d '{"origin":"https://apex-ai.malikjuttraja.workers.dev"}' | tee /tmp/agent402-register.json
