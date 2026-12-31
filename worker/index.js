@@ -202,6 +202,6 @@ export async function handle(request, env, fetcher = fetch) {
 
 export default {
   fetch(request, env) {
-    return /^\/api(\/|$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
+    return /^(?:\/api(?:\/|$)|\/openapi\.json$|\/\.well-known\/x402$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
   },
 };
