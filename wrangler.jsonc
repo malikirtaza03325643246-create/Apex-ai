@@ -6,6 +6,8 @@
   "assets": { "directory": "site", "binding": "ASSETS", "run_worker_first": ["/api", "/api/*"] },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "keep_vars": true,
+  // public receiving address only; the network stays testnet unless X402_NETWORK is "base"
+  "vars": { "X402_PAY_TO": "0xC32fa203D1F7Eb6E1953b48c6c905E2201CcE2Eb" },
   "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "observability": { "enabled": true },
   "workers_dev": true,

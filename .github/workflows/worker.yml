@@ -31,12 +31,19 @@ jobs:
     env:
       URL: https://apex-ai.malikjuttraja.workers.dev
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Does the EARN_WALLET secret match the Worker's address? (prints only yes or no)
+        env:
+          EARN_WALLET: ${{ secrets.EARN_WALLET }}
+        run: |
+          pay=$(grep -o '"X402_PAY_TO": "0x[0-9a-fA-F]*"' wrangler.jsonc | grep -o '0x[0-9a-fA-F]*')
+          if [ "${EARN_WALLET,,}" = "${pay,,}" ]; then echo "EARN_WALLET match: yes"; else echo "EARN_WALLET match: NO"; fi
       - name: Wait for Cloudflare's build, then check the live Worker
         run: |
           for i in $(seq 1 24); do
             body=$(curl -s "$URL/api/health" || true)
             # wait until the new routes answer, not just any earlier deployment
-            if curl -s "$URL/api" | grep -q '"protocol":"x402 v2"' &&
+            if curl -s "$URL/api" | grep -q '"available":true' &&
                [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page")" = 404 ]; then break; fi
             sleep 15
           done
@@ -44,7 +51,7 @@ jobs:
           echo "$body" | grep -q '"ok":true'
           code=$(curl -s -o /tmp/route.json -w '%{http_code}' -X POST "$URL/api/route" -d '{}')
           echo "unpaid POST /api/route: $code $(cat /tmp/route.json)"
-          [ "$code" = 402 ] || [ "$code" = 503 ]
+          [ "$code" = 402 ]
           [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$URL/")" = 200 ]
           curl -s "$URL/api" | tee /tmp/api.json; echo
           grep -q '"protocol":"x402 v2"' /tmp/api.json
