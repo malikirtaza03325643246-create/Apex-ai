@@ -483,40 +483,39 @@ def screen_new(leads, reviews):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def execute_tasks(state, ledger, work):
-    """Draft up to 2 unawarded text leads per run; this helper does not submit them.
-Awarded MoltJobs work is handled by the dedicated marketplace submission worker."""
+    """Prepare up to two eligible deliverables; never submit them to a marketplace."""
     import ai
     if not ai.configured():
         return "off: no AI provider configured"
     import agents
+    import execution
     done = {e["url"] for e in ledger}
     import opportunity
-    todo = [x for source, w in state.items() for x in w["leads"]
+    todo = [(source, x) for source, w in state.items() for x in w["leads"]
             if x.get("task") and not x.get("requires_award") and x["url"] not in work and x["url"] not in done
             and opportunity.build(source, x)["eligible"] == opportunity.YES][:2]
     made = 0
-    try:
-        for x in todo:
-            reason = gates.blocked(x["title"] + " " + x["task"])
-            if reason:
-                work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
-                                  "reason": reason, "file": ""}
-                continue
-            result = agents.deliver(x["task"])
-            work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
-                              "reason": result["reason"], "file": ""}
-            if result["deliverable"]:
-                folder = ROOT / "deliverables"
-                folder.mkdir(exist_ok=True)
-                name = hashlib.sha256(x["url"].encode()).hexdigest()[:12] + ".md"
-                (folder / name).write_text(result["deliverable"])
-                work[x["url"]].update(status="ready for your review and submission", file=name,
-                                      model=result.get("model", ""),
-                                      sha=hashlib.sha256(result["deliverable"].encode()).hexdigest()[:12])
-                made += 1
-    except Exception as e:
-        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
-    return f"ok, {made} completed of {len(todo)} tried" if todo else "idle: no eligible task"
+    for source, item in todo:
+        eligibility = opportunity.build(source, item)
+        prepared = execution.prepare(
+            url=item["url"],
+            task_text=item["task"],
+            eligibility=eligibility,
+            deliver=agents.deliver,
+            output_dir=ROOT / "deliverables",
+        )
+        work[item["url"]] = {
+            "title": item["title"][:140],
+            "task": item["task"][:200],
+            "status": prepared["status"],
+            "reason": prepared["reason"],
+            "file": prepared["file"],
+            "sha": prepared["sha256"][:12],
+            "model": prepared.get("model", ""),
+        }
+        if prepared["status"] == "ready_for_review":
+            made += 1
+    return f"ok, {made} deliverables prepared for review of {len(todo)} eligible tasks" if todo else "idle: no eligible task"
 
 def run_superteam(items, ledger):
     import superteam
@@ -842,6 +841,54 @@ def main():
         save("ledger.json", ledger)
         save("superteam.json", agent)
         ai_status = "not run (submitting only)"
+    elif stage == "submit_external_pr":
+        import submitter
+        task_url = os.getenv("URL", "").strip()
+        target_repo = os.getenv("TARGET_REPO", "").strip()
+        file_name = os.getenv("SOLUTION_FILE", "").strip()
+        match = next(((source, item) for source, worker in state.items()
+                      for item in worker.get("leads", []) if item.get("url") == task_url), None)
+        if not match:
+            raise SystemExit("External PR blocked: task URL is not in the current discovered lead set.")
+        source, item = match
+        eligibility = opportunity.build(source, item)
+        if eligibility.get("eligible") != opportunity.YES:
+            raise SystemExit("External PR blocked: task is not explicitly verified eligible YES: "
+                             + json.dumps(eligibility, ensure_ascii=False))
+        if not file_name or Path(file_name).name != file_name or not file_name.endswith((".py", ".js", ".ts", ".md", ".json", ".txt")):
+            raise SystemExit("External PR blocked: solution_file must be a simple filename under earn/deliverables.")
+        solution_path = ROOT / "deliverables" / file_name
+        if not solution_path.is_file():
+            raise SystemExit("External PR blocked: prepared solution file not found.")
+        content = solution_path.read_text(encoding="utf-8")
+        result = submitter.submit_pull_request(
+            repository=target_repo or str(item.get("repo") or ""),
+            issue_url=task_url,
+            title="Solution: " + str(item.get("title") or "Verified bounty task")[:160],
+            body=("Prepared by Apex AI after fail-closed funding, Pakistan eligibility and AI-policy checks. "
+                  "Please review the implementation and tests. This PR is not a claim of bounty acceptance."),
+            files={file_name: content},
+        )
+        print(json.dumps(result, indent=2))
+        if result.get("status") == "SUBMITTED":
+            history = load("submission_tracking.json", {})
+            history[result["pr_url"]] = {"task_url": task_url, "pr": result,
+                                         "bounty_award_status": "UNVERIFIED"}
+            save("submission_tracking.json", history)
+        else:
+            raise SystemExit("External PR not submitted: " + result.get("reason", "unknown"))
+        ai_status = "not run (external PR submitted and tracked)"
+    elif stage == "track_submission":
+        import receipts
+        pr_url = os.getenv("PR_URL", "").strip()
+        payment_tx = os.getenv("PAYMENT_TX", "").strip()
+        tracking = receipts.track(pr_url, payment_tx, os.getenv("EARN_WALLET", ""))
+        tracking["task_url"] = os.getenv("URL", "").strip()
+        history = load("submission_tracking.json", {})
+        history[pr_url or "missing-pr-url"] = tracking
+        save("submission_tracking.json", history)
+        print(json.dumps(tracking, indent=2))
+        ai_status = "not run (read-only PR/payment tracking)"
     elif stage != "search":
         url, ref = os.getenv("URL", "").strip(), os.getenv("REF", "").strip()
         if stage == "received_usdc":

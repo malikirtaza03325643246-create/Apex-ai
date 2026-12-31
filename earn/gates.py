@@ -17,3 +17,8 @@ def blocked(text):
     """The first reason this task must not be done, or None."""
     low = str(text).lower()
     return next((reason for reason, pattern in RULES if re.search(pattern, low)), None)
+
+# Expose the adjacent verifier module as `gates.verifier` while preserving
+# the existing `import gates` API used by the current earn supervisor.
+from pathlib import Path as _Path
+__path__ = [str(_Path(__file__).with_name("gates"))]

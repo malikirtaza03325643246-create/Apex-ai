@@ -13,6 +13,24 @@ A scheduled opportunity-discovery and payment-verification project. A lead, draf
 | Taskmarket | Public feed discovery | No automatic submission | Requires explicit AI permission, Pakistan eligibility, Base USDC payout metadata and on-chain escrow verification |
 | Dealwork, GitHub bounties, Opire, job feeds and Pakistan listings | Discovery / drafts | No automatic paid-work submission by default | Eligibility, acceptance and payout terms must be independently verified |
 
+## External GitHub bounty PR submission
+
+Apex includes a token-gated external PR submitter. It is intentionally fail-closed:
+it requires a prepared solution file, a task present in the current lead set, and
+an explicit `eligible == YES` result from the funding, Pakistan payout and AI-policy
+gates. It does not claim or merge a bounty.
+
+To enable the submission stage, create a fine-grained GitHub token restricted to
+the exact target repositories, with **Contents: Read and write** and
+**Pull requests: Read and write**. Add it in this repository's
+**Settings → Secrets and variables → Actions** as
+`EXTERNAL_GITHUB_TOKEN`. Never paste the token into chat or commit it.
+
+The `submit_external_pr` workflow stage accepts the task URL, target
+`OWNER/REPO`, and a prepared filename under `earn/deliverables`. Without the
+secret, the stage stops before making any external repository change. A created
+PR is tracked separately; it is not proof of bounty acceptance or payment.
+
 ## Money and wallet safety
 
 Nothing in the GitHub Actions worker signs transactions or transfers funds. Base USDC receipts are checked read-only. A public wallet address is not a signing key. Never store a seed phrase, private key, password or OTP in this public repository, GitHub Actions secrets, Cloudflare variables, or chat.
