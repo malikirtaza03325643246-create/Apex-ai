@@ -1,0 +1,20 @@
+name: Publish Apex to Agent Bazaar
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "worker/index.js"
+      - "wrangler.jsonc"
+      - "growth/agent_bazaar.py"
+      - ".github/workflows/agent-bazaar.yml"
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Validate deployed manifest and publish free listing
+        run: python3 growth/agent_bazaar.py
