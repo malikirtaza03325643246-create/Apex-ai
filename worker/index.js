@@ -1,10 +1,18 @@
-// Apex route-optimisation API, paid with x402 v2 on Base Sepolia (testnet: no real money).
-// The Worker holds no key and signs nothing: the buyer signs, the facilitator verifies and settles.
-export const NETWORK = "eip155:84532";
-export const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e"; // Base Sepolia test USDC
+// Apex route-optimisation API, paid per call with x402 v2 in USDC on Base.
+// Testnet unless the Worker variable X402_NETWORK is exactly "base" (real money).
+// The Worker holds no key and signs nothing: the buyer signs, a facilitator verifies and settles.
+export const NETWORKS = {
+  "base-sepolia": { id: "eip155:84532", asset: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", name: "USDC",
+    facilitator: "https://x402.org/facilitator", rpc: "https://sepolia.base.org", testnet: true },
+  base: { id: "eip155:8453", asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", name: "USD Coin",
+    facilitator: "https://facilitator.payai.network", rpc: "https://mainnet.base.org", testnet: false },
+};
 export const PRICE = "1000"; // 0.001 USDC, 6 decimals
 export const MAX_STOPS = 100;
-const FACILITATOR = "https://x402.org/facilitator";
+const MAX_BODY = 20000;
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+export const network = (env) => NETWORKS[env.X402_NETWORK] || NETWORKS["base-sepolia"];
 
 const b64 = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
 const unb64 = (text) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text), (c) => c.charCodeAt(0))));
@@ -16,8 +24,9 @@ export function payTo(env) {
 }
 
 export function requirements(env) {
-  return { scheme: "exact", network: NETWORK, amount: PRICE, asset: USDC, payTo: payTo(env),
-    maxTimeoutSeconds: 60, extra: { name: "USDC", version: "2" } };
+  const net = network(env);
+  return { scheme: "exact", network: net.id, amount: PRICE, asset: net.asset, payTo: payTo(env),
+    maxTimeoutSeconds: 60, extra: { name: net.name, version: "2" } };
 }
 
 const length = (stops, order) =>
@@ -55,13 +64,40 @@ export function readStops(body) {
 }
 
 async function facilitator(env, step, payment, fetcher) {
-  const res = await fetcher(`${env.X402_FACILITATOR || FACILITATOR}/${step}`, {
+  const res = await fetcher(`${env.X402_FACILITATOR || network(env).facilitator}/${step}`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ x402Version: 2, paymentPayload: payment, paymentRequirements: requirements(env) }),
   });
   const data = await res.json().catch(() => null);
   if (!data) throw new Error(`facilitator ${step} returned HTTP ${res.status}`);
   return data;
+}
+
+// Independent read of the chain: true = our USDC arrived, false = the chain contradicts it, null = not visible yet.
+export async function checkReceipt(env, tx, fetcher) {
+  const net = network(env);
+  try {
+    const res = await fetcher(net.rpc, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [tx] }) });
+    const receipt = (await res.json()).result;
+    if (!receipt) return null;
+    const to = "0x" + payTo(env).slice(2).toLowerCase().padStart(64, "0");
+    const paid = (receipt.logs || []).filter((l) => l.address.toLowerCase() === net.asset.toLowerCase() &&
+      l.topics.length === 3 && l.topics[0] === TRANSFER && l.topics[2].toLowerCase() === to)
+      .reduce((sum, l) => sum + BigInt(l.data), 0n);
+    return receipt.status === "0x1" && paid >= BigInt(PRICE);
+  } catch {
+    return null;
+  }
+}
+
+export function describe(request, env) {
+  const net = network(env);
+  return { service: "Apex route optimiser", endpoint: new URL("/api/route", request.url).href, method: "POST",
+    input: { stops: `3 to ${MAX_STOPS} [x, y] points; the first is the start and end` },
+    output: { order: "visit order", distance: "round-trip length", distanceAsGiven: "length in your order", payment: "settlement transaction" },
+    price: { amount: "0.001", asset: "USDC", network: net.id, testnet: net.testnet }, protocol: "x402 v2",
+    available: Boolean(payTo(env)), documentation: new URL("/api.html", request.url).href };
 }
 
 function paymentRequired(request, env, error) {
@@ -75,9 +111,15 @@ export async function handle(request, env, fetcher = fetch) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/health" && request.method === "GET")
     return reply(200, { ok: true, service: "apex-ai", version: env.CF_VERSION_METADATA?.id || null,
-      x402: { network: NETWORK, testnet: true, priceBaseUnits: PRICE, receivingAddressSet: Boolean(payTo(env)) } });
+      x402: { network: network(env).id, testnet: network(env).testnet, priceBaseUnits: PRICE, receivingAddressSet: Boolean(payTo(env)) } });
+  if (pathname === "/api" && request.method === "GET") return reply(200, describe(request, env));
   if (pathname !== "/api/route") return reply(404, { error: "not found" });
   if (request.method !== "POST") return reply(405, { error: "use POST" }, { allow: "POST" });
+  if (env.RATE_LIMIT) {
+    const { success } = await env.RATE_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
+    if (!success) return reply(429, { error: "too many requests" }, { "retry-after": "60" });
+  }
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return reply(413, { error: "request too large; you were not charged" });
   if (!payTo(env)) return reply(503, { error: "payments are not configured: X402_PAY_TO is not set" });
 
   const header = request.headers.get("PAYMENT-SIGNATURE");
@@ -89,7 +131,7 @@ export async function handle(request, env, fetcher = fetch) {
   // Reject bad input before any money moves.
   const text = await request.text();
   let stops = null;
-  try { stops = text.length < 20000 ? readStops(JSON.parse(text)) : null; } catch { stops = null; }
+  try { stops = text.length < MAX_BODY ? readStops(JSON.parse(text)) : null; } catch { stops = null; }
   if (!stops) return reply(400, { error: `send {"stops": [[x, y], ...]} with 3 to ${MAX_STOPS} points; you were not charged` });
 
   try {
@@ -100,7 +142,10 @@ export async function handle(request, env, fetcher = fetch) {
     // The answer is released only with a settlement transaction.
     if (settled.success !== true || !/^0x[0-9a-fA-F]{64}$/.test(settled.transaction || ""))
       return paymentRequired(request, env, settled.errorReason || "settlement failed");
-    return reply(200, { ...result, payment: { network: NETWORK, testnet: true, transaction: settled.transaction } },
+    const receiptVerified = await checkReceipt(env, settled.transaction, fetcher);
+    console.log(JSON.stringify({ event: "x402_settled", network: network(env).id, transaction: settled.transaction, receiptVerified }));
+    if (receiptVerified === false) return reply(502, { error: "the chain does not show this payment; nothing was delivered", transaction: settled.transaction });
+    return reply(200, { ...result, payment: { network: network(env).id, testnet: network(env).testnet, transaction: settled.transaction, receiptVerified } },
       { "PAYMENT-RESPONSE": b64(settled) });
   } catch (error) {
     console.error(JSON.stringify({ event: "x402_error", message: String(error.message || error) }));
@@ -110,6 +155,6 @@ export async function handle(request, env, fetcher = fetch) {
 
 export default {
   fetch(request, env) {
-    return new URL(request.url).pathname.startsWith("/api/") ? handle(request, env) : env.ASSETS.fetch(request);
+    return /^\/api(\/|$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
   },
 };

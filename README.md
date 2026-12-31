@@ -27,12 +27,21 @@ Nothing in the GitHub Actions worker signs transactions or transfers funds. Base
 
 The scheduled workflow may be delayed by GitHub. A schedule is not proof that a run is currently executing.
 
-## Cloudflare Worker
+## Cloudflare Worker (paid API)
 
-Cloudflare Workers Builds deploys `main` to https://apex-ai.malikjuttraja.workers.dev (`wrangler.jsonc`). It serves `site/` and:
+Workers Builds deploys `main` to https://apex-ai.malikjuttraja.workers.dev. It serves `site/` and:
 
-- `GET /api/health` - deployed version and payment settings.
-- `POST /api/route` `{"stops": [[x, y], ...]}` - shortest round trip through 3-100 points, 0.001 test USDC by x402 on **Base Sepolia (testnet, no real money)**. It answers 503 until the Worker variable `X402_PAY_TO` holds a public receiving address. Settlement with test funds has not been run yet.
+- `GET /api` service description, `GET /api/health` version and payment settings, `/api.html` buyer docs.
+- `POST /api/route` route optimisation, 0.001 USDC by x402.
+
+Worker variables (Cloudflare dashboard, Settings > Variables; `keep_vars` preserves them):
+
+| Variable | Value |
+|---|---|
+| `X402_PAY_TO` | your public `0x` address. Without it the route answers 503 |
+| `X402_NETWORK` | leave unset for Base Sepolia testnet; `base` for real USDC |
+
+Go-live checklist: 1) set `X402_PAY_TO`; 2) `/api/health` shows `receivingAddressSet: true`; 3) set `X402_NETWORK=base`; 4) make one real paid call from a separate buyer wallet and record its transaction with Apex Earn stage `received_usdc`; 5) list the service where x402 buyers search. Mainnet uses the PayAI facilitator (1,000 free credits per receiving wallet, then settlement stops until topped up). There are no customers yet.
 
 ## Public repository
 
