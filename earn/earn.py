@@ -841,6 +841,43 @@ def main():
         save("ledger.json", ledger)
         save("superteam.json", agent)
         ai_status = "not run (submitting only)"
+    elif stage == "submit_external_pr":
+        import submitter
+        task_url = os.getenv("URL", "").strip()
+        target_repo = os.getenv("TARGET_REPO", "").strip()
+        file_name = os.getenv("SOLUTION_FILE", "").strip()
+        match = next(((source, item) for source, worker in state.items()
+                      for item in worker.get("leads", []) if item.get("url") == task_url), None)
+        if not match:
+            raise SystemExit("External PR blocked: task URL is not in the current discovered lead set.")
+        source, item = match
+        eligibility = opportunity.build(source, item)
+        if eligibility.get("eligible") != opportunity.YES:
+            raise SystemExit("External PR blocked: task is not explicitly verified eligible YES: "
+                             + json.dumps(eligibility, ensure_ascii=False))
+        if not file_name or Path(file_name).name != file_name or not file_name.endswith((".py", ".js", ".ts", ".md", ".json", ".txt")):
+            raise SystemExit("External PR blocked: solution_file must be a simple filename under earn/deliverables.")
+        solution_path = ROOT / "deliverables" / file_name
+        if not solution_path.is_file():
+            raise SystemExit("External PR blocked: prepared solution file not found.")
+        content = solution_path.read_text(encoding="utf-8")
+        result = submitter.submit_pull_request(
+            repository=target_repo or str(item.get("repo") or ""),
+            issue_url=task_url,
+            title="Solution: " + str(item.get("title") or "Verified bounty task")[:160],
+            body=("Prepared by Apex AI after fail-closed funding, Pakistan eligibility and AI-policy checks. "
+                  "Please review the implementation and tests. This PR is not a claim of bounty acceptance."),
+            files={file_name: content},
+        )
+        print(json.dumps(result, indent=2))
+        if result.get("status") == "SUBMITTED":
+            history = load("submission_tracking.json", {})
+            history[result["pr_url"]] = {"task_url": task_url, "pr": result,
+                                         "bounty_award_status": "UNVERIFIED"}
+            save("submission_tracking.json", history)
+        else:
+            raise SystemExit("External PR not submitted: " + result.get("reason", "unknown"))
+        ai_status = "not run (external PR submitted and tracked)"
     elif stage == "track_submission":
         import receipts
         pr_url = os.getenv("PR_URL", "").strip()
