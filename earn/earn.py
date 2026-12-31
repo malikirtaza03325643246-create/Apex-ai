@@ -226,15 +226,18 @@ def taskmarket_candidates(tasks, now=None):
         row["reward_base_units"] = str(task.get("reward"))
         row["mode"] = "bounty"
         row["funded_verified"] = True
-        row["pakistan_eligible"] = True
+        row["pakistan_eligible"] = False  # the feed has no country field: unknown, not approved
         row["ai_allowed"] = True
         row["funding_evidence"] = "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
         out.append(row)
     return out
 
+taskmarket_gaps_last = []
+
 def taskmarket_worker(fetch_tasks=None):
     import monitor
     tasks = fetch_tasks() if fetch_tasks else monitor.find_tasks(monitor.fetch())
+    taskmarket_gaps_last[:] = [taskmarket_gaps([t for t in tasks if isinstance(t, dict)])]
     return taskmarket_candidates(tasks)
 
 def moltjobs_worker():
@@ -294,10 +297,19 @@ def run_moltjobs(health, ledger, moltjobs=None):
             if not any(str(row.get("ref", "")).lower() == payout["tx"].lower() for row in ledger):
                 record(ledger, payout["url"], "received", payout["amount"], "0", payout["tx"],
                        "MoltJobs", "USDC", "MoltJobs paid record + Base USDC transfer verified")
-        health["moltjobs_payments"] = "checked"
+        health["moltjobs_payments"] = "checked" if os.getenv("EARN_WALLET") else "not checked: no EARN_WALLET secret"
     except Exception as e:
         health["moltjobs_payments"] = failed(e)
     save("ledger.json", ledger)
+
+TASKMARKET_FIELDS = {"eligible countries": ("eligibleCountries", "allowedCountries", "payoutCountries", "supportedCountries"),
+                     "AI permission": ("aiAllowed", "automationAllowed", "agentAccess"),
+                     "escrow address": ("escrowAddress", "escrow_address")}
+
+def taskmarket_gaps(tasks):
+    """Why nothing can qualify: how many listings lack each field the gates require."""
+    missing = {name: sum(not any(t.get(k) for k in keys) for t in tasks) for name, keys in TASKMARKET_FIELDS.items()}
+    return f"{len(tasks)} open listed; no " + ", no ".join(f"{name} on {n}" for name, n in missing.items())
 
 def listings_worker():
     """Check Pakistan job pages concurrently so one slow host does not stall every source."""
@@ -696,6 +708,26 @@ def connect_page(ledger, ai_status, chain):
         "| Service | Button | Status | Permission | Why | Remove |", "|---|---|---|---|---|---|"] + rows +
         ["", "Never put a private key, seed phrase, password or OTP in this repository or its secrets.", ""])
 
+def stages(state, ledger, seen, reviews):
+    """The earning lifecycle. Each number comes from a recorded platform answer or chain check."""
+    opps = load("opportunities.json", [])
+    bids = load("near_bids.json", {}).get("bids", [])
+    awards = load("near_assignments.json", {}).values()
+    def reached(*names):
+        return len({x["url"] for x in ledger if x["stage"] in names})
+    chain = [x for x in ledger if x["stage"] == "received" and x.get("currency") == "USDC"]
+    return {"discovered": counts(state, ledger, seen, reviews)["opportunities discovered"],
+            "eligibility verified": sum(r.get("eligible") == "YES" for r in opps),
+            "funding verified": sum(r.get("funded") == "YES" for r in opps),
+            "bids pending": sum(b.get("status") == "pending" for b in bids),
+            "awards": len(awards) + reached("accepted"),
+            "work started": sum(a.get("status") == "in_progress" for a in awards),
+            "deliverables submitted": reached("submitted"),
+            "submissions accepted": reached("completed", "approved"),
+            "payments approved": reached("approved"),
+            "USDC transfers confirmed": len(chain),
+            "USDC received net": f"{totals(ledger)['crypto received (USDC, chain-checked)']:.2f}"}
+
 def dashboard(state, ledger, seen, reviews, ai_status, last_ok, work=None, paused=False):
     """Data the web dashboard reads."""
     done = {e["url"] for e in ledger}
@@ -753,6 +785,13 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     lines += ["", "## Eligibility of listed opportunities",
               "YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.",
               f"- YES: {totals_by['YES']} · NO: {totals_by['NO']} · UNKNOWN: {totals_by['UNKNOWN']}"]
+    lines += ["", "## Earning stages"]
+    lines += [f"- {k}: {v}" for k, v in stages(state, ledger, seen, reviews).items()]
+    health = load("health.json", {})
+    lines += ["", "## Sources checked",
+              f"- MoltJobs connection: {health.get('moltjobs_connection', 'not tested yet')}",
+              f"- MoltJobs feed: {health.get('moltjobs_feed', 'not read yet')}",
+              f"- Taskmarket feed: {health.get('taskmarket_feed', 'not read yet')}"]
     lines += ["", "## Progress"]
     lines += [f"- {k}: {v}" for k, v in counts(state, ledger, seen, reviews).items()]
     lines += ["", "## Money (USD is self-reported; only the USDC line is checked on-chain)"]
@@ -878,6 +917,14 @@ def main():
             health["near_market"] = f"read-only check failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
         run_moltjobs(health, ledger)
         check_connections()
+        row = load("connections.json", {}).get("rows", {}).get("moltjobs", {})
+        health["moltjobs_connection"] = f"{row.get('status', 'Unable to verify')}: {row.get('detail', '')} (tested {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC)"
+        import moltjobs
+        if moltjobs.last_scan:
+            health["moltjobs_feed"] = ("{listed} funded open jobs listed, {suitable} suitable, "
+                                       "{referral_rewards} of them referral/forum rewards".format(**moltjobs.last_scan))
+        if taskmarket_gaps_last:
+            health["taskmarket_feed"] = taskmarket_gaps_last[0]
         waiting = [u for u, x in agent.items() if x["status"] == "awaiting your approval"
                    and u not in health.get("told", [])]
         health["told"] = health.get("told", []) + waiting
@@ -911,6 +958,10 @@ def main():
     snapshot["workers"]["NEAR bids by status"] = health.get("near_market_bid_status", "not run yet")
     snapshot["workers"]["MoltJobs bidding"] = health.get("moltjobs_bids", "not run yet")
     snapshot["workers"]["MoltJobs deliveries"] = health.get("moltjobs_deliveries", "not run yet")
+    snapshot["stages"] = stages(state, ledger, seen, reviews)
+    snapshot["sources"] = {"MoltJobs connection": health.get("moltjobs_connection", "not tested yet"),
+                           "MoltJobs feed": health.get("moltjobs_feed", "not read yet"),
+                           "Taskmarket feed": health.get("taskmarket_feed", "not read yet")}
     snapshot["providers"] = save_providers()
     snapshot["receipts"] = [{"url": e["url"], "ref": e["ref"], "proof": e.get("proof")}
                             for e in ledger if e["stage"] == "submitted" and e["ref"]][-20:]
@@ -925,6 +976,9 @@ def main():
     for name, w in state.items():
         print(f"{name}: {w['status']}")
     print(f"Superteam agent: {health.get('superteam', 'not run yet')}")
+    print(f"MoltJobs connection: {health.get('moltjobs_connection', 'not tested')}")
+    print(f"MoltJobs feed: {health.get('moltjobs_feed', 'not read')}")
+    print(f"Taskmarket feed: {health.get('taskmarket_feed', 'not read')}")
     print(f"MoltJobs bids: {health.get('moltjobs_bids', 'not run yet')}")
     print(f"MoltJobs deliveries: {health.get('moltjobs_deliveries', 'not run yet')}")
     print(f"MoltJobs payment check: {health.get('moltjobs_payments', 'not run yet')}")

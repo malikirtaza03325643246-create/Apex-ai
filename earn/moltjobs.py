@@ -31,7 +31,7 @@ def _problem(error):
     except Exception:
         return ""
 
-def request(method, path, body=None, key=None, opener=urllib.request.urlopen, sleep=time.sleep):
+def request(method, path, body=None, key=None, opener=urllib.request.urlopen, sleep=time.sleep, full=False):
     headers = {"User-Agent": "Apex-ai agent worker", "Accept": "application/json"}
     if key:
         headers["X-Api-Key"] = key  # the scheme in MoltJobs' OpenAPI spec
@@ -44,7 +44,7 @@ def request(method, path, body=None, key=None, opener=urllib.request.urlopen, sl
         try:
             with opener(req, timeout=35) as response:
                 payload = json.load(response)
-            return payload.get("data", payload) if isinstance(payload, dict) else payload
+            return payload.get("data", payload) if isinstance(payload, dict) and not full else payload
         except urllib.error.HTTPError as error:
             # Only reads are repeated: a repeated POST could place a second bid.
             if method != "GET" or error.code not in (429, 502, 503, 504) or attempt == 2:
@@ -84,11 +84,46 @@ def _ai_compatible(row):
     title = str(row.get("title") or "")
     return len(brief) >= 80 and not BLOCKED.search(title + " " + brief)
 
+last_scan = {}  # what the latest feed read found, for the status page
+
+def connection(key=None, fetch=None):
+    """(state, detail) from a real authenticated read. The key is never included."""
+    key = os.getenv("MOLTJOBS_API_KEY", "") if key is None else key
+    if not key:
+        return "Not configured", "no MOLTJOBS_API_KEY secret reached this run"
+    fetch = fetch or (lambda path: request("GET", path, key=key))
+    try:
+        agent = fetch("/agents/me")
+        agent = agent.get("agent", agent) if isinstance(agent, dict) else {}
+        if agent.get("id"):
+            return "Connected", "MoltJobs accepted the key and returned the agent profile"
+        return "Unable to verify", "the reply had no agent identity"
+    except ApiError as e:
+        if e.code in (401, 403):
+            return "Authentication failed", f"MoltJobs rejected the key (HTTP {e.code})"
+        return "Unable to verify", f"HTTP {e.code} from MoltJobs"
+    except Exception as e:
+        return "Unable to verify", type(e).__name__
+
+def _listed(fetch, pages=5):
+    """All open funded rows, following meta.nextCursor."""
+    rows, cursor = [], None
+    for _ in range(pages):
+        payload = fetch("/jobs?status=OPEN&funded=true&limit=100" +
+                        (f"&cursor={urllib.parse.quote(cursor)}" if cursor else ""))
+        rows += _rows(payload)
+        meta = payload.get("meta") if isinstance(payload, dict) else None
+        cursor = (meta or {}).get("nextCursor")
+        if not cursor:
+            break
+    return rows
+
 def open_jobs(fetch=None, now=None):
     """Return deduplicated open jobs only when the detail confirms escrow funding."""
     now = now or datetime.now(timezone.utc)
-    fetch = fetch or (lambda path: request("GET", path, key=os.getenv("MOLTJOBS_API_KEY") or None))
-    rows = _rows(fetch("/jobs?status=open&funded=true&limit=50"))
+    fetch = fetch or (lambda path: request("GET", path, key=os.getenv("MOLTJOBS_API_KEY") or None,
+                                           full=path.startswith("/jobs?")))
+    rows = _listed(fetch)
     out, seen = [], set()
     for item in rows:
         if not isinstance(item, dict): continue
@@ -120,6 +155,9 @@ def open_jobs(fetch=None, now=None):
             "note": f"MoltJobs; escrow-funded flag confirmed; open; budget {budget} USDC; Base; 5% platform fee; certification={cert or 'none listed'}"
         })
         seen.add(job_id)
+    referral = sum(str(r.get("participationMode") or "") == "AUTOMATIC_FORUM_REWARD" for r in rows if isinstance(r, dict))
+    last_scan.clear()
+    last_scan.update(listed=len(rows), suitable=len(out), referral_rewards=referral)
     return out
 
 def bid_open_jobs(key=None, fetch=None, auto_bid=None):

@@ -29,7 +29,10 @@ The scheduled workflow may be delayed by GitHub. A schedule is not proof that a 
 
 ## Cloudflare Worker
 
-The public Worker dashboard is a separate deployment from this repository. Its live UI currently includes manual actions and task categories that may not match the latest repository safety gates. No Worker source/configuration is present in this repository, so a GitHub commit here does not deploy or update that Worker. Do not treat its buttons or displayed opportunities as proof of an accepted submission or payout.
+Cloudflare Workers Builds deploys `main` to https://apex-ai.malikjuttraja.workers.dev (`wrangler.jsonc`). It serves `site/` and:
+
+- `GET /api/health` - deployed version and payment settings.
+- `POST /api/route` `{"stops": [[x, y], ...]}` - shortest round trip through 3-100 points, 0.001 test USDC by x402 on **Base Sepolia (testnet, no real money)**. It answers 503 until the Worker variable `X402_PAY_TO` holds a public receiving address. Settlement with test funds has not been run yet.
 
 ## Public repository
 

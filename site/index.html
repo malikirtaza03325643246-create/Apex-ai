@@ -70,6 +70,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10p
 </div>
 
 <div id="live">
+<section><h2>Earning stages</h2><div class="grid" id="stages"></div></section>
+<section><h2>Connections and sources</h2><div id="sources"></div>
+<a class="btn alt" href="https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml" target="_blank" rel="noopener">Test MoltJobs connection (Run workflow, stage: check)</a></section>
 <section><h2>AI providers (last real request)</h2><div id="providers"></div></section>
 <section><h2>Submission receipts</h2><div id="receipts"></div></section>
 <section><h2>Progress</h2><div class="grid" id="counts"></div></section>
@@ -167,7 +170,8 @@ function agentRow(x){
   return r}
 function render(d){
   DATAOBJ=d;fill("agent",(d.superteam||[]).map(agentRow),"No agent-eligible listing right now");
-  stats("counts",d.counts);stats("money",d.totals);accounts(d.ledger);
+  stats("counts",d.counts);stats("stages",d.stages||{});
+  fill("sources",Object.entries(d.sources||{}).map(([n,v])=>el("div",n+": "+v,"row")),"No data");stats("money",d.totals);accounts(d.ledger);
   fill("ledger",d.ledger.slice().reverse().map(e=>{const r=el("div",null,"row");
     r.append(el("b",e.stage+" · "+(e.proof||"self-reported")),el("div",e.at.slice(0,16).replace("T"," ")+" UTC","mut"),a(e.url,e.url));return r}),"Nothing recorded yet");
   const card=x=>{const r=el("div",null,"row");r.append(a(x.url,x.title),el("div",x.worker+" · "+x.note,"mut"));

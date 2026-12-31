@@ -1,0 +1,42 @@
+name: Apex Worker (x402 API)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**", "wrangler.jsonc", ".github/workflows/worker.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Unit tests
+        run: node --test worker/test.mjs
+      - name: Protocol check against the real Base Sepolia facilitator (no funds)
+        run: |
+          mkdir /tmp/interop && cp worker/*.js worker/interop.mjs worker/package.json /tmp/interop/
+          cd /tmp/interop
+          npm install --no-save --ignore-scripts --silent @x402/core@2.35.0 @x402/evm@2.35.0 viem
+          node interop.mjs
+  production:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: https://apex-ai.malikjuttraja.workers.dev
+    steps:
+      - name: Wait for Cloudflare's build, then check the live Worker
+        run: |
+          for i in $(seq 1 24); do
+            body=$(curl -s "$URL/api/health" || true)
+            case "$body" in *'"ok":true'*) break;; esac
+            sleep 15
+          done
+          echo "health: $body"
+          echo "$body" | grep -q '"ok":true'
+          code=$(curl -s -o /tmp/route.json -w '%{http_code}' -X POST "$URL/api/route" -d '{}')
+          echo "unpaid POST /api/route: $code $(cat /tmp/route.json)"
+          [ "$code" = 402 ] || [ "$code" = 503 ]
+          [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$URL/")" = 200 ]
