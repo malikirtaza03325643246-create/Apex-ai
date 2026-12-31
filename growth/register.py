@@ -15,7 +15,7 @@ DIRECTORIES = {
     "agent402": ("https://agent402.tools/api/index/register", {"origin": ORIGIN}),
     "x402dash": ("https://api.x402dash.com/v1/register", {"url": ROUTE}),
     "x402directory": ("https://x402directory.com/api/x402/list", {
-        "url": ROUTE, "name": NAME, "description": TEXT, "category": "developer-tools"}),
+        "url": ROUTE, "name": NAME, "description": TEXT, "category": "developer"}),
 }
 
 def submit(url, body, opener=urllib.request.urlopen):
