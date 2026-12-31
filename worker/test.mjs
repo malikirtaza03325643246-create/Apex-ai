@@ -24,14 +24,19 @@ test("unpaid request gets 402 with requirements", async () => {
   assert.equal(need.extensions.bazaar.info.input.method, "POST");
   assert.equal(need.extensions.bazaar.info.input.bodyType, "json");
 });
-test("x402 discovery manifest and OpenAPI are served", async () => {
+test("Agent402 discovery manifest matches x402 v2 seller schema", async () => {
   const manifest = await handle(new Request("https://x/.well-known/x402"), env);
   assert.equal(manifest.status, 200);
-  assert.deepEqual((await manifest.json()).resources, ["https://x/api/route"]);
+  const doc = await manifest.json();
+  assert.equal(doc.x402Version, 2);
+  assert.equal(doc.resources[0].resource, "https://x/api/route");
+  assert.equal(doc.resources[0].method, "POST");
+  assert.equal(doc.resources[0].accepts[0].network, "eip155:84532");
+  assert.equal(doc.resources[0].accepts[0].payTo, env.X402_PAY_TO);
   const spec = await handle(new Request("https://x/openapi.json"), env);
   assert.equal(spec.status, 200);
-  const doc = await spec.json();
-  assert.equal(doc.paths["/api/route"].post["x-payment-info"].price.amount, "0.001");
+  const openapi = await spec.json();
+  assert.equal(openapi.paths["/api/route"].post["x-payment-info"].price.amount, "0.001");
 });
 test("no receiving address means no charge and no service", async () =>
   assert.equal((await handle(post({ "PAYMENT-SIGNATURE": pay }), {})).status, 503));
