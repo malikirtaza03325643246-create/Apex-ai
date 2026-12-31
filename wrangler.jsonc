@@ -3,7 +3,7 @@
   "name": "apex-ai",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "site", "binding": "ASSETS", "run_worker_first": ["/api", "/api/*", "/openapi.json", "/.well-known/x402"] },
+  "assets": { "directory": "site", "binding": "ASSETS", "run_worker_first": ["/api", "/api/*", "/openapi.json", "/.well-known/x402", "/.well-known/x402.json"] },
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "keep_vars": true,
   // Public receiving address and explicitly approved Base mainnet payment network.
