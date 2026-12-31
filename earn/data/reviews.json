@@ -218,5 +218,10 @@
     "verdict": "skip",
     "reason": "Requires paying software or submission fees and electricity for a $1 contest, involving out-of-pocket costs and potential scam-like exploitation.",
     "draft": ""
+  },
+  "https://weworkremotely.com/remote-jobs/halo-collar-customer-support-agent?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs": {
+    "verdict": "check",
+    "reason": "Location eligibility for candidates based in Pakistan is not specified in the snippet and requires verification.",
+    "draft": "Hello Halo Collar Team,\n\nI am interested in the Customer Support Agent position. I bring experience in [RELEVANT EXPERIENCE] and skills in [RELEVANT SKILLS]. Could you please confirm if applicants residing in Pakistan are eligible for this remote role?\n\nThank you for your time and consideration.\n\nBest regards,\n[MY NAME]"
   }
 }

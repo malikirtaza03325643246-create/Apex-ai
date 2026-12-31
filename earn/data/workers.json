@@ -4,7 +4,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -18,7 +18,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 1 leads",
+    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Remote OK jobs": {
@@ -26,14 +26,14 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -63,13 +63,6 @@
       {
         "title": "Meridial Urdu Language Specialist",
         "url": "https://job-boards.greenhouse.io/agency/jobs/4660048101",
-        "note": "page loads; open status unconfirmed",
-        "comments": 0,
-        "usd": null
-      },
-      {
-        "title": "micro1 Urdu Transcription",
-        "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
         "note": "page loads; open status unconfirmed",
         "comments": 0,
         "usd": null
@@ -159,55 +152,63 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 17 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "status": "ok, 16 leads",
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Jobicy jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
-    "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "leads": [
+      {
+        "title": "Halo Collar: Customer Support Agent",
+        "url": "https://weworkremotely.com/remote-jobs/halo-collar-customer-support-agent?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs",
+        "note": "via We Work Remotely; location signal from public RSS, verify Pakistan eligibility",
+        "comments": 0,
+        "usd": null
+      }
+    ],
+    "status": "ok, 1 leads",
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Opire bounties": {
-    "fails": 1,
+    "fails": 0,
     "leads": [
       {
         "title": "research implementation for Windows",
@@ -217,7 +218,7 @@
         "usd": 42.0
       }
     ],
-    "status": "retrying next run; 1 consecutive failures (HTTPError 403)",
-    "last_success": "2026-12-30T18:55:56.749694+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2026-12-31T07:33:00.423067+00:00"
   }
 }

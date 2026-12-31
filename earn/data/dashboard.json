@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-31 02:36 UTC",
-  "last_ok": "2026-12-31 02:36 UTC",
+  "updated": "2026-12-31 07:33 UTC",
+  "last_ok": "2026-12-31 07:33 UTC",
   "counts": {
-    "opportunities discovered": 53,
-    "AI-screened as apply/check (not verified eligible)": 34,
-    "application drafts prepared": 34,
+    "opportunities discovered": 54,
+    "AI-screened as apply/check (not verified eligible)": 35,
+    "application drafts prepared": 35,
     "applications submitted": 1,
     "accepted": 0,
     "tasks completed": 0,
@@ -58,17 +58,6 @@
       "verdict": "apply",
       "reason": "Remote Urdu Language Specialist contract position based in Pakistan paying $8–$65/hr.",
       "draft": "I am submitting my application for the Urdu Language Specialist role. I bring deep Urdu linguistic knowledge, cultural context, and experience in [RELEVANT_FIELD]. I am equipped with a secure workstation and accurate analytical skills to review and refine AI-generated content.",
-      "paid": false,
-      "has_task_brief": false
-    },
-    {
-      "url": "https://jobs.micro1.ai/post/52e9965d-1d1d-4d85-b958-c020d7886867",
-      "title": "micro1 Urdu Transcription",
-      "note": "page loads; open status unconfirmed",
-      "worker": "Pakistan listings",
-      "verdict": "check",
-      "reason": "Urdu transcription role relevant to Pakistan residents. Check open status, eligibility, and payment details.",
-      "draft": "I am interested in the Urdu Transcription Expert role. I am fluent in Urdu with experience in [INSERT TRANSCRIPTION EXPERIENCE]. I deliver accurate transcriptions efficiently. Please confirm if the position is currently active and share the next steps.",
       "paid": false,
       "has_task_brief": false
     },
@@ -205,6 +194,17 @@
       "has_task_brief": false
     },
     {
+      "url": "https://weworkremotely.com/remote-jobs/halo-collar-customer-support-agent?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs",
+      "title": "Halo Collar: Customer Support Agent",
+      "note": "via We Work Remotely; location signal from public RSS, verify Pakistan eligibility",
+      "worker": "We Work Remotely jobs",
+      "verdict": "check",
+      "reason": "Location eligibility for candidates based in Pakistan is not specified in the snippet and requires verification.",
+      "draft": "Hello Halo Collar Team,\n\nI am interested in the Customer Support Agent position. I bring experience in [RELEVANT EXPERIENCE] and skills in [RELEVANT SKILLS]. Could you please confirm if applicants residing in Pakistan are eligible for this remote role?\n\nThank you for your time and consideration.\n\nBest regards,\n[MY NAME]",
+      "paid": false,
+      "has_task_brief": false
+    },
+    {
       "url": "https://github.com/radumarias/rencfs/issues/3",
       "title": "research implementation for Windows",
       "note": "via Opire; Stripe payout, check Pakistan support first",
@@ -218,19 +218,19 @@
   ],
   "workers": {
     "GitHub bounties": "ok, 0 leads",
-    "Remotive jobs": "ok, 1 leads",
+    "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
     "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 0 leads",
-    "Pakistan listings": "ok, cached 17 leads; not due (interval 6:00:00)",
+    "Pakistan listings": "ok, 16 leads",
     "Jobicy jobs": "ok, 0 leads",
     "Himalayas jobs": "ok, 0 leads",
     "Frantic bounties": "ok, 0 leads",
     "MoltJobs funded jobs": "ok, 0 leads",
     "Dealwork jobs": "ok, 0 leads",
-    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Opire bounties": "retrying next run; 1 consecutive failures (HTTPError 403)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "We Work Remotely jobs": "ok, 1 leads",
+    "Working Nomads jobs": "ok, 0 leads",
+    "Opire bounties": "ok, 1 leads",
+    "AI reviewer": "ok, reviewed 1 (gemini)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",
@@ -315,7 +315,7 @@
     "gemini": {
       "detail": "gemini-3.6-flash",
       "ok": true,
-      "at": "2026-12-30 22:15 UTC",
+      "at": "2026-12-31 07:33 UTC",
       "configured": true
     },
     "groq": {
