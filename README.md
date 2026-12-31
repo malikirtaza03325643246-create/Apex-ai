@@ -39,9 +39,9 @@ Worker variables (Cloudflare dashboard, Settings > Variables; `keep_vars` preser
 | Variable | Value |
 |---|---|
 | `X402_PAY_TO` | your public `0x` address. Without it the route answers 503 |
-| `X402_NETWORK` | leave unset for Base Sepolia testnet; `base` for real USDC |
+| `X402_NETWORK` | `base` for Base mainnet (live configuration) |
 
-Go-live checklist: 1) set `X402_PAY_TO`; 2) `/api/health` shows `receivingAddressSet: true`; 3) set `X402_NETWORK=base`; 4) make one real paid call from a separate buyer wallet and record its transaction with Apex Earn stage `received_usdc`; 5) list the service where x402 buyers search. Mainnet uses the PayAI facilitator (1,000 free credits per receiving wallet, then settlement stops until topped up). There are no customers yet.
+Live status: `X402_PAY_TO` is configured; `X402_NETWORK=base`; `/api/health` reports `eip155:8453`, `testnet:false`, and `receivingAddressSet:true`. Buyer discovery: `/openapi.json` and `/.well-known/x402` are published. Next: register the endpoint in x402 directories and obtain the first successful buyer payment. Mainnet uses the PayAI facilitator; its free-credit allowance is limited and settlement can stop when exhausted. No customer payment is verified yet.
 
 ## Public repository
 
