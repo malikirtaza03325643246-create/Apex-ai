@@ -79,9 +79,7 @@ def prepare(
 
 def prepare_code(*, url: str, solution: str, acceptance_check: str,
                  eligibility: dict[str, Any], output_dir: str | Path, runner=None) -> dict[str, Any]:
-    """Run task code against acceptance checks in the locked-down sandbox.
-    Persist source only after successful execution; this does not submit a PR.
-    """
+    """Run task code in the locked-down sandbox and persist only passing source."""
     result = {"url": url, "status": "blocked", "reason": "", "file": "", "sha256": ""}
     if not isinstance(url, str) or not url.startswith("https://"):
         result["reason"] = "Invalid task URL."
