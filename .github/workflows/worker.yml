@@ -42,7 +42,6 @@ jobs:
         run: |
           for i in $(seq 1 24); do
             body=$(curl -s "$URL/api/health" || true)
-            # wait until the new routes answer, not just any earlier deployment
             if curl -s "$URL/api" | grep -q '"available":true' &&
                [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page")" = 404 ]; then break; fi
             sleep 15
@@ -59,3 +58,10 @@ jobs:
           curl -s "$URL/api" | tee /tmp/api.json; echo
           grep -q '"protocol":"x402 v2"' /tmp/api.json
           code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page"); echo "unknown page: $code"; [ "$code" = 404 ]
+      - name: Register Apex AI on Agent402 free index (no payment)
+        run: |
+          response=$(curl --fail-with-body -sS -X POST https://agent402.tools/api/index/register \
+            -H 'content-type: application/json' \
+            -d '{"origin":"https://apex-ai.malikjuttraja.workers.dev"}')
+          echo "$response"
+          echo "$response" | grep -Eiq '"(ok|success|registered|seller)"'
