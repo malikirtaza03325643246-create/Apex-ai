@@ -5,6 +5,9 @@
 <h1>Apex route optimiser API</h1>
 <p>Send 3 to 100 points, get a shorter round trip from the first point. It is a heuristic (nearest neighbour and 2-opt): good routes, not proven optimal.</p>
 <p><b>Live network:</b> Base mainnet (<code>eip155:8453</code>). <b>Price:</b> 0.001 USDC per successful call, paid with x402 v2. This is a real-money endpoint. A buyer wallet must approve each payment; use a strict spending cap. <a href="/api">/api</a> and <a href="/api/health">/api/health</a> expose the live network and availability.</p>
+<h2>Find and list this API</h2>
+<p>Machine-readable discovery: <a href="https://apex-ai.malikjuttraja.workers.dev/openapi.json">OpenAPI</a> · <a href="https://apex-ai.malikjuttraja.workers.dev/.well-known/x402">x402 manifest</a>.</p>
+<p>Seller directory registration: <a href="https://www.x402scan.com/resources/register">x402scan — add this endpoint</a>. The registry may request a wallet ownership/sign-in signature; approve only the registration message, never a token transfer. Listing is not yet confirmed.</p>
 <h2>Without paying</h2>
 <pre>curl -i -X POST https://apex-ai.malikjuttraja.workers.dev/api/route</pre>
 <p>returns <code>402</code> with the payment requirements.</p>
