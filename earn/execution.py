@@ -76,3 +76,45 @@ def prepare(
     result.update(status="ready_for_review", reason=str(drafted.get("reason", ""))[:240],
                   file=name, sha256=digest, model=str(drafted.get("model", ""))[:80])
     return result
+
+def prepare_code(*, url: str, solution: str, acceptance_check: str,
+                 eligibility: dict[str, Any], output_dir: str | Path, runner=None) -> dict[str, Any]:
+    """Run task code against acceptance checks in the locked-down sandbox.
+    Persist source only after successful execution; this does not submit a PR.
+    """
+    result = {"url": url, "status": "blocked", "reason": "", "file": "", "sha256": ""}
+    if not isinstance(url, str) or not url.startswith("https://"):
+        result["reason"] = "Invalid task URL."
+        return result
+    if not isinstance(eligibility, dict) or eligibility.get("eligible") != "YES":
+        result["reason"] = "Eligibility is not explicitly YES; code was not executed."
+        return result
+    try:
+        import code_runner
+        check = code_runner.run_python(solution, acceptance_check, runner=runner)
+    except Exception as exc:
+        result["reason"] = f"Code runner unavailable: {type(exc).__name__}"
+        return result
+    if not check["passed"]:
+        result["reason"] = f"Code checks {check['status']}: {check['detail']}"[:240]
+        return result
+    body = ("# Verified task code\n\n## solution.py\n\n```python\n" + solution +
+            "\n```\n\n## check.py\n\n```python\n" + acceptance_check + "\n```\n")
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    name = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16] + "-code.md"
+    folder = Path(output_dir)
+    folder.mkdir(parents=True, exist_ok=True)
+    destination = folder / name
+    fd, temp_name = tempfile.mkstemp(prefix=".apex-code-", suffix=".tmp", dir=str(folder))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(body)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, destination)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+    result.update(status="code_verified_for_review", reason=check["detail"][:240],
+                  file=name, sha256=digest, checks="PASSED")
+    return result
