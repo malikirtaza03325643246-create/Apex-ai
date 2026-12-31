@@ -18,7 +18,7 @@ jobs:
         run: |
           git fetch origin gh-pages
           git worktree add /tmp/pages origin/gh-pages
-          cp site/*.html /tmp/pages/
+          cp -a site/. /tmp/pages/
           cd /tmp/pages
           git config user.name apex-earn
           git config user.email apex-earn@users.noreply.github.com
