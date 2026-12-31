@@ -127,6 +127,14 @@ function paymentRequired(request, env, error) {
 
 export async function handle(request, env, fetcher = fetch) {
   const { pathname } = new URL(request.url);
+  if (request.method === "GET" && pathname === "/.well-known/x402.json") {
+    const origin = new URL(request.url).origin;
+    return reply(200, { x402Version: 2, resources: [{
+      url: new URL("/api/route", origin).href,
+      description: "Optimise a round-trip route through 3-100 two-dimensional stops. Returns visit order and route lengths using nearest-neighbour plus bounded 2-opt. Not road routing.",
+      accepts: [requirements(env)]
+    }] });
+  }
   if (request.method === "GET" && pathname === "/.well-known/x402") {
     const origin = new URL(request.url).origin;
     return reply(200, { x402Version: 2, resources: [{
@@ -201,6 +209,6 @@ export async function handle(request, env, fetcher = fetch) {
 
 export default {
   fetch(request, env) {
-    return /^(?:\/api(?:\/|$)|\/openapi\.json$|\/.well-known\/x402$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
+    return /^(?:\/api(?:\/|$)|\/openapi\.json$|\/.well-known\/x402(?:\.json)?$)/.test(new URL(request.url).pathname) ? handle(request, env) : env.ASSETS.fetch(request);
   },
 };
