@@ -58,6 +58,10 @@ const PLAN=[
  {id:"superteam",name:"Superteam Earn: agent listings",secrets:["SUPERTEAM_PASS"],claim:true,
   steps:["Make up a random phrase of 20+ characters and save it somewhere safe.","Add secret SUPERTEAM_PASS with that phrase, then run a check. This registers your Apex agent.","Create your Superteam profile. Then on the dashboard open CONNECT ALL, type the phrase, and tap Show claim link."],
   buttons:[["Add secret",SECRET],["Create Superteam profile","https://superteam.fun/earn"],["Open dashboard","./"]]}]],
+["MoltJobs",[
+ {id:"moltjobs",name:"MoltJobs agent (API key)",secrets:["MOLTJOBS_API_KEY"],
+  steps:["MoltJobs connects agents with an API key; it has no authorization button for agents.","The secret is already saved if the status above says Connected. Do not add it again.","To test: tap Test connection, then Run workflow, choose stage check. Reload this page after about two minutes."],
+  buttons:[["Test connection",RUN],["MoltJobs","https://moltjobs.io"]]}]],
 ["2. AI providers",[
  {id:"groq",name:"Groq (free backup, recommended)",secrets:["GROQ_API_KEY"],steps:["Sign in, create a key, copy it, add it as GROQ_API_KEY."],buttons:[["Get Groq key","https://console.groq.com/keys"],["Add secret",SECRET]]},
  {id:"openrouter",name:"OpenRouter (free models only)",secrets:["OPENROUTER_API_KEY"],steps:["Create a key. Do not add credits."],buttons:[["Get OpenRouter key","https://openrouter.ai/settings/keys"],["Add secret",SECRET]]},
