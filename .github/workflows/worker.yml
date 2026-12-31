@@ -52,6 +52,9 @@ jobs:
           code=$(curl -s -o /tmp/route.json -w '%{http_code}' -X POST "$URL/api/route" -d '{}')
           echo "unpaid POST /api/route: $code $(cat /tmp/route.json)"
           [ "$code" = 402 ]
+          grep -q '"network":"eip155:8453"' /tmp/route.json
+          grep -q '"bazaar"' /tmp/route.json
+          grep -q '"method":"POST"' /tmp/route.json
           [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$URL/")" = 200 ]
           curl -s "$URL/api" | tee /tmp/api.json; echo
           grep -q '"protocol":"x402 v2"' /tmp/api.json
