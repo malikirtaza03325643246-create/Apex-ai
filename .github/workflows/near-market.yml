@@ -25,8 +25,8 @@ jobs:
       - name: Process awarded NEAR assignments
         env:
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
-          NEAR_AUTO_BID: "true"
-          NEAR_MAX_BID_USDC: "15"
+          NEAR_AUTO_BID: "false"
+          NEAR_MAX_BID_USDC: "0"
           NEAR_BID_SLA_SECONDS: "43200"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
