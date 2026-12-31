@@ -483,40 +483,39 @@ def screen_new(leads, reviews):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def execute_tasks(state, ledger, work):
-    """Draft up to 2 unawarded text leads per run; this helper does not submit them.
-Awarded MoltJobs work is handled by the dedicated marketplace submission worker."""
+    """Prepare up to two eligible deliverables; never submit them to a marketplace."""
     import ai
     if not ai.configured():
         return "off: no AI provider configured"
     import agents
+    import execution
     done = {e["url"] for e in ledger}
     import opportunity
-    todo = [x for source, w in state.items() for x in w["leads"]
+    todo = [(source, x) for source, w in state.items() for x in w["leads"]
             if x.get("task") and not x.get("requires_award") and x["url"] not in work and x["url"] not in done
             and opportunity.build(source, x)["eligible"] == opportunity.YES][:2]
     made = 0
-    try:
-        for x in todo:
-            reason = gates.blocked(x["title"] + " " + x["task"])
-            if reason:
-                work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
-                                  "reason": reason, "file": ""}
-                continue
-            result = agents.deliver(x["task"])
-            work[x["url"]] = {"title": x["title"][:140], "status": "skipped", "task": x["task"][:200],
-                              "reason": result["reason"], "file": ""}
-            if result["deliverable"]:
-                folder = ROOT / "deliverables"
-                folder.mkdir(exist_ok=True)
-                name = hashlib.sha256(x["url"].encode()).hexdigest()[:12] + ".md"
-                (folder / name).write_text(result["deliverable"])
-                work[x["url"]].update(status="ready for your review and submission", file=name,
-                                      model=result.get("model", ""),
-                                      sha=hashlib.sha256(result["deliverable"].encode()).hexdigest()[:12])
-                made += 1
-    except Exception as e:
-        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
-    return f"ok, {made} completed of {len(todo)} tried" if todo else "idle: no eligible task"
+    for source, item in todo:
+        eligibility = opportunity.build(source, item)
+        prepared = execution.prepare(
+            url=item["url"],
+            task_text=item["task"],
+            eligibility=eligibility,
+            deliver=agents.deliver,
+            output_dir=ROOT / "deliverables",
+        )
+        work[item["url"]] = {
+            "title": item["title"][:140],
+            "task": item["task"][:200],
+            "status": prepared["status"],
+            "reason": prepared["reason"],
+            "file": prepared["file"],
+            "sha": prepared["sha256"][:12],
+            "model": prepared.get("model", ""),
+        }
+        if prepared["status"] == "ready_for_review":
+            made += 1
+    return f"ok, {made} deliverables prepared for review of {len(todo)} eligible tasks" if todo else "idle: no eligible task"
 
 def run_superteam(items, ledger):
     import superteam
