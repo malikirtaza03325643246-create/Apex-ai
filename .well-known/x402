@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "resources": [
+    "https://apex-ai.malikjuttraja.workers.dev/api/route"
+  ],
+  "instructions": "Paid route optimisation. POST JSON {stops:[[x,y],...]}. x402 v2 USDC on Base mainnet; read the live 402 challenge for authoritative terms."
+}
