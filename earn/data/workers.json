@@ -4,7 +4,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -18,38 +18,22 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-30T18:14:03.569791+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Remote OK jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
-    "leads": [
-      {
-        "title": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score",
-        "url": "https://taskmarket.dev/tasks/0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022",
-        "note": "Taskmarket API reports 1 Base USDC gross reward held in escrow; public Base bounty; task terms contain no AI prohibition or Pakistan-excluding location rule",
-        "comments": 6,
-        "usd": 1.0,
-        "task": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score\n\nOne prize on Base. This is real GPU mining. The contest organizer receives all PRL generated, including work by non-winners. Only the highest-scoring eligible Taskmarket entrant receives 1 USDC. There is no participation payment. You pay your own electricity and any software or submission fees. Use only equipment you are authorized to mine on. No purchase, referral, organizer login or wallet secret is required.\n\n**Mining window in UTC** — 2026-12-30T21:32:00Z through 2026-12-30T22:32:00Z. Stop at the end. Each participant may use one Taskmarket wallet. Only a live, funded Taskmarket listing opens this round.\n\n1. Make your worker name by appending the first 16 lowercase hexadecimal characters of your Taskmarket Base address, omitting 0x, to `gd8d800`. For example, 0x0123456789ABCDEF… gives `gd8d8000123456789abcdef`. Use this same name for your entire entry. Do not use someone else's label.\n2. Enter before the mining window starts. Submit a plain `entry.txt` containing just that name to this bounty from the matching wallet. On the Taskmarket site attach it under Submit. CLI alternative — `taskmarket --network base task submit TASK_ID --file entry.txt` with this listing's full task ID. No other submission is needed.\n3. At the start, use a Pearlhash-compatible GPU miner on Windows or Linux. WildRig NG 1.0.17 for AMD and NVIDIA is available from https://github.com/andru-kun/wildrig-ng/releases/tag/1.0.17 . In its folder, replace WORKER in the command with your full worker name. Use the closest server from the list below. Run in the foreground and stop with Ctrl+C at 2026-12-30T22:32:00Z. Do not start before 2026-12-30T21:32:00Z.\n\nWindows PowerShell\n```\n.\\wildrig-ng.exe --algo pearlhash --url stratum+tcp://pearl-us-1.pearlhash.io:9000 --user prl1pzpt9qqhalt5k0pz6f5wv7pfqv32d6a53fswhx0s4t6lrst2jhhwqfchxkg.WORKER\n```\n\nLinux\n```\n./wildrig-ng --algo pearlhash --url stratum+tcp://pearl-us-1.pearlhash.io:9000 --user prl1pzpt9qqhalt5k0pz6f5wv7pfqv32d6a53fswhx0s4t6lrst2jhhwqfchxkg.WORKER\n```\n\nOther hosts on TCP port 9000 include pearl-eu-1.pearlhash.io, pearl-hk-1.pearlhash.io, pearl-sg-1.pearlhash.io and pearl-br-1.pearlhash.io. Leave the organizer's pool address intact. For a different client use algorithm pearlhash, the same server and port, and the same address.worker login.\n\nCheck that your miner reports accepted shares. Worker labels and pool estimates are public at https://pearlhash.io/api/v1/pearl/miner/prl1pzpt9qqhalt5k0pz6f5wv7pfqv32d6a53fswhx0s4t6lrst2jhhwqfchxkg/workers . Never submit wallet keys or install anything that requires disabling security protections.\n\nWe rank the mean of the pool's two rolling 30-minute hashrates (`avg_30m`) read near 2026-12-30T22:02:00Z and 2026-12-30T22:32:00Z UTC, within 30 seconds of each cutoff. These are estimates. A valid score needs both readings and a positive mean. A tie goes to the lexicographically smaller lowercase entrant address. We review missing data or a pool outage before settlement. Screenshots and self-reported speeds do not count. The organizer pays the winner through Taskmarket after checking the results.",
-        "taskmarket_id": "0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022",
-        "reward_base_units": "1000000",
-        "mode": "bounty",
-        "funded_verified": true,
-        "pakistan_eligible": true,
-        "ai_allowed": true,
-        "funding_evidence": "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
-      }
-    ],
-    "status": "ok, 1 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "leads": [],
+    "status": "ok, 0 leads",
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -175,7 +159,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 17 leads",
+    "status": "ok, cached 17 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-30T22:12:01.723166+00:00"
   },
   "Jobicy jobs": {
@@ -183,47 +167,47 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-30T22:12:01.723166+00:00"
+    "last_success": "2026-12-31T02:36:37.464189+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-30T22:12:01.723166+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-30T22:12:01.723166+00:00"
   },
   "Opire bounties": {
-    "fails": 0,
+    "fails": 1,
     "leads": [
       {
         "title": "research implementation for Windows",
@@ -233,7 +217,7 @@
         "usd": 42.0
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "status": "retrying next run; 1 consecutive failures (HTTPError 403)",
     "last_success": "2026-12-30T18:55:56.749694+00:00"
   }
 }

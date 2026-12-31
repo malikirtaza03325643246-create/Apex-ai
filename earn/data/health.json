@@ -1,7 +1,7 @@
 {
-  "last_ok": "2026-12-30 22:15 UTC",
+  "last_ok": "2026-12-31 02:36 UTC",
   "ai_failed": false,
-  "executor": "ok, 0 completed of 1 tried",
+  "executor": "idle: no eligible task",
   "told": [],
   "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
   "frantic": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",

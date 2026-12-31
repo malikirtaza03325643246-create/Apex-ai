@@ -17,23 +17,6 @@
     "eligible": "UNKNOWN"
   },
   {
-    "source": "Taskmarket Base",
-    "task_id": "0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022",
-    "url": "https://taskmarket.dev/tasks/0x708ab1fdb5c4c9748735defc07902ecd5de7f72e872ee1f5d338a009d13f3022",
-    "title": "# GPU contest 01 · 1 USDC to the top one-hour Pearlhash score",
-    "reward_usd": 1.0,
-    "deadline": "",
-    "funded": "YES",
-    "pakistan": "YES",
-    "ai_allowed": "YES",
-    "human_action": "NO",
-    "blocker": "",
-    "payout": "",
-    "submission": "",
-    "funding_evidence": "",
-    "eligible": "YES"
-  },
-  {
     "source": "Pakistan listings",
     "task_id": "",
     "url": "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk",
