@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex route API</title>
+<style>body{font:16px/1.5 system-ui;max-width:42rem;margin:auto;padding:16px}pre{overflow:auto;background:#8882;padding:12px;border-radius:8px}</style>
+<h1>Apex route optimiser API</h1>
+<p>Send 3 to 100 points, get a shorter round trip from the first point. It is a heuristic (nearest neighbour and 2-opt): good routes, not proven optimal.</p>
+<p><b>Price:</b> 0.001 USDC per call, paid with x402 v2. <a href="/api">/api</a> says which network is live and whether the service is available. On a test network no real money moves.</p>
+<h2>Without paying</h2>
+<pre>curl -i -X POST https://apex-ai.malikjuttraja.workers.dev/api/route</pre>
+<p>returns <code>402</code> with the payment requirements.</p>
+<h2>Paying from JavaScript</h2>
+<pre>// npm i @x402/fetch@2 @x402/evm@2 viem
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { privateKeyToAccount } from "viem/accounts";
+
+// your own wallet key, from your own secret store; it never leaves your machine
+const client = new x402Client()
+  .register("eip155:8453", new ExactEvmScheme(privateKeyToAccount(process.env.BUYER_KEY)))
+  .registerPolicy((v, options) => options.filter((o) => BigInt(o.amount) &lt;= 1000n)); // spending cap
+const pay = wrapFetchWithPayment(fetch, client);
+const res = await pay("https://apex-ai.malikjuttraja.workers.dev/api/route", {
+  method: "POST", body: JSON.stringify({ stops: [[0,0],[10,10],[10,0],[0,10]] }) });
+console.log(await res.json());</pre>
+<p>Use <code>eip155:84532</code> while <a href="/api">/api</a> shows the testnet.</p>
+<p>A request with bad input is refused before payment. No answer is returned without a settlement transaction. 30 requests per minute.</p>
+</html>

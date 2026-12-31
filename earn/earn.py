@@ -728,6 +728,14 @@ def stages(state, ledger, seen, reviews):
             "USDC transfers confirmed": len(chain),
             "USDC received net": f"{totals(ledger)['crypto received (USDC, chain-checked)']:.2f}"}
 
+def lifecycle(state, ledger, seen, reviews):
+    s = stages(state, ledger, seen, reviews)
+    paid = len({x["url"] for x in ledger if x["stage"] == "received"})
+    return {"DISCOVERED": s["discovered"], "VERIFIED": s["eligibility verified"], "CLAIMED": s["awards"],
+            "IN_PROGRESS": s["work started"], "SUBMITTED": s["deliverables submitted"], "ACCEPTED": s["submissions accepted"],
+            "PAYMENT_PENDING": len({x["url"] for x in ledger if x["stage"] == "approved"} - {x["url"] for x in ledger if x["stage"] == "received"}),
+            "PAID": paid}
+
 def dashboard(state, ledger, seen, reviews, ai_status, last_ok, work=None, paused=False):
     """Data the web dashboard reads."""
     done = {e["url"] for e in ledger}
@@ -785,6 +793,8 @@ def status(state, ledger, seen, reviews=None, ai_status="not run", last_ok="neve
     lines += ["", "## Eligibility of listed opportunities",
               "YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.",
               f"- YES: {totals_by['YES']} · NO: {totals_by['NO']} · UNKNOWN: {totals_by['UNKNOWN']}"]
+    lines += ["", "## Lifecycle", " · ".join(f"{k} {v}" for k, v in lifecycle(state, ledger, seen, reviews).items()),
+              "PAID counts recorded receipts; only the on-chain USDC line below is independently checked."]
     lines += ["", "## Earning stages"]
     lines += [f"- {k}: {v}" for k, v in stages(state, ledger, seen, reviews).items()]
     health = load("health.json", {})

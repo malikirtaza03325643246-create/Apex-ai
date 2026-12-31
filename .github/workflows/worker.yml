@@ -1,6 +1,9 @@
 name: Apex Worker (x402 API)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["worker/**", "wrangler.jsonc", ".github/workflows/worker.yml"]
   push:
     branches: [main]
     paths: ["worker/**", "wrangler.jsonc", ".github/workflows/worker.yml"]
@@ -14,7 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Unit tests
         run: node --test worker/test.mjs
-      - name: Protocol check against the real Base Sepolia facilitator (no funds)
+      - name: Protocol check against the real facilitators, testnet and mainnet (empty wallets)
         run: |
           mkdir /tmp/interop && cp worker/*.js worker/interop.mjs worker/package.json /tmp/interop/
           cd /tmp/interop
@@ -22,6 +25,7 @@ jobs:
           node interop.mjs
   production:
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -40,3 +44,5 @@ jobs:
           echo "unpaid POST /api/route: $code $(cat /tmp/route.json)"
           [ "$code" = 402 ] || [ "$code" = 503 ]
           [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$URL/")" = 200 ]
+          curl -s "$URL/api" | tee /tmp/api.json; echo
+          grep -q '"protocol":"x402 v2"' /tmp/api.json

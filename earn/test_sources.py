@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
-import earn, moltjobs
+import earn, moltjobs, opportunity
 
 class Connection(unittest.TestCase):
     def test_states(self):
@@ -41,6 +41,18 @@ class Stages(unittest.TestCase):
         row = earn.stages({}, [{"url": "u", "stage": "submitted", "gross": "0", "fee": "0", "currency": "USD"}], {}, {})
         self.assertEqual(row["USDC transfers confirmed"], 0)
         self.assertEqual(row["USDC received net"], "0.00")
+
+class Gates(unittest.TestCase):
+    def test_all_four_gates_are_needed(self):
+        row = {"human_action": "NO", "funded": "YES", "pakistan": "YES", "ai_allowed": "YES", "settlement": "YES"}
+        self.assertEqual(opportunity.verdict(row), "YES")
+        for gate in ("funded", "pakistan", "ai_allowed", "settlement"):
+            self.assertEqual(opportunity.verdict({**row, gate: "UNKNOWN"}), "UNKNOWN", gate)
+            self.assertEqual(opportunity.verdict({**row, gate: "NO"}), "NO", gate)
+
+    def test_pending_is_not_paid(self):
+        row = earn.lifecycle({}, [{"url": "u", "stage": "approved", "gross": "5", "fee": "0", "currency": "USD"}], {}, {})
+        self.assertEqual((row["PAYMENT_PENDING"], row["PAID"]), (1, 0))
 
 if __name__ == "__main__":
     unittest.main()

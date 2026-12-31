@@ -8,7 +8,8 @@ PLATFORM_FACTS = {
     "near": {"pakistan": NO, "ai_allowed": YES, "payout": "NEAR network, not Base USDC",
              "submission": "disabled under Base-USDC-only policy", "funding_evidence": "payment is held at award, not before"},
     "MoltJobs funded jobs": {"funded": YES, "ai_allowed": YES, "payout": "USDC on Base",
-                             "submission": "MoltJobs API", "funding_evidence": "listing is marked escrow-funded"},
+                             "submission": "MoltJobs API", "funding_evidence": "listing is marked escrow-funded", "settlement": YES},
+    "Taskmarket Base": {"settlement": YES, "payout": "USDC on Base"},
 }
 
 def build(source, item, task_id=""):
@@ -22,6 +23,8 @@ def build(source, item, task_id=""):
            "funded": YES if item.get("funded_verified") else facts.get("funded", UNKNOWN),
            "pakistan": YES if item.get("pakistan_eligible") else facts.get("pakistan", UNKNOWN),
            "ai_allowed": YES if item.get("ai_allowed") else facts.get("ai_allowed", UNKNOWN),
+           # a buyer acceptance step and a payment that can be checked
+           "settlement": YES if item.get("settlement_verified") else facts.get("settlement", UNKNOWN),
            "human_action": YES if blocker else (NO if item.get("task") else UNKNOWN), "blocker": blocker or "",
            "payout": facts.get("payout", ""), "submission": facts.get("submission", ""),
            "funding_evidence": facts.get("funding_evidence", "")}
@@ -29,9 +32,10 @@ def build(source, item, task_id=""):
     return row
 
 def verdict(row):
-    if row["human_action"] == YES or NO in (row["funded"], row["pakistan"], row["ai_allowed"]):
+    four = (row["funded"], row["pakistan"], row["ai_allowed"], row.get("settlement", UNKNOWN))
+    if row["human_action"] == YES or NO in four:
         return NO
-    if row["human_action"] == NO and {row["funded"], row["pakistan"], row["ai_allowed"]} == {YES}:
+    if row["human_action"] == NO and set(four) == {YES}:
         return YES
     return UNKNOWN
 
