@@ -4,7 +4,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -18,22 +18,22 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T02:36:37.464189+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Remote OK jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -152,7 +152,7 @@
         "usd": null
       }
     ],
-    "status": "ok, 16 leads",
+    "status": "ok, cached 16 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Jobicy jobs": {
@@ -160,32 +160,32 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 2:00:00)",
     "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T07:33:00.423067+00:00"
+    "last_success": "2026-12-31T09:15:54.767202+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
@@ -198,13 +198,13 @@
         "usd": null
       }
     ],
-    "status": "ok, 1 leads",
+    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-31T07:33:00.423067+00:00"
   },
   "Opire bounties": {
@@ -218,7 +218,7 @@
         "usd": 42.0
       }
     ],
-    "status": "ok, 1 leads",
+    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
     "last_success": "2026-12-31T07:33:00.423067+00:00"
   }
 }

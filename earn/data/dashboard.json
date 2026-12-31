@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-31 07:33 UTC",
-  "last_ok": "2026-12-31 07:33 UTC",
+  "updated": "2026-12-31 09:16 UTC",
+  "last_ok": "2026-12-31 09:16 UTC",
   "counts": {
     "opportunities discovered": 54,
     "AI-screened as apply/check (not verified eligible)": 35,
@@ -218,19 +218,19 @@
   ],
   "workers": {
     "GitHub bounties": "ok, 0 leads",
-    "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "Remotive jobs": "ok, 1 leads",
     "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 0 leads",
-    "Pakistan listings": "ok, 16 leads",
+    "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
     "Jobicy jobs": "ok, 0 leads",
-    "Himalayas jobs": "ok, 0 leads",
+    "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
     "Frantic bounties": "ok, 0 leads",
     "MoltJobs funded jobs": "ok, 0 leads",
     "Dealwork jobs": "ok, 0 leads",
-    "We Work Remotely jobs": "ok, 1 leads",
-    "Working Nomads jobs": "ok, 0 leads",
-    "Opire bounties": "ok, 1 leads",
-    "AI reviewer": "ok, reviewed 1 (gemini)",
+    "We Work Remotely jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "AI reviewer": "ok, reviewed 0 (nothing new)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
     "Frantic submit": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",
@@ -311,6 +311,24 @@
       "file": ""
     }
   ],
+  "stages": {
+    "discovered": 54,
+    "eligibility verified": 0,
+    "funding verified": 0,
+    "bids pending": 3,
+    "awards": 0,
+    "work started": 0,
+    "deliverables submitted": 0,
+    "submissions accepted": 0,
+    "payments approved": 0,
+    "USDC transfers confirmed": 0,
+    "USDC received net": "0.00"
+  },
+  "sources": {
+    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 09:16 UTC)",
+    "MoltJobs feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
+    "Taskmarket feed": "26 open listed; no eligible countries on 26, no AI permission on 26, no escrow address on 26"
+  },
   "providers": {
     "gemini": {
       "detail": "gemini-3.6-flash",
