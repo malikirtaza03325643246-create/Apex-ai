@@ -1,4 +1,5 @@
 name: Apex Earn
+# Pushes to this workflow also trigger a fresh read-only opportunity scan.
 on:
   workflow_dispatch:
     inputs:
