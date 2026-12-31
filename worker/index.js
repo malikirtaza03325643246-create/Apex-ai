@@ -130,6 +130,32 @@ function paymentRequired(request, env, error) {
 
 export async function handle(request, env, fetcher = fetch) {
   const { pathname } = new URL(request.url);
+  if (request.method === "GET" && pathname === "/.well-known/x402")
+    return reply(200, { version: 1, resources: [new URL("/api/route", request.url).href],
+      instructions: "Paid route optimisation. POST JSON {stops:[[x,y],...]}. x402 v2 USDC on Base mainnet; read the live 402 challenge for authoritative terms." });
+  if (request.method === "GET" && pathname === "/openapi.json")
+    return reply(200, {
+      openapi: "3.1.0",
+      info: { title: "Apex Route Optimiser API", version: "1.0.0",
+        description: "Paid route-order optimisation for 3-100 two-dimensional points. Nearest-neighbour plus bounded 2-opt heuristic; not guaranteed globally optimal. x402 v2 USDC on Base mainnet." },
+      servers: [{ url: new URL("/", request.url).origin }],
+      paths: {
+        "/api/route": { post: {
+          operationId: "optimiseRoute", summary: "Optimise a round-trip route",
+          description: "The first point is the start and end. Payment is required before the result is delivered.",
+          "x-payment-info": { protocols: ["x402"], price: { mode: "fixed", currency: "USD", amount: "0.001" } },
+          requestBody: { required: true, content: { "application/json": { schema: {
+            type: "object", required: ["stops"], additionalProperties: false,
+            properties: { stops: { type: "array", minItems: 3, maxItems: 100,
+              items: { type: "array", minItems: 2, maxItems: 2, items: { type: "number" } } } }
+          }, example: { stops: [[0,0],[10,10],[10,0],[0,10]] } } } },
+          responses: { "200": { description: "Optimised route and settlement transaction." },
+            "402": { description: "x402 v2 payment required." }, "400": { description: "Invalid input; not charged." },
+            "429": { description: "Rate limited." }, "502": { description: "Payment facilitator unavailable." } }
+        } },
+        "/api/health": { get: { operationId: "health", security: [], responses: { "200": { description: "Live service status." } } } }
+      }
+    });
   if (pathname === "/api/health" && request.method === "GET")
     return reply(200, { ok: true, service: "apex-ai", version: env.CF_VERSION_METADATA?.id || null,
       x402: { network: network(env).id, testnet: network(env).testnet, priceBaseUnits: PRICE, receivingAddressSet: Boolean(payTo(env)) } });
