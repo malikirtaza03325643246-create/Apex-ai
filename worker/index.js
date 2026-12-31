@@ -102,7 +102,7 @@ export function describe(request, env) {
 
 function paymentRequired(request, env, error) {
   const body = { x402Version: 2, error,
-    resource: { url: request.url, description: "Shortest round trip through 3-100 points (POST {\\"stops\\": [[x, y], ...]})", mimeType: "application/json", serviceName: "Apex Route Optimiser", tags: ["routing", "route-optimisation", "logistics", "x402"] },
+    resource: { url: request.url, description: "Shortest round trip through 3-100 points; send JSON with a stops array", mimeType: "application/json", serviceName: "Apex Route Optimiser", tags: ["routing", "route-optimisation", "logistics", "x402"] },
     accepts: [requirements(env)],
     extensions: { bazaar: {
       info: {
