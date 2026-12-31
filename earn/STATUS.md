@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-31 17:46 UTC. Last successful search: 2026-12-31 17:46 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-31 22:49 UTC. Last successful search: 2026-12-31 22:49 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,23 +12,23 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
+| GitHub bounties | ok, 0 leads |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
+| Remote OK jobs | ok, 0 leads |
 | Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
-| Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
-| Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
-| MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
+| Jobicy jobs | ok, 0 leads |
+| Himalayas jobs | ok, 0 leads |
+| Frantic bounties | ok, 0 leads |
+| MoltJobs funded jobs | ok, 0 leads |
+| Dealwork jobs | ok, 0 leads |
 | We Work Remotely jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-31 17:46 UTC.
+Checked 2026-12-31 22:49 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
@@ -60,9 +60,9 @@ PAID counts recorded receipts; only the on-chain USDC line below is independentl
 - USDC received net: 0.00
 
 ## Sources checked
-- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 17:46 UTC)
+- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 22:49 UTC)
 - MoltJobs feed: 10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards
-- Taskmarket feed: 23 open listed; no eligible countries on 23, no AI permission on 23, no escrow address on 23
+- Taskmarket feed: 27 open listed; no eligible countries on 27, no AI permission on 27, no escrow address on 27
 
 ## Progress
 - opportunities discovered: 54
