@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-31 11:54 UTC. Last successful search: 2026-12-31 11:54 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2026-12-31 11:55 UTC. Last successful search: 2026-12-31 11:55 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -12,16 +12,16 @@ Check email and accounts for replies to recorded applications, and record the re
 ## Workers
 | Worker | Last run |
 |---|---|
-| GitHub bounties | ok, 0 leads |
+| GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, 0 leads |
+| Taskmarket Base | ok, cached 0 leads; not due (interval 0:05:00) |
 | Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Himalayas jobs | ok, 0 leads |
+| Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
 | Frantic bounties | ok, cached 0 leads; not due (interval 1:00:00) |
 | MoltJobs funded jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Dealwork jobs | ok, 0 leads |
+| Dealwork jobs | ok, cached 0 leads; not due (interval 0:30:00) |
 | We Work Remotely jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
 | Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
@@ -60,7 +60,7 @@ PAID counts recorded receipts; only the on-chain USDC line below is independentl
 - USDC received net: 0.00
 
 ## Sources checked
-- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 11:54 UTC)
+- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 11:55 UTC)
 - MoltJobs feed: 10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards
 - Taskmarket feed: 25 open listed; no eligible countries on 25, no AI permission on 25, no escrow address on 25
 
