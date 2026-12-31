@@ -21,6 +21,17 @@ test("unpaid request gets 402 with requirements", async () => {
   const need = JSON.parse(atob(res.headers.get("PAYMENT-REQUIRED")));
   assert.equal(need.accepts[0].network, "eip155:84532");
   assert.equal(need.accepts[0].payTo, env.X402_PAY_TO);
+  assert.equal(need.extensions.bazaar.info.input.method, "POST");
+  assert.equal(need.extensions.bazaar.info.input.bodyType, "json");
+});
+test("x402 discovery manifest and OpenAPI are served", async () => {
+  const manifest = await handle(new Request("https://x/.well-known/x402"), env);
+  assert.equal(manifest.status, 200);
+  assert.deepEqual((await manifest.json()).resources, ["https://x/api/route"]);
+  const spec = await handle(new Request("https://x/openapi.json"), env);
+  assert.equal(spec.status, 200);
+  const doc = await spec.json();
+  assert.equal(doc.paths["/api/route"].post["x-payment-info"].price.amount, "0.001");
 });
 test("no receiving address means no charge and no service", async () =>
   assert.equal((await handle(post({ "PAYMENT-SIGNATURE": pay }), {})).status, 503));
