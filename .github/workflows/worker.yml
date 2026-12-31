@@ -35,7 +35,9 @@ jobs:
         run: |
           for i in $(seq 1 24); do
             body=$(curl -s "$URL/api/health" || true)
-            case "$body" in *'"ok":true'*) break;; esac
+            # wait until the new routes answer, not just any earlier deployment
+            if curl -s "$URL/api" | grep -q '"protocol":"x402 v2"' &&
+               [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page")" = 404 ]; then break; fi
             sleep 15
           done
           echo "health: $body"
@@ -46,3 +48,4 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' -L "$URL/")" = 200 ]
           curl -s "$URL/api" | tee /tmp/api.json; echo
           grep -q '"protocol":"x402 v2"' /tmp/api.json
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/no-such-page"); echo "unknown page: $code"; [ "$code" = 404 ]
