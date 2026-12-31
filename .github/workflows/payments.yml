@@ -1,0 +1,31 @@
+name: Watch USDC payments
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: watch-payments
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 earn/payments.py
+      - name: Alert on new payments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f payment_alert.md ] || exit 0
+          gh issue create --title "USDC received on Base" --body-file payment_alert.md
+      - name: Save the record
+        run: |
+          git add earn/data/payments.json
+          git diff --cached --quiet && exit 0
+          git config user.name apex-earn
+          git config user.email apex-earn@users.noreply.github.com
+          git commit -m "Record confirmed USDC transfers"
+          git pull --rebase && git push

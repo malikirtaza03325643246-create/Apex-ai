@@ -93,3 +93,13 @@ test("rate limit, size limit and description", async () => {
   const res = await handle(new Request("https://x/api"), env);
   assert.equal((await res.json()).price.testnet, true);
 });
+
+test("GET shows the terms but can never buy", async () => {
+  const probe = await handle(new Request("https://x/api/route"), env);
+  assert.equal(probe.status, 402);
+  assert.equal((await probe.json()).accepts[0].amount, "1000");
+  const calls = [];
+  const paid = await handle(new Request("https://x/api/route", { headers: { "PAYMENT-SIGNATURE": pay } }), env, facilitator({ isValid: true }, good, calls));
+  assert.equal(paid.status, 405);
+  assert.deepEqual(calls, []);
+});

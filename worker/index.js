@@ -161,6 +161,8 @@ export async function handle(request, env, fetcher = fetch) {
       x402: { network: network(env).id, testnet: network(env).testnet, priceBaseUnits: PRICE, receivingAddressSet: Boolean(payTo(env)) } });
   if (pathname === "/api" && request.method === "GET") return reply(200, describe(request, env));
   if (pathname !== "/api/route") return reply(404, { error: "not found" });
+  // Directory probes use GET: show them the payment terms. Only POST can buy.
+  if (request.method === "GET" && payTo(env) && !request.headers.get("PAYMENT-SIGNATURE")) return paymentRequired(request, env, "payment required; send POST");
   if (request.method !== "POST") return reply(405, { error: "use POST" }, { allow: "POST" });
   if (env.RATE_LIMIT) {
     const { success } = await env.RATE_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
