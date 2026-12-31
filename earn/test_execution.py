@@ -55,6 +55,31 @@ class ExecutionTests(unittest.TestCase):
                 output_dir=d)
         self.assertEqual(got["status"], "blocked")
 
+    def test_code_is_not_run_when_eligibility_unknown(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = execution.prepare_code(url="https://example.com/task", solution="print(1)",
+                acceptance_check="assert True", eligibility={"eligible": "UNKNOWN"},
+                output_dir=d, runner=lambda *_: self.fail("must not execute"))
+        self.assertEqual(got["status"], "blocked")
+        self.assertIn("not explicitly YES", got["reason"])
+
+    def test_code_saved_only_after_sandbox_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = execution.prepare_code(url="https://example.com/task", solution="def answer(): return 42",
+                acceptance_check="assert True", eligibility={"eligible": "YES"},
+                output_dir=d, runner=lambda *_: (True, "all checks passed"))
+            saved = (Path(d) / got["file"]).read_text(encoding="utf-8")
+        self.assertEqual(got["status"], "code_verified_for_review")
+        self.assertIn("def answer()", saved)
+        self.assertEqual(got["checks"], "PASSED")
+
+    def test_failed_sandbox_does_not_save_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = execution.prepare_code(url="https://example.com/task", solution="raise Exception()",
+                acceptance_check="assert False", eligibility={"eligible": "YES"},
+                output_dir=d, runner=lambda *_: (False, "assertion failed"))
+            self.assertEqual(got["status"], "blocked")
+            self.assertEqual(list(Path(d).iterdir()), [])
 
 if __name__ == "__main__":
     unittest.main()
