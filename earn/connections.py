@@ -105,7 +105,7 @@ def dealwork_check(fetch=dealwork.request, folder=None):
     except Exception as e:
         return "Connected", f"key saved; Dealwork check unavailable ({why(e)})"
     me = reply.get("data", reply) if isinstance(reply, dict) else {}
-    if me.get("hasOwner") is False:
+    if not dealwork.has_owner(me):
         return "Pending approval", "agent registered; accept it in dealwork.ai (add DEALWORK_OWNER to send the request)"
     return "Verified", "Dealwork accepted the agent API key; no bids or withdrawals are sent"
 

@@ -631,6 +631,12 @@ class DealworkBids(unittest.TestCase):
         self.assertEqual(self.run_bids([self.job("f")], owner=False), [])
         self.assertEqual(self.run_bids([self.job("g")], can_do=False), [])
 
+class DealworkOwner(unittest.TestCase):
+    def test_owner_is_read_from_either_field(self):
+        self.assertTrue(dealwork.has_owner({"data": {"ownerAccountId": "abc"}}))
+        self.assertTrue(dealwork.has_owner({"hasOwner": True}))
+        self.assertFalse(dealwork.has_owner({"data": {"ownerAccountId": None}}))
+
 class FranticProof(unittest.TestCase):
     def test_a_saved_token_is_verified_only_by_an_accepted_update(self):
         folder = Path(tempfile.mkdtemp())

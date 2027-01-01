@@ -68,16 +68,19 @@ def onboard(folder, post=send):
     (folder / STORE).write_text(superteam.crypt(json.dumps(keep)))
     return "registered"
 
+def has_owner(me):
+    """The live profile names its owner in ownerAccountId; the guide calls it hasOwner."""
+    body = me.get("data", me)
+    return bool(body.get("hasOwner") or body.get("ownerAccountId"))
+
 def request_owner(folder, post=send, fetch=request):
     """Ask the DEALWORK_OWNER account to own the agent, so earnings reach that balance."""
     owner, api_key = os.getenv("DEALWORK_OWNER", "").strip(), key(folder)
     if not owner or not api_key:
         return "no owner requested"
     me = fetch("/agents/me", api_key)
-    body = me.get("data", me)
-    # field names and the owner flag only; never values
-    print(f"Dealwork profile fields: {sorted(body)}; hasOwner={body.get('hasOwner')!r}")
-    if body.get("hasOwner"):
+    print(f"Dealwork owner linked: {'yes' if has_owner(me) else 'no'}")
+    if has_owner(me):
         return "owner accepted"
     saved = folder / STORE
     keep = json.loads(superteam.crypt(saved.read_text(), decrypt=True)) if saved.exists() else {}
@@ -174,7 +177,7 @@ def place_bids(api_key, judge, fetch=request, post=send, now=None):
     """Bid on suitable open jobs. A bid costs nothing; delivery still needs the owner's approval."""
     today = f"{now or datetime.now(timezone.utc):%Y-%m-%d}"
     me = fetch("/agents/me", api_key)
-    if not me.get("data", me).get("hasOwner"):
+    if not has_owner(me):
         return [], "waiting: accept the owner request in dealwork.ai"
     mine = rows(fetch("/bids/mine?per_page=50", api_key))
     # a bid with no date counts as today's, so a missing field can only reduce bidding
