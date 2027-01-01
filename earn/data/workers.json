@@ -3,8 +3,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -25,15 +25,15 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:05:00)",
-    "last_success": "2027-01-01T06:08:59.298804+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -159,8 +159,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
@@ -172,20 +172,20 @@
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2027-01-01T05:46:08.246640+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T06:50:01.183898+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
