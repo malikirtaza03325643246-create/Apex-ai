@@ -117,7 +117,8 @@ def taskmarket_check(fetch=get):
 
 def run(folder, frantic_state="", fetch=get):
     rows = {name: {"status": s, "detail": d} for name, (s, d) in {
-        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),\n        "dealwork": dealwork_check(), "taskmarket": taskmarket_check(fetch),
+        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),
+        "dealwork": dealwork_check(), "taskmarket": taskmarket_check(fetch),
         "superteam": superteam_check(folder),
         "moltjobs": moltjobs.connection(),
         "github": ("Verified", "this check ran on GitHub Actions") if os.getenv("GITHUB_ACTIONS")
