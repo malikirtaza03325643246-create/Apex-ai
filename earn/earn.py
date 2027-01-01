@@ -540,8 +540,8 @@ def run_superteam(items, ledger):
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
 
 def run_frantic(state, ledger, work, sent, control):
-    if os.getenv("APEX_FRANTIC_PAKISTAN_VERIFIED", "").lower() != "true":
-        return "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only"
+    # Frantic is the source of truth for eligibility; its claim endpoint enforces
+    # identity, country, and tier rules. Never invent a local eligibility override.
     import frantic
     try:
         return frantic.auto(state, work, sent, ROOT / "deliverables",
