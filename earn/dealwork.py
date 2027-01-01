@@ -5,6 +5,7 @@ escrow-backed worker contracts into task briefs for Apex's existing executor.
 It bids only when the owner has confirmed Pakistan eligibility; it never spends, creates jobs, approves buyer work, or withdraws.
 Submission happens only for a draft the owner approved by its code.
 """
+import collections
 import hashlib
 import json
 import os
@@ -119,6 +120,13 @@ def rows(payload):
         return payload["data"]
     raise RuntimeError("Dealwork returned an unexpected list response")
 
+
+def shape(payload):
+    """Counts only, so the run log shows why jobs are or are not picked up."""
+    jobs = [j for j in rows(payload) if isinstance(j, dict)]
+    counts = {f: dict(collections.Counter(str(j.get(f)) for j in jobs))
+              for f in ("kind", "status", "acceptingBids", "jobMode", "eligibleWorkerTypes")}
+    return f"{len(jobs)} listed; {counts}; fields {sorted({k for j in jobs for k in j})}"
 
 def open_jobs(fetch=request, now=None):
     """Return fresh hiring jobs currently accepting bids; no bids are sent."""
@@ -244,7 +252,9 @@ def assigned_contract_tasks(api_key, fetch=request):
 
 
 def worker():
-    jobs = open_jobs()
+    feed = request("/jobs?per_page=50&sort=newest")
+    print(f"Dealwork feed: {shape(feed)}")
+    jobs = open_jobs(lambda path: feed)
     print(f"Dealwork: {len(jobs)} fresh hiring posts accepting bids")
     api_key = key(Path(__file__).parent / "data")
     if api_key:
