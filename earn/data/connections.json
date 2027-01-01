@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-01 07:03 UTC",
+  "at": "2027-01-01 07:04 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -32,6 +32,14 @@
     "frantic": {
       "status": "Verified",
       "detail": "Frantic accepted your agent token"
+    },
+    "dealwork": {
+      "status": "Missing",
+      "detail": "DEALWORK_API_KEY is not configured; public job discovery remains read-only"
+    },
+    "taskmarket": {
+      "status": "Verified",
+      "detail": "official Base API reachable; read-only feed check returned 1 row(s); wallet signing not configured"
     },
     "superteam": {
       "status": "Missing",
