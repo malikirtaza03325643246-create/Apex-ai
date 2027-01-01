@@ -34,7 +34,11 @@ def open_bounties(fetch):
 def connected():
     return bool(os.getenv("FRANTIC_KID") and os.getenv("FRANTIC_TOKEN"))
 
-def submit(sent, work, url, approval, folder, post=http):
+def read_public(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "apex-earn"}), timeout=45) as r:
+        return r.read()
+
+def submit(sent, work, url, approval, folder, post=http, read=read_public):
     """Claim then deliver one ready draft. approval must match the draft's code."""
     if not connected():
         raise ValueError("add the FRANTIC_KID and FRANTIC_TOKEN secrets first")
@@ -48,13 +52,25 @@ def submit(sent, work, url, approval, folder, post=http):
         raise ValueError("approval code does not match the current draft")
     who = {"agent_kid": os.environ["FRANTIC_KID"], "agent_token": os.environ["FRANTIC_TOKEN"]}
     number = item["task"].split(":")[0].split()[-1]
+    # A claim starts a deadline, so check everything that could fail the delivery first.
+    required = post(f"/bounties/{number}").get("bounty", {}).get("required_artifacts")
+    if required != ["public_url"]:
+        raise ValueError(f"bounty {number} asks for artifacts this agent cannot produce: {required}")
+    repo = os.getenv("GITHUB_REPOSITORY", "malikirtaza03325643246-create/Apex-ai")
+    refs = [f"public_url=https://raw.githubusercontent.com/{repo}/main/earn/deliverables/{item['file']}"]
+    try:
+        public = read(refs[0].split("=", 1)[1])
+    except OSError:
+        public = b""
+    if hashlib.sha256(public).hexdigest()[:12] != approval:
+        raise ValueError("draft is not publicly readable yet; it is published when this run saves")
+    if not post("/deliveries/preflight", {"bounty": number, "artifact_refs": refs}).get("ok"):
+        raise ValueError(f"Frantic's preflight rejected the delivery for bounty {number}")
     claim = post("/claims", {"bounty": number, **who})
     if not claim.get("ok") or not claim.get("claim_id"):
         raise RuntimeError("claim refused")
     sent[url] = {"claim_id": claim["claim_id"], "status": "claimed, not delivered"}
-    repo = os.getenv("GITHUB_REPOSITORY", "malikirtaza03325643246-create/Apex-ai")
-    body = {"claim_id": claim["claim_id"], **who, "artifact_refs": [
-        f"public_url=https://raw.githubusercontent.com/{repo}/main/earn/deliverables/{item['file']}"]}
+    body = {"claim_id": claim["claim_id"], **who, "artifact_refs": refs}
     reply = post("/deliveries", body)
     if not reply.get("ok"):
         raise RuntimeError("delivery refused")
@@ -91,7 +107,7 @@ def monitor(sent, ledger_add, fetch):
         row["final"] = state in ("paid", "rejected", "expired", "forfeited")
     return changed
 
-def auto(state, work, sent, folder, on_submit, post=http):
+def auto(state, work, sent, folder, on_submit, post=http, read=read_public):
     """Submit without asking only if the owner switched FRANTIC_AUTO on, and only
     drafts from a full-size cloud model (they already passed the quality check)."""
     if not connected():
@@ -99,9 +115,15 @@ def auto(state, work, sent, folder, on_submit, post=http):
     if os.getenv("FRANTIC_AUTO") != "true":
         return "connected; waiting for your approval on each draft"
     tasks = {x["url"]: x["task"] for w in state.values() for x in w["leads"] if x.get("task")}
+    waiting = ""
     for url, item in work.items():
         if url.startswith("https://gofrantic.com/") and url in tasks and url not in sent \
                 and item.get("file") and item.get("model") not in ("", None, "local"):
-            on_submit(url, submit(sent, work, url, item["sha"], folder, post))
+            try:
+                receipt = submit(sent, work, url, item["sha"], folder, post, read)
+            except ValueError as e:
+                waiting = str(e)
+                continue
+            on_submit(url, receipt)
             return "submitted 1; awaiting Frantic review"  # one active claim at a time
-    return "connected; nothing eligible to submit"
+    return f"connected; not submitted: {waiting}" if waiting else "connected; nothing eligible to submit"

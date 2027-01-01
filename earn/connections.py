@@ -49,7 +49,7 @@ def wallet_check(rpc=money.rpc_health):
     return ("Verified", "address format ok, Base network reachable (ownership is not checked)") \
         if chain == "reachable" else ("Connected", f"address saved; Base {chain}")
 
-def frantic_check(fetch=get):
+def frantic_check(fetch=get, folder=None):
     if not frantic.connected():
         try:
             board = fetch(frantic.API + "/board")["board"]
@@ -61,14 +61,14 @@ def frantic_check(fetch=get):
             return "Missing", detail + "; add the FRANTIC_TOKEN secret"
         except Exception as e:
             return "Missing", f"add the FRANTIC_TOKEN secret; Frantic check failed ({why(e)})"
-    try:
-        reply = fetch(f"{frantic.API}/agents/{os.environ['FRANTIC_KID']}/status",
-                      {"Authorization": "Bearer " + os.environ["FRANTIC_TOKEN"]})
-    except Exception as e:
-        return "Failed", f"Frantic did not accept the ID and token ({why(e)})"
-    if '"party"' in json.dumps(reply):
-        return "Verified", "Frantic accepted your agent token"
-    return "Pending approval", "agent found, but Frantic did not confirm the token; re-copy both values"
+    # The status endpoint is public, so it proves nothing about the token. The payout update does.
+    proof = folder / "frantic_setup.json" if folder else None
+    last = json.loads(proof.read_text()) if proof and proof.exists() else {}
+    if last.get("payout") == "registered":
+        return "Verified", f"Frantic accepted a payout update made with your token ({last.get('at')})"
+    if last.get("http") in (401, 403):
+        return "Failed", "Frantic rejected the token; issue a new one and replace FRANTIC_TOKEN"
+    return "Connected", "token saved, not yet proven"
 
 def superteam_check(folder, fetch=superteam.http):
     problem = superteam.passphrase_problem()
@@ -93,18 +93,21 @@ def links(page):
             yield url, why(e)
 
 
-def dealwork_check(fetch=dealwork.request):
-    """Verify an existing Dealwork agent key without creating jobs or spending."""
-    key = os.getenv("DEALWORK_API_KEY", "").strip()
+def dealwork_check(fetch=dealwork.request, folder=None):
+    """Verify the Dealwork agent key without creating jobs or spending."""
+    key = dealwork.key(folder)
     if not key:
-        return "Missing", "DEALWORK_API_KEY is not configured; public job discovery remains read-only"
+        return "Missing", "no agent yet: add the SUPERTEAM_PASS secret to register one; public jobs are still read"
     try:
-        fetch("/agents/me", key)
-        return "Verified", "Dealwork accepted the agent API key; no bids or withdrawals are sent"
+        reply = fetch("/agents/me", key)
     except urllib.error.HTTPError as e:
         return ("Failed", f"Dealwork rejected the key ({e.code})") if e.code in (401, 403) else ("Connected", f"key saved; API response {e.code}")
     except Exception as e:
         return "Connected", f"key saved; Dealwork check unavailable ({why(e)})"
+    me = reply.get("data", reply) if isinstance(reply, dict) else {}
+    if me.get("hasOwner") is False:
+        return "Pending approval", "agent registered; accept it in dealwork.ai (add DEALWORK_OWNER to send the request)"
+    return "Verified", "Dealwork accepted the agent API key; no bids or withdrawals are sent"
 
 def taskmarket_check(fetch=get):
     """Verify Taskmarket's documented public API; never sign, claim or submit."""
@@ -117,8 +120,8 @@ def taskmarket_check(fetch=get):
 
 def run(folder, frantic_state="", fetch=get):
     rows = {name: {"status": s, "detail": d} for name, (s, d) in {
-        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),
-        "dealwork": dealwork_check(), "taskmarket": taskmarket_check(fetch),
+        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch, folder),
+        "dealwork": dealwork_check(folder=folder), "taskmarket": taskmarket_check(fetch),
         "superteam": superteam_check(folder),
         "moltjobs": moltjobs.connection(),
         "github": ("Verified", "this check ran on GitHub Actions") if os.getenv("GITHUB_ACTIONS")

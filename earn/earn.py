@@ -250,7 +250,10 @@ def dealwork_worker():
     """Dealwork discovery plus draft briefs for assigned escrow-backed contracts."""
     import dealwork
     return [lead(x["title"], x["url"], x["note"], comments=x.get("bid_count", 0))
-            | ({"task": x["task"]} if x.get("task") else {}) for x in dealwork.worker()]
+            # an assigned contract is funded, AI work and checkable; Pakistan payout needs the owner's confirmation
+            | ({"task": x["task"], "funded_verified": True, "ai_allowed": True, "settlement_verified": True,
+                "pakistan_eligible": os.getenv("APEX_DEALWORK_PAKISTAN_VERIFIED", "").lower() == "true"}
+               if x.get("task") else {}) for x in dealwork.worker()]
 
 def opire_worker(fetch=get_json, issue=None):
     """Open, unclaimed USD bounties on Opire whose GitHub issue is still open. Scan only."""
@@ -531,6 +534,24 @@ Awarded MoltJobs work is handled by the dedicated marketplace submission worker.
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
     return f"ok, {made} completed of {len(todo)} tried" if todo else "idle: no eligible task"
 
+def run_dealwork(ledger):
+    import dealwork
+    try:
+        status = dealwork.onboard(DATA)
+        api_key = dealwork.key(DATA)
+        if not api_key:
+            return status
+        owner = dealwork.request_owner(DATA)
+        states = dealwork.contracts(api_key)
+        save("dealwork.json", states)
+        for cid, state in states.items():  # Dealwork's word for acceptance; not proof of money received
+            url = f"{dealwork.BASE}/contracts/{cid}"
+            if state in ("completed", "paid") and not any(e["url"] == url and e["stage"] == "accepted" for e in ledger):
+                record(ledger, url, "accepted", ref=cid, worker="Dealwork jobs", proof="Dealwork contract state")
+        return f"{status}; {owner}; {len(states)} contracts"
+    except Exception as e:
+        return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
 def run_superteam(items, ledger):
     import superteam
     try:
@@ -692,7 +713,7 @@ def connect_page(ledger, ai_status, chain):
         f"| NEAR agent token | [Market](https://market.near.ai/) | {'present; read-only board scan; bidding off' if os.getenv('NEAR_AGENT_API_TOKEN','').startswith('aat_') else 'not set'} | read assignments and submit awarded work; no wallet keys | NEAR task discovery and delivery | delete `NEAR_AGENT_API_TOKEN` secret |",
         f"| Frantic | [Agent](https://frantic.run) | {'token present' if os.getenv('FRANTIC_TOKEN') else 'token missing'} | no auto-submit unless separately enabled | bounty discovery | delete `FRANTIC_TOKEN` secret |",
         f"| Superteam | [Agent](https://superteam.fun) | {'passphrase present' if os.getenv('SUPERTEAM_PASS') else 'passphrase missing'} | agent access depends on listing rules | agent bounty discovery | delete `SUPERTEAM_PASS` secret |",
-        f"| Dealwork | [Jobs](https://dealwork.xyz) | {'API key present' if os.getenv('DEALWORK_API_KEY') else 'API key missing'} | job discovery | Dealwork jobs | delete `DEALWORK_API_KEY` secret |",
+        f"| Dealwork | [Jobs](https://dealwork.ai) | {'API key present' if os.getenv('DEALWORK_API_KEY') else 'API key missing'} | job discovery | Dealwork jobs | delete `DEALWORK_API_KEY` secret |",
         f"| USDC check (Base) | [Add secret](https://github.com/{repo}/settings/secrets/actions/new) | {'address set' if os.getenv('EARN_WALLET') else 'not set'}; network {chain} | public address only, no signing | checks payments | delete `EARN_WALLET` |",
         f"| Alerts | [Issue list](https://github.com/{repo}/issues) | on | GitHub notifications | new leads, failures | unsubscribe on the issue |",
         site("YPAI", "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk", "data annotation"),
@@ -882,6 +903,19 @@ def main():
         record(ledger, url, "submitted", ref=receipt, proof="claim ID returned by Frantic")
         save("ledger.json", ledger)
         ai_status = "not run (submitting only)"
+    elif stage == "approve_submit" and "app.dealwork.ai/api/v1/contracts/" in os.getenv("URL", ""):
+        import dealwork
+        url, item = os.getenv("URL", "").strip(), work.get(os.getenv("URL", "").strip()) or {}
+        if os.getenv("APEX_DEALWORK_PAKISTAN_VERIFIED", "").lower() != "true":
+            raise SystemExit("Submission blocked: Dealwork Pakistan payout eligibility is not independently verified.")
+        if not item.get("file") or os.getenv("REF", "").strip() != item.get("sha") or any(e["url"] == url for e in ledger):
+            raise SystemExit("Submission blocked: no matching approved draft, or already recorded.")
+        text = (ROOT / "deliverables" / item["file"]).read_text()
+        if hashlib.sha256(text.encode()).hexdigest()[:12] != item["sha"]:
+            raise SystemExit("Submission blocked: the draft changed after approval.")
+        receipt = dealwork.deliver(dealwork.key(DATA), url.rsplit("/", 1)[1], text)
+        record(ledger, url, "submitted", ref=receipt, worker="Dealwork jobs", proof="deliverable ID returned by Dealwork")
+        save("ledger.json", ledger)
     elif stage == "approve_submit" and os.getenv("APEX_SUPERTEAM_PAKISTAN_VERIFIED", "").lower() != "true":
         raise SystemExit("Submission blocked: Superteam Pakistan payout eligibility is not independently verified.")
     elif stage == "approve_submit":
@@ -915,6 +949,8 @@ def main():
         save("frantic.json", sent)
         save("ledger.json", ledger)
         save("work.json", work)
+        health["dealwork"] = run_dealwork(ledger)
+        print(f"Dealwork agent: {health['dealwork']}")
         health["superteam"] = run_superteam(agent, ledger)
         save("superteam.json", agent)
         # Base-USDC-only policy: never process or submit NEAR work. Keep read-only bid visibility.

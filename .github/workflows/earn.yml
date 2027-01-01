@@ -59,6 +59,11 @@ jobs:
           FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
           FRANTIC_AUTO: 'true'
           DEALWORK_API_KEY: ${{ secrets.DEALWORK_API_KEY }}
+          DEALWORK_OWNER: ${{ secrets.DEALWORK_OWNER }}
+          # repository variables only the owner sets, after confirming a platform can pay Pakistan
+          APEX_DEALWORK_PAKISTAN_VERIFIED: ${{ vars.APEX_DEALWORK_PAKISTAN_VERIFIED }}
+          APEX_SUPERTEAM_PAKISTAN_VERIFIED: ${{ vars.APEX_SUPERTEAM_PAKISTAN_VERIFIED }}
+          APEX_FRANTIC_PAKISTAN_VERIFIED: ${{ vars.APEX_FRANTIC_PAKISTAN_VERIFIED }}
           MOLTJOBS_API_KEY: ${{ secrets.MOLTJOBS_API_KEY }}
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
           # NEAR is not Base/EVM payout; keep new NEAR bids disabled under Base-USDC-only policy.

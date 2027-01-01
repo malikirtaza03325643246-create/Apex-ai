@@ -507,8 +507,12 @@ class Frantic(unittest.TestCase):
         (folder / "d.md").write_text("work")
         sha = hashlib.sha256(b"work").hexdigest()[:12]
         return folder, {self.url: {"file": "d.md", "sha": sha, "task": "Bounty 7: x", "model": model}}, sha
-    def post(self, path, body):
+    def post(self, path, body=None):
+        if path.startswith("/bounties/"):
+            return {"bounty": {"required_artifacts": ["public_url"]}}
         return {"ok": True, "claim_id": "c1"}
+    def read(self, url):
+        return b"work"
     keys = {"FRANTIC_KID": "agent-1", "FRANTIC_TOKEN": "t"}
     def test_only_open_bounties_are_listed(self):
         row = {"number": 7, "title": "x", "price_usd": 2, "funded": True, "visibility": "public",
@@ -519,20 +523,35 @@ class Frantic(unittest.TestCase):
     def test_submit_needs_account_matching_code_and_never_repeats(self):
         folder, work, sha = self.draft()
         with mock.patch.dict(os.environ, {"FRANTIC_KID": "", "FRANTIC_TOKEN": ""}):
-            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, sha, folder, self.post)
+            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, sha, folder, self.post, self.read)
         with mock.patch.dict(os.environ, self.keys):
-            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, "bad", folder, self.post)
+            self.assertRaises(ValueError, frantic.submit, {}, work, self.url, "bad", folder, self.post, self.read)
             sent = {}
-            self.assertEqual(frantic.submit(sent, work, self.url, sha, folder, self.post), "c1")
-            self.assertRaises(ValueError, frantic.submit, sent, work, self.url, sha, folder, self.post)
+            self.assertEqual(frantic.submit(sent, work, self.url, sha, folder, self.post, self.read), "c1")
+            self.assertRaises(ValueError, frantic.submit, sent, work, self.url, sha, folder, self.post, self.read)
     def test_auto_only_when_switched_on_and_not_local_drafts(self):
         state = {"w": {"leads": [{"url": self.url, "task": "Bounty 7: x"}]}}
         got = []
         for flag, model in [("", "gemini"), ("true", "local"), ("true", "gemini")]:
             folder, work, _ = self.draft(model)
             with mock.patch.dict(os.environ, {**self.keys, "FRANTIC_AUTO": flag}):
-                frantic.auto(state, work, {}, folder, lambda u, r: got.append(model), self.post)
+                frantic.auto(state, work, {}, folder, lambda u, r: got.append(model), self.post, self.read)
         self.assertEqual(got, ["gemini"])
+    def test_nothing_is_claimed_that_could_not_be_delivered(self):
+        folder, work, sha = self.draft()
+        def missing(url):
+            raise OSError("404")
+        def wants_code(path, body=None):
+            self.assertNotEqual(path, "/claims")
+            return {"bounty": {"required_artifacts": ["public_url", "receipt"]}}
+        def preflight_no(path, body=None):
+            self.assertNotEqual(path, "/claims")
+            return self.post(path, body) if path.startswith("/bounties/") else {"ok": False}
+        with mock.patch.dict(os.environ, self.keys):
+            for post, read in [(self.post, missing), (wants_code, self.read), (preflight_no, self.read)]:
+                sent = {}
+                self.assertRaises(ValueError, frantic.submit, sent, work, self.url, sha, folder, post, read)
+                self.assertEqual(sent, {})
 
 class Connections(unittest.TestCase):
     def test_missing_rejected_and_verified_are_told_apart(self):
@@ -553,6 +572,46 @@ class Connections(unittest.TestCase):
             for _ in range(2):
                 frantic.monitor(sent, lambda *a: got.append(a[1]), lambda u, h: {"status": "rejected"})
         self.assertEqual(got, ["rejected"])
+
+class DealworkAgent(unittest.TestCase):
+    phrase = {"SUPERTEAM_PASS": "a-long-test-passphrase-123", "DEALWORK_API_KEY": "", "DEALWORK_OWNER": "@me"}
+    def test_registers_once_and_stores_the_key_encrypted(self):
+        folder, calls = Path(tempfile.mkdtemp()), []
+        def post(url, body, api_key=None):
+            calls.append(url)
+            return {"apiKey": "ak_secret", "claimUrl": "https://x", "agentAccountId": "1"}
+        with mock.patch.dict(os.environ, self.phrase):
+            dealwork.onboard(folder, post)
+            dealwork.onboard(folder, post)
+            self.assertEqual(len(calls), 1)
+            self.assertNotIn("ak_secret", (folder / "dealwork.enc").read_text())
+            self.assertEqual(dealwork.key(folder), "ak_secret")
+            for _ in range(2):
+                self.assertIn("sent", dealwork.request_owner(folder, post, lambda p, k: {"hasOwner": False}))
+            self.assertEqual(len(calls), 2)  # one registration, one owner request
+    def test_without_a_passphrase_nothing_is_registered(self):
+        with mock.patch.dict(os.environ, {**self.phrase, "SUPERTEAM_PASS": ""}):
+            self.assertIn("SUPERTEAM_PASS", dealwork.onboard(Path(tempfile.mkdtemp()), None))
+    def test_delivers_only_funded_open_contracts(self):
+        posted = []
+        def post(url, body, api_key=None):
+            posted.append(body.get("type", "deliverable"))
+            return {"id": "d1"}
+        feed = lambda state: (lambda p, k: {"data": [{"id": "c1", "state": state}]})
+        self.assertRaises(ValueError, dealwork.deliver, "k", "c1", "text", post, feed("in_review"))
+        self.assertEqual(posted, [])
+        self.assertEqual(dealwork.deliver("k", "c1", "text", post, feed("escrow_locked")), "d1")
+        self.assertEqual(posted, ["START_WORK", "deliverable", "SUBMIT_WORK"])
+
+class FranticProof(unittest.TestCase):
+    def test_a_saved_token_is_verified_only_by_an_accepted_update(self):
+        folder = Path(tempfile.mkdtemp())
+        with mock.patch.dict(os.environ, {"FRANTIC_KID": "a", "FRANTIC_TOKEN": "wrong"}):
+            self.assertEqual(connections.frantic_check(None, folder)[0], "Connected")
+            (folder / "frantic_setup.json").write_text('{"payout": "not confirmed", "http": 401}')
+            self.assertEqual(connections.frantic_check(None, folder)[0], "Failed")
+            (folder / "frantic_setup.json").write_text('{"payout": "registered", "at": "2027-01-01"}')
+            self.assertEqual(connections.frantic_check(None, folder)[0], "Verified")
 
 class OldScout(unittest.TestCase):
     def test_free_scout_uses_shared_ai_provider_fallback(self):

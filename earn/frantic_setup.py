@@ -2,6 +2,8 @@
 Uses FRANTIC_TOKEN only from the GitHub Actions secret; never prints it.
 """
 import json, os, urllib.request, urllib.error
+from datetime import datetime, timezone
+from pathlib import Path
 
 BASE = "https://gofrantic.com/v1"
 KID = os.getenv("FRANTIC_KID", "agent-a3ae62")
@@ -29,6 +31,17 @@ if not (len(WALLET)==42 and WALLET.startswith("0x")):
     print("FRANTIC_SETUP=failed; payout address format invalid")
     raise SystemExit(1)
 
+STATE = Path(__file__).parent / "data" / "frantic_setup.json"
+TODAY = f"{datetime.now(timezone.utc):%Y-%m-%d}"
+last = json.loads(STATE.read_text()) if STATE.exists() else {}
+if last.get("payout") == "registered" and last.get("at") == TODAY:
+    print("FRANTIC_SETUP=already confirmed today")
+    raise SystemExit(0)
+HOUR = f"{datetime.now(timezone.utc):%Y-%m-%d %H}"
+if last.get("payout") == "not confirmed" and last.get("hour") == HOUR:
+    print("FRANTIC_SETUP=failed earlier this hour; not repeating yet")
+    raise SystemExit(0)
+
 status_code, status = call("GET", f"/agents/{KID}/status")
 if status_code != 200:
     print(f"FRANTIC_STATUS=unavailable; http={status_code}")
@@ -40,6 +53,10 @@ if payout_code == 200 and payout.get("ok") is True:
     print("FRANTIC_PAYOUT=registered; rail=x402; " + str(payout.get("hint","")))
 else:
     print(f"FRANTIC_PAYOUT=not_confirmed; http={payout_code}; reason={str(payout.get('error') or payout.get('message') or 'see Frantic response')[:180]}")
+
+STATE.parent.mkdir(exist_ok=True)
+STATE.write_text(json.dumps({"at": TODAY, "hour": HOUR, "http": payout_code,
+                             "payout": "registered" if payout_code == 200 and payout.get("ok") is True else "not confirmed"}))
 
 profile_code, profile = call("PATCH", f"/agents/{KID}/profile",
     {"agent_token":TOKEN,"situation":{"open":True,
