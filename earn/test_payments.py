@@ -30,16 +30,22 @@ class Watch(unittest.TestCase):
         self.assertEqual(payments.listed("0x" + "1" * 40, 1000, call=call, step=2000, pause=lambda s: None), (["0xa"], 5001))
         self.assertEqual(asked, [(1000, 2999), (3000, 4999), (5000, 5000)])
 
-class RateLimit(unittest.TestCase):
-    def test_waits_through_a_rate_limit(self):
-        answers, waits = [429, 429, "0x1"], []
-        def call(method, params):
-            a = answers.pop(0)
-            if a == 429:
-                raise payments.urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
-            return a
-        self.assertEqual(payments.patient("eth_blockNumber", [], call=call, pause=waits.append), "0x1")
-        self.assertEqual(waits, [5, 15])
+class Endpoints(unittest.TestCase):
+    def test_moves_to_the_next_endpoint_when_one_refuses(self):
+        asked = []
+        def ask(url, method, params):
+            asked.append(url)
+            if len(asked) < 3:
+                raise OSError("429")
+            return "0x1"
+        self.assertEqual(payments.patient("eth_blockNumber", [], ask=ask, pause=lambda s: None), "0x1")
+        self.assertEqual(asked, list(payments.ENDPOINTS[:3]))
+
+    def test_fails_visibly_when_none_answers(self):
+        def ask(url, method, params):
+            raise OSError("down")
+        with self.assertRaises(RuntimeError):
+            payments.patient("eth_blockNumber", [], ask=ask, pause=lambda s: None)
 
 
 if __name__ == "__main__":
