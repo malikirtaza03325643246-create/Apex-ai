@@ -1,6 +1,6 @@
 {
-  "updated": "2027-01-01 17:04 UTC",
-  "last_ok": "2027-01-01 17:04 UTC",
+  "updated": "2027-01-01 18:54 UTC",
+  "last_ok": "2027-01-01 18:54 UTC",
   "counts": {
     "opportunities discovered": 57,
     "AI-screened as apply/check (not verified eligible)": 36,
@@ -218,19 +218,19 @@
   ],
   "workers": {
     "GitHub bounties": "ok, 0 leads",
-    "Remotive jobs": "ok, 1 leads",
+    "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
     "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 1 leads",
-    "Pakistan listings": "ok, 16 leads",
+    "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
     "Jobicy jobs": "ok, 0 leads",
-    "Himalayas jobs": "ok, 0 leads",
+    "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
     "Frantic bounties": "ok, 0 leads",
     "MoltJobs funded jobs": "ok, 0 leads",
     "Dealwork jobs": "ok, 0 leads",
-    "We Work Remotely jobs": "ok, 0 leads",
-    "Working Nomads jobs": "ok, 0 leads",
-    "Opire bounties": "ok, 1 leads",
-    "AI reviewer": "ok, reviewed 1 (openrouter)",
+    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
+    "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "AI reviewer": "ok, reviewed 0 (nothing new)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; not registering until one is",
     "Frantic submit": "connected; nothing eligible to submit",
@@ -325,9 +325,9 @@
     "USDC received net": "0.00"
   },
   "sources": {
-    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 17:04 UTC)",
+    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 18:54 UTC)",
     "MoltJobs feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
-    "Taskmarket feed": "18 open listed; no eligible countries on 18, no AI permission on 18, no escrow address on 18"
+    "Taskmarket feed": "17 open listed; no eligible countries on 17, no AI permission on 17, no escrow address on 17"
   },
   "providers": {
     "gemini": {
