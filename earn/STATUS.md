@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2027-01-01 10:59 UTC. Last successful search: 2027-01-01 10:59 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2027-01-01 11:06 UTC. Last successful search: 2027-01-01 11:06 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -15,7 +15,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | GitHub bounties | ok, cached 0 leads; not due (interval 0:30:00) |
 | Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
 | Remote OK jobs | ok, cached 0 leads; not due (interval 1:00:00) |
-| Taskmarket Base | ok, cached 0 leads; not due (interval 0:05:00) |
+| Taskmarket Base | ok, 0 leads |
 | Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
 | Jobicy jobs | ok, cached 0 leads; not due (interval 1:00:00) |
 | Himalayas jobs | ok, cached 0 leads; not due (interval 2:00:00) |
@@ -28,7 +28,7 @@ Check email and accounts for replies to recorded applications, and record the re
 | AI reviewer | ok, reviewed 0 (nothing new) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2027-01-01 10:59 UTC.
+Checked 2027-01-01 11:06 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
@@ -60,7 +60,7 @@ PAID counts recorded receipts; only the on-chain USDC line below is independentl
 - USDC received net: 0.00
 
 ## Sources checked
-- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 10:59 UTC)
+- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 11:06 UTC)
 - MoltJobs feed: 10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards
 - Taskmarket feed: 24 open listed; no eligible countries on 24, no AI permission on 24, no escrow address on 24
 
