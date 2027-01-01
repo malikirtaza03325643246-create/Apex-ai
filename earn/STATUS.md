@@ -1,6 +1,6 @@
 # Apex Earn status
 
-Page written 2026-12-31 22:49 UTC. Last successful search: 2026-12-31 22:49 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
+Page written 2027-01-01 03:21 UTC. Last successful search: 2027-01-01 03:21 UTC. Workflow scheduled every 5 minutes; each source keeps its own polling interval.
 
 ## [▶ Start / run now](https://github.com/malikirtaza03325643246-create/Apex-ai/actions/workflows/earn.yml)
 
@@ -13,22 +13,22 @@ Check email and accounts for replies to recorded applications, and record the re
 | Worker | Last run |
 |---|---|
 | GitHub bounties | ok, 0 leads |
-| Remotive jobs | ok, cached 1 leads; not due (interval 6:00:00) |
+| Remotive jobs | ok, 1 leads |
 | Remote OK jobs | ok, 0 leads |
-| Taskmarket Base | ok, 0 leads |
-| Pakistan listings | ok, cached 16 leads; not due (interval 6:00:00) |
+| Taskmarket Base | ok, 2 leads |
+| Pakistan listings | ok, 16 leads |
 | Jobicy jobs | ok, 0 leads |
 | Himalayas jobs | ok, 0 leads |
 | Frantic bounties | ok, 0 leads |
 | MoltJobs funded jobs | ok, 0 leads |
 | Dealwork jobs | ok, 0 leads |
-| We Work Remotely jobs | ok, cached 1 leads; not due (interval 6:00:00) |
-| Working Nomads jobs | ok, cached 0 leads; not due (interval 6:00:00) |
-| Opire bounties | ok, cached 1 leads; not due (interval 6:00:00) |
-| AI reviewer | ok, reviewed 0 (nothing new) |
+| We Work Remotely jobs | ok, 0 leads |
+| Working Nomads jobs | ok, 0 leads |
+| Opire bounties | ok, 1 leads |
+| AI reviewer | ok, reviewed 2 (gemini) |
 
 ## NEAR bids (from the marketplace API; a bid is not an award)
-Checked 2026-12-31 22:49 UTC.
+Checked 2027-01-01 03:21 UTC.
 | Bid ID | Job | USDC | Status |
 |---|---|---|---|
 | be8f4ed6-1f36-4277-8f4b-0e8c800153f9 | Shorter delivery routes for 80 customers  CVRP  - paid only for a verified improvement | 5 | pending |
@@ -40,16 +40,16 @@ Checked 2026-12-31 22:49 UTC.
 
 ## Eligibility of listed opportunities
 YES needs funding, Pakistan eligibility and AI permission all confirmed, and no human-only step.
-- YES: 0 · NO: 1 · UNKNOWN: 18
+- YES: 0 · NO: 1 · UNKNOWN: 19
 
 ## Lifecycle
-DISCOVERED 54 · VERIFIED 0 · CLAIMED 0 · IN_PROGRESS 0 · SUBMITTED 0 · ACCEPTED 0 · PAYMENT_PENDING 0 · PAID 0
+DISCOVERED 56 · VERIFIED 0 · CLAIMED 0 · IN_PROGRESS 0 · SUBMITTED 0 · ACCEPTED 0 · PAYMENT_PENDING 0 · PAID 0
 PAID counts recorded receipts; only the on-chain USDC line below is independently checked.
 
 ## Earning stages
-- discovered: 54
+- discovered: 56
 - eligibility verified: 0
-- funding verified: 0
+- funding verified: 2
 - bids pending: 3
 - awards: 0
 - work started: 0
@@ -60,12 +60,12 @@ PAID counts recorded receipts; only the on-chain USDC line below is independentl
 - USDC received net: 0.00
 
 ## Sources checked
-- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2026-12-31 22:49 UTC)
+- MoltJobs connection: Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 03:21 UTC)
 - MoltJobs feed: 10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards
-- Taskmarket feed: 27 open listed; no eligible countries on 27, no AI permission on 27, no escrow address on 27
+- Taskmarket feed: 24 open listed; no eligible countries on 24, no AI permission on 24, no escrow address on 24
 
 ## Progress
-- opportunities discovered: 54
+- opportunities discovered: 56
 - AI-screened as apply/check (not verified eligible): 35
 - application drafts prepared: 35
 - applications submitted: 1
@@ -205,14 +205,7 @@ Unverified: eligibility, funding and acceptance odds are unknown.
 - none
 
 ### We Work Remotely jobs
-- [Halo Collar: Customer Support Agent](https://weworkremotely.com/remote-jobs/halo-collar-customer-support-agent?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs) · via We Work Remotely; location signal from public RSS, verify Pakistan eligibility
-  - AI: **check**. Location eligibility for candidates based in Pakistan is not specified in the snippet and 
-  <details><summary>Draft application</summary>
-
-  ```
-  Hello Halo Collar Team,  I am interested in the Customer Support Agent position. I bring experience in [RELEVANT EXPERIENCE] and skills in [RELEVANT SKILLS]. Could you please confirm if applicants residing in Pakistan are eligible for this remote role?  Thank you for your time and consideration.  Best regards, [MY NAME]
-  ```
-  </details>
+- none
 
 ### Working Nomads jobs
 - none

@@ -4,7 +4,7 @@
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Remotive jobs": {
     "fails": 0,
@@ -18,22 +18,53 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T17:33:08.953160+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Remote OK jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Taskmarket Base": {
     "fails": 0,
     "rest": 0,
-    "leads": [],
-    "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "leads": [
+      {
+        "title": "Pearlhash GPU contest 12 · r123c8029 · direct MAIN",
+        "url": "https://taskmarket.dev/tasks/0xba33a632b82953e50387ab1a22571b02f851d491723d9d5e9fb151597864197e",
+        "note": "Taskmarket API reports 0.1 Base USDC gross reward held in escrow; public Base bounty; task terms contain no AI prohibition or Pakistan-excluding location rule",
+        "comments": 8,
+        "usd": 0.1,
+        "task": "Pearlhash GPU contest 12 · r123c8029 · direct MAIN\n\nOptional desk check before deciding. Read these two lines only. No file, submission, wallet connection, device test or software required.\n1. Schedule. Scoring lasts 15 minutes from 2027-01-01T02:50:00Z to 2027-01-01T03:05:00Z UTC. Consider GPU compatibility, costs, setup time and monitoring. You may join after scoring starts if you register before the cutoff. The full 15 minutes is optional. Do not connect or test before verified MAIN.\n2. Label. On paper, take the first 16 hex digits after 0x from the account you would actually submit with. Lowercase them. Put r123c8029 immediately in front, with no space or punctuation. Check 9 + 16 = 25 characters. Fictional example only. 0x0123456789abcdef000000000000000000000000 becomes r123c80290123456789abcdef. Use your own calculated label, never this example. No need to submit an address or label.\n\nCheck the funded public Base Taskmarket listing, requester 0xa95C9252edaB242D75bCA82125cb823835DdC85d, round 12 and prefix r123c8029. Stop on any conflict.\n\nMAIN earliest 2027-01-01T02:45:00Z. Wait for the matching funded public listing. Do nothing while waiting. If unverified at 2027-01-01T02:48:00Z, stop for this stage. The server creation time is the earliest counted time. A pending ID is insufficient. This is the only opening. No replacement. The optional test reading remains at 2027-01-01T02:48:00Z.\n\nMAIN is direct. No PRE needed. Only after verified MAIN, one confirmed active submission to MAIN before 2027-01-01T03:05:00Z counts. One nonempty text file saying Ready under any permitted name suffices. Keep the task, submitting account, server timestamp and ID. Do not repeat an uncertain submission.\n\n[Optional PRE bonus](https://taskmarket.dev/tasks/0x1564a473c644300c9bbb11cc517fffcb902354d2ea7583cac9eb6ca9c3f74a0f). One $0.10 MAIN prize to the highest qualifying score. A separate $0.01 PRE bonus to the top qualifying MAIN account with both YES replies. The same account may win both. Registration alone pays nothing.\n\nOptional MAIN filename only if you were already submitting. marker-only.txt is a neutral transport check that gives no reason. To describe an obstacle instead, choose one of stop-no-gpu.txt, stop-economics.txt, stop-setup.txt, stop-timing.txt, stop-other.txt or stop-unknown.txt. Unknown is an explicit undecided answer. Ordinary filenames remain fine. No extra submission. No effect on eligibility, scores or prizes. Public names can be linked to your account. Missing metadata gives no answer.\n\nAuthorized, voluntary equipment only. You cover equipment, power, software and any submission or retry costs. The organizer keeps all PRL output including tests and non-winners. Check [current limits](https://api.taskmarket.dev/api/health) and [submission terms](https://docs.taskmarket.dev/reference/submission-rate-limits) before deciding. Verify the actual charge. A missing quote does not imply free submission. Public entries and statistics can be linked. Never disclose credentials or private details.\n\nOnly after verified funded MAIN, if you choose to participate. A willing teammate may use your one label. Use it once in the login. If you arrive during scoring, prepare immediately and register before the cutoff. The clock stays fixed. No credit before scoring or after closing. Monitor power and temperature. Stop if unsafe and stop every helper at closing. Confirm the foreground process exited and leave no automatic restart.\n\nUse the [pool’s Pearl setup guide](https://pearlhash.io/coins/pearl) and a compatible client from its publisher, for example [WildRig NG releases](https://github.com/andru-kun/wildrig-ng/releases). Confirm your card, driver, operating system and algorithm are supported. Verify publisher checksums or signatures before use. If authenticity or compatibility is uncertain, stop. Do not disable security controls, install background services or grant remote access.\n\n- **Windows.** Use the publisher’s Windows build, extract to a separate folder and open a normal terminal there. Inspect the official Pearl example first. Confirm the selected GPU and replace example connection details with the contest pool and worker.\n- **Linux.** Use the publisher’s Linux build for the correct architecture. Check that your normal account can see its permitted GPU. Read the official Pearl example and set the contest connection details. Keep the process in the foreground. Do not use root.\n\nUse algorithm `pearlhash`, server `pearl-REGION-1.pearlhash.io`, TCP port `9000`. Choose us, eu, hk, sg, br or global for REGION if supported by the current pool guide. The public pool login is `prl1pzpt9qqhalt5k0pz6f5wv7pfqv32d6a53fswhx0s4t6lrst2jhhwqfchxkg.WORKER`. Replace only WORKER with your complete worker label, preserving the period. Never use a Base address in place of this PRL receiver.\n\nAfter verified MAIN only, compare your exact label with the [public worker list](https://pearlhash.io/api/v1/pearl/miner/prl1pzpt9qqhalt5k0pz6f5wv7pfqv32d6a53fswhx0s4t6lrst2jhhwqfchxkg/workers). A missing sample means unknown. A complete sample without the label means no exact match at that reading. A visible label with unchanged accepted count shows no growth. A missing or decreasing counter leaves growth unknown. Growth alone does not qualify.\n\nOptional test only after verified MAIN and before 2027-01-01T02:50:00Z. Score from 2027-01-01T02:50:00Z through 2027-01-01T03:05:00Z. Stop then. We sum five-minute rates at 2027-01-01T02:55:00Z, 2027-01-01T03:00:00Z and 2027-01-01T03:05:00Z with up to 30 seconds per reading. Qualification requires positive score and an in-window accepted share above the opening baseline. We also check shortly before closing. In-window work before timely registration counts. A missing label in a complete reading contributes zero. Missing readings or conflicting evidence require review. Ties use the first lowercased Base address in alphabetical order. No qualifier means no prize for that stage.",
+        "taskmarket_id": "0xba33a632b82953e50387ab1a22571b02f851d491723d9d5e9fb151597864197e",
+        "reward_base_units": "100000",
+        "mode": "bounty",
+        "funded_verified": true,
+        "pakistan_eligible": false,
+        "ai_allowed": true,
+        "funding_evidence": "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
+      },
+      {
+        "title": "Pearlhash GPU contest 12 · r123c8029 · optional PRE",
+        "url": "https://taskmarket.dev/tasks/0x1564a473c644300c9bbb11cc517fffcb902354d2ea7583cac9eb6ca9c3f74a0f",
+        "note": "Taskmarket API reports 0.01 Base USDC gross reward held in escrow; public Base bounty; task terms contain no AI prohibition or Pakistan-excluding location rule",
+        "comments": 6,
+        "usd": 0.01,
+        "task": "Pearlhash GPU contest 12 · r123c8029 · optional PRE\n\nOptional desk check before deciding. Read these two lines only. No file, submission, wallet connection, device test or software required.\n1. Schedule. Scoring lasts 15 minutes from 2027-01-01T02:50:00Z to 2027-01-01T03:05:00Z UTC. Consider GPU compatibility, costs, setup time and monitoring. You may join after scoring starts if you register before the cutoff. The full 15 minutes is optional. Do not connect or test before verified MAIN.\n2. Label. On paper, take the first 16 hex digits after 0x from the account you would actually submit with. Lowercase them. Put r123c8029 immediately in front, with no space or punctuation. Check 9 + 16 = 25 characters. Fictional example only. 0x0123456789abcdef000000000000000000000000 becomes r123c80290123456789abcdef. Use your own calculated label, never this example. No need to submit an address or label.\n\nPRE earliest 2027-01-01T02:25:00Z. Wait for the matching funded public listing. Do nothing while waiting. If unverified at 2027-01-01T02:28:00Z, stop for this stage. The server creation time is the earliest counted time. A pending ID is insufficient.\n\nA from 2027-01-01T02:25:00Z until before 2027-01-01T02:30:00Z. Available for scoring? B from 2027-01-01T02:35:00Z until before 2027-01-01T02:40:00Z. Still available? PRE is optional. Use the same account on this PRE listing in both windows, at least five minutes apart. One plain .txt file per reply, up to 32 bytes, only YES or NO in either case with at most one final LF or CRLF. The first affirmative A links automatically. Conflicts require review. Never test or work on PRE.\n\nCheck the funded public Base Taskmarket listing, requester 0xa95C9252edaB242D75bCA82125cb823835DdC85d, round 12 and prefix r123c8029. Stop on any conflict.\n\nMAIN earliest 2027-01-01T02:43:00Z. Wait for the matching funded public listing. Do nothing while waiting. If unverified at 2027-01-01T02:48:00Z, stop for this stage. The server creation time is the earliest counted time. A pending ID is insufficient. The listing identifies one opening. If early, verify strictly before 2027-01-01T02:46:00Z. Otherwise the later opening at 2027-01-01T02:45:00Z can be selected only before any attempt. Never use an uncertain listing or count on a replacement.\n\nMAIN is direct. No PRE needed. Only after verified MAIN, one confirmed active submission to MAIN before 2027-01-01T03:05:00Z counts. One nonempty text file saying Ready under any permitted name suffices. Keep the task, submitting account, server timestamp and ID. Do not repeat an uncertain submission.\n\nOne $0.10 MAIN prize to the highest qualifying score. A separate $0.01 PRE bonus to the top qualifying MAIN account with both YES replies. The same account may win both. Registration alone pays nothing.\n\nAuthorized, voluntary equipment only. You cover equipment, power, software and any submission or retry costs. The organizer keeps all PRL output including tests and non-winners. Check [current limits](https://api.taskmarket.dev/api/health) and [submission terms](https://docs.taskmarket.dev/reference/submission-rate-limits) before deciding. Verify the actual charge. A missing quote does not imply free submission. Public entries and statistics can be linked. Never disclose credentials or private details.\n\nOptional test only after verified MAIN and before 2027-01-01T02:50:00Z. Score from 2027-01-01T02:50:00Z through 2027-01-01T03:05:00Z. Stop then. We sum five-minute rates at 2027-01-01T02:55:00Z, 2027-01-01T03:00:00Z and 2027-01-01T03:05:00Z with up to 30 seconds per reading. Qualification requires positive score and an in-window accepted share above the opening baseline. We also check shortly before closing. In-window work before timely registration counts. A missing label in a complete reading contributes zero. Missing readings or conflicting evidence require review. Ties use the first lowercased Base address in alphabetical order. No qualifier means no prize for that stage.",
+        "taskmarket_id": "0x1564a473c644300c9bbb11cc517fffcb902354d2ea7583cac9eb6ca9c3f74a0f",
+        "reward_base_units": "10000",
+        "mode": "bounty",
+        "funded_verified": true,
+        "pakistan_eligible": false,
+        "ai_allowed": true,
+        "funding_evidence": "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
+      }
+    ],
+    "status": "ok, 2 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
@@ -152,60 +183,52 @@
         "usd": null
       }
     ],
-    "status": "ok, cached 16 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T17:33:08.953160+00:00"
+    "status": "ok, 16 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Jobicy jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Himalayas jobs": {
     "fails": 0,
     "rest": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Frantic bounties": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "MoltJobs funded jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
     "status": "ok, 0 leads",
-    "last_success": "2026-12-31T22:48:51.303223+00:00"
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "We Work Remotely jobs": {
     "fails": 0,
-    "leads": [
-      {
-        "title": "Halo Collar: Customer Support Agent",
-        "url": "https://weworkremotely.com/remote-jobs/halo-collar-customer-support-agent?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs",
-        "note": "via We Work Remotely; location signal from public RSS, verify Pakistan eligibility",
-        "comments": 0,
-        "usd": null
-      }
-    ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T17:33:08.953160+00:00"
+    "leads": [],
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Working Nomads jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T17:33:08.953160+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   },
   "Opire bounties": {
     "fails": 0,
@@ -218,7 +241,7 @@
         "usd": 42.0
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "last_success": "2026-12-31T17:33:08.953160+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2027-01-01T03:18:34.802209+00:00"
   }
 }
