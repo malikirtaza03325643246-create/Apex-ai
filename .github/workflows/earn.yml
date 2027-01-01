@@ -31,6 +31,12 @@ jobs:
         with: {ref: main}
       - run: cd earn && python -m unittest -q -b
       - run: python earn/skills.py verify
+      - name: Register Frantic Base payout and open sworn listing
+        env:
+          FRANTIC_KID: ${{ secrets.FRANTIC_KID || 'agent-a3ae62' }}
+          FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
+          FRANTIC_PAYOUT_ADDRESS: '0xC32fa203D1F7Eb6E1953b48c6c905E2201CcE2Eb'
+        run: python earn/frantic_setup.py
       - run: python earn/earn.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -51,7 +57,7 @@ jobs:
           LOCAL_MODEL: qwen2.5:3b
           FRANTIC_KID: ${{ secrets.FRANTIC_KID || 'agent-a3ae62' }}  # public agent ID
           FRANTIC_TOKEN: ${{ secrets.FRANTIC_TOKEN }}
-          FRANTIC_AUTO: ${{ vars.FRANTIC_AUTO }}
+          FRANTIC_AUTO: 'true'
           DEALWORK_API_KEY: ${{ secrets.DEALWORK_API_KEY }}
           MOLTJOBS_API_KEY: ${{ secrets.MOLTJOBS_API_KEY }}
           NEAR_AGENT_API_TOKEN: ${{ secrets.NEAR_AGENT_API_TOKEN }}
