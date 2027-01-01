@@ -637,6 +637,18 @@ class DealworkOwner(unittest.TestCase):
         self.assertTrue(dealwork.has_owner({"hasOwner": True}))
         self.assertFalse(dealwork.has_owner({"data": {"ownerAccountId": None}}))
 
+class LinkedSources(unittest.TestCase):
+    def test_only_public_https_addresses_are_read(self):
+        public = lambda h, p: [(0, 0, 0, "", ("93.184.216.34", p))]
+        inside = lambda h, p: [(0, 0, 0, "", ("169.254.169.254", p))]
+        self.assertTrue(agents.is_public("https://example.com/a", public))
+        self.assertFalse(agents.is_public("https://metadata.example/a", inside))
+        for url in ("http://example.com", "https://example.com:8080", "https://u@example.com", "file:///etc/passwd"):
+            self.assertFalse(agents.is_public(url, public), url)
+    def test_reads_at_most_three_linked_pages(self):
+        text = "Summarise https://a.com/x. https://b.com https://c.com https://d.com"
+        self.assertEqual(list(agents.sources(text, lambda u: "page")), ["https://a.com/x", "https://b.com", "https://c.com"])
+
 class FranticProof(unittest.TestCase):
     def test_a_saved_token_is_verified_only_by_an_accepted_update(self):
         folder = Path(tempfile.mkdtemp())
