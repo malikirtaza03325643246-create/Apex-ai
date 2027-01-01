@@ -184,8 +184,7 @@
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "last_success": "2027-01-01T10:55:37.581878+00:00"
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)"
   },
   "We Work Remotely jobs": {
     "fails": 0,
