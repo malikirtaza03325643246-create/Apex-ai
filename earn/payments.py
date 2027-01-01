@@ -1,29 +1,29 @@
 """Watch Base for USDC arriving at the API's public receiving address. Read-only: no key, no signing."""
-import json, re, sys, urllib.request
+import json, re, time
 from datetime import datetime, timezone
 from pathlib import Path
 import money
 
 ROOT = Path(__file__).parent.parent
 OUT = Path(__file__).parent / "data" / "payments.json"
-API = "https://base.blockscout.com/api/v2/addresses/{}/token-transfers?type=ERC-20&filter=to&token=" + money.USDC
+LOOKBACK = 150000  # first run: about three and a half days of Base blocks
 PRICE_UNITS = 1000
 AUTHORIZATION = ("0xe3ee160e", "0xcf092995")  # USDC transferWithAuthorization, how x402 payments settle
 
 def wallet():
     return re.search(r'"X402_PAY_TO":\s*"(0x[0-9a-fA-F]{40})"', (ROOT / "wrangler.jsonc").read_text()).group(1)
 
-def listed(address, get=None, pages=5):
-    get = get or (lambda url: json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "apex-ai/1.0"}), timeout=60)))
-    url, rows = API.format(address), []
-    for _ in range(pages):
-        page = get(url)
-        rows += page["items"]
-        more = page.get("next_page_params")
-        if not more:
-            break
-        url = API.format(address) + "".join(f"&{k}={v}" for k, v in more.items())
-    return sorted({r.get("transaction_hash") or r.get("tx_hash") for r in rows})
+def listed(address, start, call=money.rpc, step=2000, pause=time.sleep):
+    """Transaction hashes of USDC transfers into `address`, from block `start` to 12 confirmations deep."""
+    safe = int(call("eth_blockNumber", []), 16) - 11
+    to = "0x" + address[2:].lower().rjust(64, "0")
+    hashes = set()
+    for low in range(start or safe - LOOKBACK, safe + 1, step):
+        logs = call("eth_getLogs", [{"address": money.USDC, "topics": [money.TRANSFER, None, to],
+                                     "fromBlock": hex(low), "toBlock": hex(min(low + step - 1, safe))}])
+        hashes.update(log["transactionHash"] for log in logs)
+        pause(0.3)
+    return sorted(hashes), safe + 1
 
 def check(address, hashes, known, call=money.rpc):
     """Add only transfers the chain itself confirms. Unconfirmed ones are retried next run."""
@@ -49,12 +49,15 @@ def summary(found):
 
 if __name__ == "__main__":
     address = wallet()
-    known = json.loads(OUT.read_text())["transfers"] if OUT.exists() else {}
-    found = check(address, listed(address), known)  # an indexer or RPC failure fails the run visibly
+    saved = json.loads(OUT.read_text()) if OUT.exists() else {}
+    known, cursor = saved.get("transfers", {}), saved.get("next_block")
+    hashes, next_block = listed(address, cursor)  # an RPC failure fails the run visibly
+    found = check(address, hashes, known)
     new = sorted(set(found) - set(known))
-    if new or not OUT.exists():
-        OUT.write_text(json.dumps({"transfers": found, "summary": summary(found)}, indent=1) + "\n")
-    print("PAYMENTS:", summary(found))
+    # do not move past a transfer that could not be confirmed, and do not commit on every quiet run
+    if set(hashes) <= set(found) and (new or not cursor or next_block - cursor > 20000):
+        OUT.write_text(json.dumps({"next_block": next_block, "transfers": found, "summary": summary(found)}, indent=1) + "\n")
+    print(f"PAYMENTS: {summary(found)} (checked up to block {next_block - 1})")
     if new:
         Path("payment_alert.md").write_text("New USDC on Base, confirmed on chain:\n\n" + "".join(
             f"- {found[t]['usdc']} USDC ({found[t]['kind']}): https://basescan.org/tx/{t}\n" for t in new))

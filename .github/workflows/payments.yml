@@ -23,6 +23,7 @@ jobs:
           gh issue create --title "USDC received on Base" --body-file payment_alert.md
       - name: Save the record
         run: |
+          [ -f earn/data/payments.json ] || exit 0
           git add earn/data/payments.json
           git diff --cached --quiet && exit 0
           git config user.name apex-earn

@@ -20,9 +20,15 @@ class Watch(unittest.TestCase):
     def test_address_comes_from_worker_config(self):
         self.assertRegex(payments.wallet(), r"^0x[0-9a-fA-F]{40}$")
 
-    def test_pages_are_followed(self):
-        pages = [{"items": [{"transaction_hash": "0xb"}], "next_page_params": {"index": 1}}, {"items": [{"tx_hash": "0xa"}]}]
-        self.assertEqual(payments.listed("0x1", get=lambda url: pages.pop(0)), ["0xa", "0xb"])
+    def test_reads_the_chain_in_bounded_ranges(self):
+        asked = []
+        def call(method, params):
+            if method == "eth_blockNumber":
+                return hex(5011)
+            asked.append((int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)))
+            return [{"transactionHash": "0xa"}]
+        self.assertEqual(payments.listed("0x" + "1" * 40, 1000, call=call, pause=lambda s: None), (["0xa"], 5001))
+        self.assertEqual(asked, [(1000, 2999), (3000, 4999), (5000, 5000)])
 
 if __name__ == "__main__":
     unittest.main()
