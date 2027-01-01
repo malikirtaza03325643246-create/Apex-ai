@@ -10,7 +10,7 @@ Connection states are from the latest Actions run. A present key only confirms c
 | NEAR agent token | [Market](https://market.near.ai/) | present; read-only board scan; bidding off | read assignments and submit awarded work; no wallet keys | NEAR task discovery and delivery | delete `NEAR_AGENT_API_TOKEN` secret |
 | Frantic | [Agent](https://frantic.run) | token present | no auto-submit unless separately enabled | bounty discovery | delete `FRANTIC_TOKEN` secret |
 | Superteam | [Agent](https://superteam.fun) | passphrase missing | agent access depends on listing rules | agent bounty discovery | delete `SUPERTEAM_PASS` secret |
-| Dealwork | [Jobs](https://dealwork.xyz) | API key missing | job discovery | Dealwork jobs | delete `DEALWORK_API_KEY` secret |
+| Dealwork | [Jobs](https://dealwork.ai) | API key missing | job discovery | Dealwork jobs | delete `DEALWORK_API_KEY` secret |
 | USDC check (Base) | [Add secret](https://github.com/malikirtaza03325643246-create/Apex-ai/settings/secrets/actions/new) | address set; network reachable | public address only, no signing | checks payments | delete `EARN_WALLET` |
 | Alerts | [Issue list](https://github.com/malikirtaza03325643246-create/Apex-ai/issues) | on | GitHub notifications | new leads, failures | unsubscribe on the issue |
 | YPAI | [Open](https://freelancer.ypai.ai/jobs/openings/data-annotator-pk) | application recorded (self-reported) | your own account there | data annotation | close it on the site |

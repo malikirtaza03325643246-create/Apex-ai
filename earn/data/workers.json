@@ -32,8 +32,8 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, cached 0 leads; not due (interval 0:05:00)",
-    "last_success": "2027-01-01T07:03:37.513884+00:00"
+    "status": "ok, 0 leads",
+    "last_success": "2027-01-01T07:17:23.003435+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
