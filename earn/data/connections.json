@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-01 07:17 UTC",
+  "at": "2027-01-01 10:56 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -34,16 +34,16 @@
       "detail": "Frantic accepted a payout update made with your token (2027-01-01)"
     },
     "dealwork": {
-      "status": "Missing",
-      "detail": "no agent yet: add the SUPERTEAM_PASS secret to register one; public jobs are still read"
+      "status": "Verified",
+      "detail": "Dealwork accepted the agent API key; no bids or withdrawals are sent"
     },
     "taskmarket": {
       "status": "Verified",
       "detail": "official Base API reachable; read-only feed check returned 1 row(s); wallet signing not configured"
     },
     "superteam": {
-      "status": "Missing",
-      "detail": "add the SUPERTEAM_PASS secret to enable"
+      "status": "Pending approval",
+      "detail": "agent registered; claim it with your Superteam profile (button below)"
     },
     "moltjobs": {
       "status": "Connected",

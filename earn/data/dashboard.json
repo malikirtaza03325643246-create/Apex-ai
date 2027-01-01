@@ -1,6 +1,6 @@
 {
-  "updated": "2027-01-01 07:17 UTC",
-  "last_ok": "2027-01-01 07:17 UTC",
+  "updated": "2027-01-01 10:56 UTC",
+  "last_ok": "2027-01-01 10:56 UTC",
   "counts": {
     "opportunities discovered": 56,
     "AI-screened as apply/check (not verified eligible)": 35,
@@ -206,22 +206,22 @@
     }
   ],
   "workers": {
-    "GitHub bounties": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
+    "GitHub bounties": "ok, 0 leads",
+    "Remotive jobs": "ok, 1 leads",
+    "Remote OK jobs": "ok, 0 leads",
     "Taskmarket Base": "ok, 0 leads",
-    "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
-    "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "MoltJobs funded jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Dealwork jobs": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
+    "Pakistan listings": "ok, 16 leads",
+    "Jobicy jobs": "ok, 0 leads",
+    "Himalayas jobs": "ok, 0 leads",
+    "Frantic bounties": "ok, 0 leads",
+    "MoltJobs funded jobs": "ok, 0 leads",
+    "Dealwork jobs": "ok, 0 leads",
+    "We Work Remotely jobs": "ok, 0 leads",
+    "Working Nomads jobs": "ok, 0 leads",
+    "Opire bounties": "ok, 1 leads",
     "AI reviewer": "ok, reviewed 0 (nothing new)",
     "Task executor": "idle: no eligible task",
-    "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
+    "Superteam agent": "0 open to agents; not registering until one is",
     "Frantic submit": "connected; nothing eligible to submit",
     "NEAR board": "disabled: NEAR is outside the Base USDC-only payout policy",
     "NEAR bids by status": "3 pending",
@@ -314,9 +314,9 @@
     "USDC received net": "0.00"
   },
   "sources": {
-    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 07:17 UTC)",
+    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 10:56 UTC)",
     "MoltJobs feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
-    "Taskmarket feed": "22 open listed; no eligible countries on 22, no AI permission on 22, no escrow address on 22"
+    "Taskmarket feed": "24 open listed; no eligible countries on 24, no AI permission on 24, no escrow address on 24"
   },
   "providers": {
     "gemini": {
@@ -433,5 +433,5 @@
     ]
   },
   "superteam": [],
-  "claim": ""
+  "claim": "U2FsdGVkX19CsbrfCYo5TLMjU85+Zwc4d/vS9OffkvWpOovXwuTyxoHKCo06lPTIij7lHD+rdj2XkERJ7VuIvW+ljKtuURcKatdS+6kco9tPYZal1ekG1gExbKSky+SYoI5Uarjs1Z6hnfnxdtLa5yXA3x3h+TgH6Liy57NcbWS2pxOuDNln0LeE5p1ABWkjYmFpQuR6FYOjdjeOIJmAjBlsOu7Ee37y/JjnNcapAXJp4cQG/lYkXQ6RiezqrEUs"
 }

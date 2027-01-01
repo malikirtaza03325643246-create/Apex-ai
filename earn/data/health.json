@@ -1,9 +1,9 @@
 {
-  "last_ok": "2027-01-01 07:17 UTC",
+  "last_ok": "2027-01-01 10:56 UTC",
   "ai_failed": false,
   "executor": "idle: no eligible task",
   "told": [],
-  "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
+  "superteam": "0 open to agents; not registering until one is",
   "frantic": "connected; nothing eligible to submit",
   "near_market_bids": "disabled: NEAR is outside the Base USDC-only payout policy",
   "near_market_assignments": "no new assignments",
@@ -12,8 +12,8 @@
   "near_market_bid_status": "3 pending",
   "moltjobs_payments": "checked",
   "near_checked": "2026-12-30 18:14 UTC",
-  "moltjobs_connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 07:17 UTC)",
+  "moltjobs_connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 10:56 UTC)",
   "moltjobs_feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
-  "taskmarket_feed": "22 open listed; no eligible countries on 22, no AI permission on 22, no escrow address on 22",
-  "dealwork": "add the SUPERTEAM_PASS secret to enable"
+  "taskmarket_feed": "24 open listed; no eligible countries on 24, no AI permission on 24, no escrow address on 24",
+  "dealwork": "registered; owner request sent; accept it in dealwork.ai; 0 contracts"
 }
