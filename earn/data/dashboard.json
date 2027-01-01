@@ -1,10 +1,10 @@
 {
-  "updated": "2027-01-01 11:33 UTC",
-  "last_ok": "2027-01-01 11:33 UTC",
+  "updated": "2027-01-01 17:04 UTC",
+  "last_ok": "2027-01-01 17:04 UTC",
   "counts": {
-    "opportunities discovered": 56,
-    "AI-screened as apply/check (not verified eligible)": 35,
-    "application drafts prepared": 35,
+    "opportunities discovered": 57,
+    "AI-screened as apply/check (not verified eligible)": 36,
+    "application drafts prepared": 36,
     "applications submitted": 1,
     "accepted": 0,
     "tasks completed": 0,
@@ -38,6 +38,17 @@
       "draft": "I am submitting my application for the Freelance Copywriter role at Coalition Technologies. I specialize in writing SEO-optimized copy, blog posts, product descriptions, and web content tailored to detailed client guidelines. I bring experience in SEO research and writing for eCommerce and lead generation platforms. I am available for freelance project-based work and would be glad to share writing samples from my portfolio [LINK TO PORTFOLIO].",
       "paid": false,
       "has_task_brief": false
+    },
+    {
+      "url": "https://taskmarket.dev/tasks/0x5f94d251d99a1e3d9b95462dd03dc30ad88a43f5da052493b83376a63dad9655",
+      "title": "Execute a real end-to-end guarded micro-swap on Base mainnet via Tereno swap.execute (POST https://www.tereno.xyz/api/v1/capabilities/swap.e",
+      "note": "Taskmarket API reports 0.1 Base USDC gross reward held in escrow; public Base bounty; task terms contain no AI prohibition or Pakistan-excluding location rule",
+      "worker": "Taskmarket Base",
+      "verdict": "check",
+      "reason": "Payment of USDC fee required; unknown applicant expertise, location fit, and on-chain finalization proof.",
+      "draft": "Task: Execute end‑to‑end guarded micro‑swap on Base via Tereno. Optionally quote free USDC→WETH/AERO. Pay USDC x402 fee, sign auth, submit through nextStep. Confirm swap finalizes with executionTxHash. Verify nextStep submission smoothness. Applicant location unspecified—assume Pakistan unless shown otherwise. Collect quotes, check status, and provide feedback within 90 days.",
+      "paid": false,
+      "has_task_brief": true
     },
     {
       "url": "https://www.opentrain.ai/jobs/urdu-language-ai-trainer--cmxt8mxh9000007jmo20zi8xu/",
@@ -206,20 +217,20 @@
     }
   ],
   "workers": {
-    "GitHub bounties": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "Remotive jobs": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "Remote OK jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Taskmarket Base": "ok, cached 0 leads; not due (interval 0:05:00)",
-    "Pakistan listings": "ok, cached 16 leads; not due (interval 6:00:00)",
-    "Jobicy jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Himalayas jobs": "ok, cached 0 leads; not due (interval 2:00:00)",
-    "Frantic bounties": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "MoltJobs funded jobs": "ok, cached 0 leads; not due (interval 1:00:00)",
-    "Dealwork jobs": "ok, cached 0 leads; not due (interval 0:30:00)",
-    "We Work Remotely jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Working Nomads jobs": "ok, cached 0 leads; not due (interval 6:00:00)",
-    "Opire bounties": "ok, cached 1 leads; not due (interval 6:00:00)",
-    "AI reviewer": "ok, reviewed 0 (nothing new)",
+    "GitHub bounties": "ok, 0 leads",
+    "Remotive jobs": "ok, 1 leads",
+    "Remote OK jobs": "ok, 0 leads",
+    "Taskmarket Base": "ok, 1 leads",
+    "Pakistan listings": "ok, 16 leads",
+    "Jobicy jobs": "ok, 0 leads",
+    "Himalayas jobs": "ok, 0 leads",
+    "Frantic bounties": "ok, 0 leads",
+    "MoltJobs funded jobs": "ok, 0 leads",
+    "Dealwork jobs": "ok, 0 leads",
+    "We Work Remotely jobs": "ok, 0 leads",
+    "Working Nomads jobs": "ok, 0 leads",
+    "Opire bounties": "ok, 1 leads",
+    "AI reviewer": "ok, reviewed 1 (openrouter)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; not registering until one is",
     "Frantic submit": "connected; nothing eligible to submit",
@@ -301,9 +312,9 @@
     }
   ],
   "stages": {
-    "discovered": 56,
+    "discovered": 57,
     "eligibility verified": 0,
-    "funding verified": 0,
+    "funding verified": 1,
     "bids pending": 3,
     "awards": 0,
     "work started": 0,
@@ -314,15 +325,15 @@
     "USDC received net": "0.00"
   },
   "sources": {
-    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 11:33 UTC)",
+    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 17:04 UTC)",
     "MoltJobs feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
-    "Taskmarket feed": "24 open listed; no eligible countries on 24, no AI permission on 24, no escrow address on 24"
+    "Taskmarket feed": "18 open listed; no eligible countries on 18, no AI permission on 18, no escrow address on 18"
   },
   "providers": {
     "gemini": {
-      "detail": "gemini-3.6-flash",
-      "ok": true,
-      "at": "2027-01-01 03:21 UTC",
+      "detail": "TimeoutError",
+      "ok": false,
+      "at": "2027-01-01 17:03 UTC",
       "configured": true
     },
     "groq": {
@@ -334,7 +345,7 @@
     "openrouter": {
       "detail": "liquid/lfm-3-1.7b:free",
       "ok": true,
-      "at": "2026-12-30 11:32 UTC",
+      "at": "2027-01-01 17:04 UTC",
       "configured": true
     },
     "cerebras": {

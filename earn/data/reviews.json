@@ -233,5 +233,10 @@
     "verdict": "skip",
     "reason": "This task is a synthetic test or probe with a negligible reward.",
     "draft": ""
+  },
+  "https://taskmarket.dev/tasks/0x5f94d251d99a1e3d9b95462dd03dc30ad88a43f5da052493b83376a63dad9655": {
+    "verdict": "check",
+    "reason": "Payment of USDC fee required; unknown applicant expertise, location fit, and on-chain finalization proof.",
+    "draft": "Task: Execute end‑to‑end guarded micro‑swap on Base via Tereno. Optionally quote free USDC→WETH/AERO. Pay USDC x402 fee, sign auth, submit through nextStep. Confirm swap finalizes with executionTxHash. Verify nextStep submission smoothness. Applicant location unspecified—assume Pakistan unless shown otherwise. Collect quotes, check status, and provide feedback within 90 days."
   }
 }

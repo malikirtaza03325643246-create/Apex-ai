@@ -18,6 +18,24 @@
     "eligible": "UNKNOWN"
   },
   {
+    "source": "Taskmarket Base",
+    "task_id": "0x5f94d251d99a1e3d9b95462dd03dc30ad88a43f5da052493b83376a63dad9655",
+    "url": "https://taskmarket.dev/tasks/0x5f94d251d99a1e3d9b95462dd03dc30ad88a43f5da052493b83376a63dad9655",
+    "title": "Execute a real end-to-end guarded micro-swap on Base mainnet via Tereno swap.execute (POST https://www.tereno.xyz/api/v1/capabilities/swap.execute/invoke) and v",
+    "reward_usd": 0.1,
+    "deadline": "",
+    "funded": "YES",
+    "pakistan": "UNKNOWN",
+    "ai_allowed": "YES",
+    "settlement": "YES",
+    "human_action": "NO",
+    "blocker": "",
+    "payout": "USDC on Base",
+    "submission": "",
+    "funding_evidence": "",
+    "eligible": "UNKNOWN"
+  },
+  {
     "source": "Pakistan listings",
     "task_id": "",
     "url": "https://freelancer.ypai.ai/jobs/openings/data-annotator-pk",
