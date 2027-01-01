@@ -4,7 +4,7 @@
   "executor": "idle: no eligible task",
   "told": [],
   "superteam": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
-  "frantic": "connected; waiting for your approval on each draft",
+  "frantic": "connected; nothing eligible to submit",
   "near_market_bids": "disabled: NEAR is outside the Base USDC-only payout policy",
   "near_market_assignments": "no new assignments",
   "moltjobs_bids": "disabled: Pakistan payout eligibility is not verified; discovery only",

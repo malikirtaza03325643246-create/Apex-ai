@@ -46,8 +46,8 @@
       "detail": "this check ran on GitHub Actions"
     },
     "frantic_auto": {
-      "status": "Missing",
-      "detail": "off: each submission waits for you"
+      "status": "Connected",
+      "detail": "automatic submitting is on"
     }
   }
 }
