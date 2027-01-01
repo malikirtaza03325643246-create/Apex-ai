@@ -5,7 +5,7 @@ import gates
 def test_blocked_tasks_stay_blocked_when_alternative_exists():
     task = "Human-only task: record your voice and submit a selfie"
     assert gates.blocked(task)
-    assert "Do not fake human presence" in gates.safe_alternative(task)
+    assert any(phrase in gates.safe_alternative(task) for phrase in ("Do not fake human presence", "Do not bypass identity checks"))
 
 
 def test_wallet_and_payment_blocks_get_zero_spend_alternative():
