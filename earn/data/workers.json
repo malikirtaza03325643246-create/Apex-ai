@@ -3,7 +3,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2027-01-01T19:29:59.628917+00:00"
   },
   "Remotive jobs": {
@@ -48,7 +48,7 @@
         "funding_evidence": "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
       }
     ],
-    "status": "ok, 1 leads",
+    "status": "ok, cached 1 leads; not due (interval 0:05:00)",
     "last_success": "2027-01-01T19:29:59.628917+00:00"
   },
   "Pakistan listings": {
@@ -182,7 +182,7 @@
     "fails": 0,
     "rest": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 2:00:00)",
     "last_success": "2027-01-01T19:29:59.628917+00:00"
   },
   "Frantic bounties": {
@@ -200,7 +200,7 @@
   "Dealwork jobs": {
     "fails": 0,
     "leads": [],
-    "status": "ok, 0 leads",
+    "status": "ok, cached 0 leads; not due (interval 0:30:00)",
     "last_success": "2027-01-01T19:29:59.628917+00:00"
   },
   "We Work Remotely jobs": {
