@@ -403,8 +403,15 @@ class Orchestrator(unittest.TestCase):
     good = {"doable": True, "deliverable": "def f(): pass", "python_check": "import solution"}
     def test_routes(self):
         self.assertEqual([agents.route(t) for t in ["Fix this python bug", "Analyze the csv", "Translate this",
-                                                       "Write an Excel formula", "Draft a customer support reply"]],
-                         ["coding", "data", "translation", "spreadsheet", "support"])
+                                                       "Write an Excel formula", "Draft a customer support reply",
+                                                       "Review this Solidity smart contract for reentrancy",
+                                                       "Decode an ERC-20 transfer event from an EVM transaction hash"]],
+                         ["coding", "data", "translation", "spreadsheet", "support", "crypto", "crypto"])
+
+    def test_crypto_role_is_scoped_to_safe_offchain_engineering(self):
+        self.assertIn("never sign", agents.ROLES["crypto"].lower())
+        self.assertIn("never deploy", agents.ROLES["crypto"].lower())
+        self.assertIn("static review", agents.ROLES["crypto"].lower())
     def test_code_failure_retries_then_passes_qa(self):
         runs = iter([(False, "boom"), (True, "")])
         task = agents.run("python function", self.answers(self.good, self.good),
