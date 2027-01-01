@@ -1,6 +1,6 @@
 {
-  "updated": "2027-01-01 05:51 UTC",
-  "last_ok": "2027-01-01 05:51 UTC",
+  "updated": "2027-01-01 06:09 UTC",
+  "last_ok": "2027-01-01 06:09 UTC",
   "counts": {
     "opportunities discovered": 56,
     "AI-screened as apply/check (not verified eligible)": 35,
@@ -222,7 +222,7 @@
     "AI reviewer": "ok, reviewed 0 (nothing new)",
     "Task executor": "idle: no eligible task",
     "Superteam agent": "0 open to agents; add the SUPERTEAM_PASS secret to enable",
-    "Frantic submit": "disabled: Pakistan payout eligibility not independently verified; read-only monitoring only",
+    "Frantic submit": "connected; waiting for your approval on each draft",
     "NEAR board": "disabled: NEAR is outside the Base USDC-only payout policy",
     "NEAR bids by status": "3 pending",
     "MoltJobs bidding": "disabled: Pakistan payout eligibility is not verified; discovery only",
@@ -314,7 +314,7 @@
     "USDC received net": "0.00"
   },
   "sources": {
-    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 05:51 UTC)",
+    "MoltJobs connection": "Connected: MoltJobs accepted the key and returned the agent profile (tested 2027-01-01 06:09 UTC)",
     "MoltJobs feed": "10 funded open jobs listed, 0 suitable, 10 of them referral/forum rewards",
     "Taskmarket feed": "22 open listed; no eligible countries on 22, no AI permission on 22, no escrow address on 22"
   },

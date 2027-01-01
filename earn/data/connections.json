@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-01 05:51 UTC",
+  "at": "2027-01-01 06:09 UTC",
   "rows": {
     "gemini": {
       "status": "Verified",
@@ -30,8 +30,8 @@
       "detail": "address format ok, Base network reachable (ownership is not checked)"
     },
     "frantic": {
-      "status": "Missing",
-      "detail": "board readable, 0 open now; agent-a3ae62 found on Frantic; add the FRANTIC_TOKEN secret"
+      "status": "Verified",
+      "detail": "Frantic accepted your agent token"
     },
     "superteam": {
       "status": "Missing",
