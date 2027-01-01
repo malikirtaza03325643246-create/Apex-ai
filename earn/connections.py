@@ -4,7 +4,7 @@ or printed; only a short status. Nothing here signs up, signs a transaction or s
 import json, os, re, urllib.error, urllib.request
 from datetime import datetime, timezone
 
-import ai, frantic, money, moltjobs, superteam
+import ai, frantic, money, moltjobs, superteam, dealwork
 
 def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "apex-earn", **(headers or {})})
@@ -92,9 +92,32 @@ def links(page):
         except Exception as e:
             yield url, why(e)
 
+
+def dealwork_check(fetch=dealwork.request):
+    """Verify an existing Dealwork agent key without creating jobs or spending."""
+    key = os.getenv("DEALWORK_API_KEY", "").strip()
+    if not key:
+        return "Missing", "DEALWORK_API_KEY is not configured; public job discovery remains read-only"
+    try:
+        fetch("/agents/me", key)
+        return "Verified", "Dealwork accepted the agent API key; no bids or withdrawals are sent"
+    except urllib.error.HTTPError as e:
+        return ("Failed", f"Dealwork rejected the key ({e.code})") if e.code in (401, 403) else ("Connected", f"key saved; API response {e.code}")
+    except Exception as e:
+        return "Connected", f"key saved; Dealwork check unavailable ({why(e)})"
+
+def taskmarket_check(fetch=get):
+    """Verify Taskmarket's documented public API; never sign, claim or submit."""
+    try:
+        payload = fetch("https://api.taskmarket.dev/api/tasks?chainId=8453&status=open&mode=bounty&limit=1")
+        rows = payload.get("tasks", []) if isinstance(payload, dict) else []
+        return "Verified", f"official Base API reachable; read-only feed check returned {len(rows)} row(s); wallet signing not configured"
+    except Exception as e:
+        return "Failed", f"Taskmarket API check failed ({why(e)})"
+
 def run(folder, frantic_state="", fetch=get):
     rows = {name: {"status": s, "detail": d} for name, (s, d) in {
-        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),
+        **ai_checks(fetch), "wallet": wallet_check(), "frantic": frantic_check(fetch),\n        "dealwork": dealwork_check(), "taskmarket": taskmarket_check(fetch),
         "superteam": superteam_check(folder),
         "moltjobs": moltjobs.connection(),
         "github": ("Verified", "this check ran on GitHub Actions") if os.getenv("GITHUB_ACTIONS")
