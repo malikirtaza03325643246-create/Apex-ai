@@ -1,5 +1,5 @@
 """Watch Base for USDC arriving at the API's public receiving address. Read-only: no key, no signing."""
-import json, re, time
+import json, re, time, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 import money
@@ -13,7 +13,18 @@ AUTHORIZATION = ("0xe3ee160e", "0xcf092995")  # USDC transferWithAuthorization, 
 def wallet():
     return re.search(r'"X402_PAY_TO":\s*"(0x[0-9a-fA-F]{40})"', (ROOT / "wrangler.jsonc").read_text()).group(1)
 
-def listed(address, start, call=money.rpc, step=2000, pause=time.sleep):
+def patient(method, params, call=money.rpc, pause=time.sleep):
+    """The public Base RPC rate-limits shared runners: wait and try again before giving up."""
+    for wait in (5, 15, 30, 60):
+        try:
+            return call(method, params)
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            pause(wait)
+    return call(method, params)
+
+def listed(address, start, call=patient, step=9000, pause=time.sleep):
     """Transaction hashes of USDC transfers into `address`, from block `start` to 12 confirmations deep."""
     safe = int(call("eth_blockNumber", []), 16) - 11
     to = "0x" + address[2:].lower().rjust(64, "0")
@@ -22,10 +33,10 @@ def listed(address, start, call=money.rpc, step=2000, pause=time.sleep):
         logs = call("eth_getLogs", [{"address": money.USDC, "topics": [money.TRANSFER, None, to],
                                      "fromBlock": hex(low), "toBlock": hex(min(low + step - 1, safe))}])
         hashes.update(log["transactionHash"] for log in logs)
-        pause(0.3)
+        pause(1.5)
     return sorted(hashes), safe + 1
 
-def check(address, hashes, known, call=money.rpc):
+def check(address, hashes, known, call=patient):
     """Add only transfers the chain itself confirms. Unconfirmed ones are retried next run."""
     found = dict(known)
     for tx in hashes:

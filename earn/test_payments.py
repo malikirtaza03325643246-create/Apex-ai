@@ -27,8 +27,20 @@ class Watch(unittest.TestCase):
                 return hex(5011)
             asked.append((int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)))
             return [{"transactionHash": "0xa"}]
-        self.assertEqual(payments.listed("0x" + "1" * 40, 1000, call=call, pause=lambda s: None), (["0xa"], 5001))
+        self.assertEqual(payments.listed("0x" + "1" * 40, 1000, call=call, step=2000, pause=lambda s: None), (["0xa"], 5001))
         self.assertEqual(asked, [(1000, 2999), (3000, 4999), (5000, 5000)])
+
+class RateLimit(unittest.TestCase):
+    def test_waits_through_a_rate_limit(self):
+        answers, waits = [429, 429, "0x1"], []
+        def call(method, params):
+            a = answers.pop(0)
+            if a == 429:
+                raise payments.urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+            return a
+        self.assertEqual(payments.patient("eth_blockNumber", [], call=call, pause=waits.append), "0x1")
+        self.assertEqual(waits, [5, 15])
+
 
 if __name__ == "__main__":
     unittest.main()
