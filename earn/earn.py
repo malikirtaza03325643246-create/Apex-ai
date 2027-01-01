@@ -548,9 +548,20 @@ def run_dealwork(ledger):
             url = f"{dealwork.BASE}/contracts/{cid}"
             if state in ("completed", "paid") and not any(e["url"] == url and e["stage"] == "accepted" for e in ledger):
                 record(ledger, url, "accepted", ref=cid, worker="Dealwork jobs", proof="Dealwork contract state")
-        return f"{status}; {owner}; {len(states)} contracts"
+        return f"{status}; {owner}; {len(states)} contracts; {dealwork_bids(dealwork, api_key, ledger)}"
     except Exception as e:
         return f"failed: {type(e).__name__} {getattr(e, 'code', '')}".strip()
+
+def dealwork_bids(dealwork, api_key, ledger):
+    import ai
+    if os.getenv("APEX_DEALWORK_PAKISTAN_VERIFIED", "").lower() != "true":
+        return "bids off: set the APEX_DEALWORK_PAKISTAN_VERIFIED variable to true"
+    if not ai.configured():
+        return "bids off: no AI provider configured"
+    placed, status = dealwork.place_bids(api_key, ai.ask)
+    for row in placed:
+        record(ledger, row["job"], "applied", ref=row["bid"], worker="Dealwork jobs", proof="bid accepted for review by Dealwork")
+    return status
 
 def run_superteam(items, ledger):
     import superteam

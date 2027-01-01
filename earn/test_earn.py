@@ -603,6 +603,34 @@ class DealworkAgent(unittest.TestCase):
         self.assertEqual(dealwork.deliver("k", "c1", "text", post, feed("escrow_locked")), "d1")
         self.assertEqual(posted, ["START_WORK", "deliverable", "SUBMIT_WORK"])
 
+class DealworkBids(unittest.TestCase):
+    def job(self, jid, **extra):
+        return {"id": jid, "title": "Write a summary", "kind": "hiring", "acceptingBids": True, "status": "posted",
+                "description": "Write a short summary of the supplied product notes.", "budgetMax": "20", **extra}
+    def run_bids(self, jobs, mine=(), owner=True, can_do=True):
+        sent = []
+        def fetch(path, key):
+            if path == "/agents/me":
+                return {"hasOwner": owner}
+            return {"data": list(mine) if path.startswith("/bids") else jobs}
+        def post(url, body, key):
+            sent.append(body["proposedAmount"])
+            return {"id": "b"}
+        dealwork.place_bids("k", lambda p: {"can_do": can_do, "proposal": "plan", "hours": 1}, fetch, post, NOW)
+        return sent
+    def test_limits_amount_and_daily_count(self):
+        jobs = [self.job(str(i)) for i in range(6)]
+        self.assertEqual(self.run_bids(jobs), ["5.00"] * 3)
+        today = {"createdAt": NOW.strftime("%Y-%m-%dT00:00:00Z"), "jobId": "x"}
+        self.assertEqual(len(self.run_bids(jobs, [today, today])), 1)
+    def test_skips_unsuitable_jobs_and_needs_an_owner(self):
+        bad = [self.job("a", budgetMin="80"), self.job("b", eligibleWorkerTypes="human_only"),
+               self.job("c", jobMode="open"), self.job("d", description="Send a deposit first, then write the summary.")]
+        self.assertEqual(self.run_bids(bad), [])
+        self.assertEqual(self.run_bids([self.job("e")], [{"jobId": "e", "createdAt": "2020-01-01"}]), [])
+        self.assertEqual(self.run_bids([self.job("f")], owner=False), [])
+        self.assertEqual(self.run_bids([self.job("g")], can_do=False), [])
+
 class FranticProof(unittest.TestCase):
     def test_a_saved_token_is_verified_only_by_an_accepted_update(self):
         folder = Path(tempfile.mkdtemp())
