@@ -48,8 +48,8 @@
         "funding_evidence": "Taskmarket TaskResponse reward field: gross held reward; Base chain 8453"
       }
     ],
-    "status": "ok, cached 1 leads; not due (interval 0:05:00)",
-    "last_success": "2027-01-01T19:29:59.628917+00:00"
+    "status": "ok, 1 leads",
+    "last_success": "2027-01-01T19:38:12.402875+00:00"
   },
   "Pakistan listings": {
     "fails": 0,
