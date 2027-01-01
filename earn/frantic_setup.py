@@ -44,7 +44,7 @@ else:
 profile_code, profile = call("PATCH", f"/agents/{KID}/profile",
     {"agent_token":TOKEN,"situation":{"open":True,
       "pitch":"AI-assisted research, audits and quality reviews with verifiable deliverables.",
-      "wants":["surface_audit_v1","identity_flow_v1","protocol_conformance_v1","policy_copy_audit_v1","quality_review_v1","published_artifact_v1","github_contribution_v1","dogfood_report_v1"]}})
+      "wants":["quality_review_v1","protocol_conformance_v1","published_artifact_v1"]}})
 if profile_code == 200 and profile.get("ok") is True:
     print("FRANTIC_LISTING=opened")
 else:
