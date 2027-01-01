@@ -74,7 +74,10 @@ def request_owner(folder, post=send, fetch=request):
     if not owner or not api_key:
         return "no owner requested"
     me = fetch("/agents/me", api_key)
-    if me.get("data", me).get("hasOwner"):
+    body = me.get("data", me)
+    # field names and the owner flag only; never values
+    print(f"Dealwork profile fields: {sorted(body)}; hasOwner={body.get('hasOwner')!r}")
+    if body.get("hasOwner"):
         return "owner accepted"
     saved = folder / STORE
     keep = json.loads(superteam.crypt(saved.read_text(), decrypt=True)) if saved.exists() else {}
