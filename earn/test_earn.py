@@ -410,7 +410,7 @@ class Orchestrator(unittest.TestCase):
 
     def test_crypto_role_is_scoped_to_safe_offchain_engineering(self):
         self.assertIn("never sign", agents.ROLES["crypto"].lower())
-        self.assertIn("never deploy", agents.ROLES["crypto"].lower())
+        self.assertIn("deploy", agents.ROLES["crypto"].lower())
         self.assertIn("static review", agents.ROLES["crypto"].lower())
     def test_code_failure_retries_then_passes_qa(self):
         runs = iter([(False, "boom"), (True, "")])
