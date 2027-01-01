@@ -42,6 +42,7 @@ def sources(task_text, read=read_page):
     return {u: text for u, text in pages if text}
 
 ROLES = {
+    "crypto": "You are a blockchain and smart-contract engineering specialist. Handle Solidity and EVM contract design, static review, unit-test design, ABI/event decoding, public-chain data analysis, and safe off-chain integrations. Identify reentrancy, access-control, arithmetic, oracle, signature-domain, replay, and token-approval risks. Never request or expose secrets; never sign, deploy, transfer, approve tokens, bridge assets, or claim a transaction happened. For live chain facts, use only supplied source evidence and label missing data.",
     "coding": "You are a software engineering specialist. Write and explain code; never claim it was run unless a test tool confirms it.",
     "translation": "You are a translation and localization specialist for Urdu, Punjabi, Hindi and English. Preserve meaning, names, numbers and dates.",
     "transcription": "You are a text-transcription and subtitle-cleanup specialist. Work only from supplied text; reject audio/video tasks when no media tool is available.",
@@ -56,6 +57,7 @@ ROLES = {
     "automation": "You are an automation and integration design specialist. Draft scripts and workflows; do not claim to execute external actions without connected tools.",
 }
 ROUTES = [
+    ("crypto", r"\b(blockchain|smart contract|solidity|evm|defi|erc[- ]?20|erc[- ]?721|token contract|web3|on.chain|crypto wallet|wallet integration|abi decode|transaction hash|gas estimation|reentrancy)\b"),
     ("coding", r"\b(code|python|function|script|bug|api|regex|javascript|solidity|debug)\b"),
     ("translation", r"\b(translat\w*|locali[sz]\w*|urdu|punjabi|hindi)\b"),
     ("transcription", r"\b(transcri|subtitl|caption|proofread transcript)\b"),
